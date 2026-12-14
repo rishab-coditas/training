@@ -1,0 +1,9 @@
+node_modules
+dist
+.next
+coverage
+server/src/generated
+server/prisma/migrations
+package-lock.json
+*.md
+conversation-*.txt

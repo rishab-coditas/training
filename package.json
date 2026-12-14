@@ -1,0 +1,36 @@
+{
+  "name": "visitor-registry",
+  "private": true,
+  "description": "On-prem visitor card allocation for interview candidates and other visitors",
+  "workspaces": [
+    "shared",
+    "server",
+    "client"
+  ],
+  "engines": {
+    "node": ">=22.12.0"
+  },
+  "scripts": {
+    "dev:server": "npm run dev -w @vr/server",
+    "dev:client": "npm run dev -w @vr/client",
+    "build": "npm run build -w @vr/server && npm run build -w @vr/client",
+    "test": "npm run test -w @vr/shared && npm run test -w @vr/server && npm run test -w @vr/client",
+    "test:shared": "npm run test -w @vr/shared",
+    "test:server": "npm run test -w @vr/server",
+    "test:client": "npm run test -w @vr/client",
+    "test:smoke": "npm run test -w @vr/shared && npm run test:smoke -w @vr/server && npm run test:smoke -w @vr/client",
+    "typecheck": "npm run typecheck --workspaces",
+    "lint": "eslint shared server && npm run lint -w @vr/client",
+    "format": "prettier --write .",
+    "format:check": "prettier --check .",
+    "db:migrate": "npm run db:migrate -w @vr/server",
+    "db:seed": "npm run db:seed -w @vr/server"
+  },
+  "devDependencies": {
+    "@eslint/js": "^10.0.0",
+    "eslint": "^10.17.0",
+    "prettier": "^3.10.3",
+    "typescript": "~6.0.3",
+    "typescript-eslint": "^8.75.0"
+  }
+}

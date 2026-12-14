@@ -1,0 +1,6 @@
+@import 'tailwindcss';
+
+/* Kiosk and reception screens are read at a distance: keep the base size large. */
+html {
+  font-size: 18px;
+}

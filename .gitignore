@@ -1,0 +1,27 @@
+# dependencies
+node_modules/
+
+# builds
+dist/
+.next/
+out/
+*.tsbuildinfo
+next-env.d.ts
+
+# generated
+server/src/generated/
+
+# tests
+coverage/
+
+# env and secrets
+.env
+.env.*
+!.env.example
+
+# logs and OS
+*.log
+.DS_Store
+
+# watched-folder imports during local testing
+server/var/

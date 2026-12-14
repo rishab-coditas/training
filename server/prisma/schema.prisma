@@ -1,0 +1,253 @@
+// Visitor Registry data model. See docs/ARCHITECTURE.md ("Data model").
+// Partial unique indexes on CardAssignment (one open assignment per card / per visit)
+// are added as raw SQL in the first migration, because Prisma can't express them.
+
+generator client {
+  provider = "prisma-client"
+  output   = "../src/generated/prisma"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+enum Role {
+  ADMIN
+  RECEPTION
+  TA
+  INTERVIEWER
+  KIOSK
+}
+
+enum CandidateStatus {
+  SCHEDULED
+  WALK_IN_PENDING
+  WALK_IN_APPROVED
+  CHECKED_IN
+  REJECTED
+  COMPLETED
+  NO_SHOW
+  CANCELLED
+}
+
+enum RoundType {
+  LVL1
+  LVL2
+  MANAGERIAL
+  HR
+}
+
+enum RoundResult {
+  PENDING
+  PASS
+  REJECT
+  HOLD
+  CANCELLED
+}
+
+enum VisitorType {
+  CANDIDATE
+  VENDOR
+  OTHER
+}
+
+enum VisitStatus {
+  WAITING
+  CHECKED_IN
+  CHECKED_OUT
+  DENIED
+}
+
+enum VisitChannel {
+  KIOSK
+  RECEPTION
+}
+
+enum VerificationMethod {
+  QR
+  PHOTO_ID
+  NONE
+}
+
+enum CardStatus {
+  AVAILABLE
+  ISSUED
+  LOST
+  RETIRED
+}
+
+enum ImportSource {
+  UPLOAD
+  WATCHED_FOLDER
+  GOOGLE_SHEETS
+}
+
+enum ImportStatus {
+  COMPLETED
+  PARTIAL
+  FAILED
+}
+
+model User {
+  id           String    @id @default(uuid())
+  name         String
+  /// Stored lower-cased.
+  email        String    @unique
+  passwordHash String
+  role         Role
+  active       Boolean   @default(true)
+  failedLogins Int       @default(0)
+  lockedUntil  DateTime?
+  createdAt    DateTime  @default(now())
+  updatedAt    DateTime  @updatedAt
+}
+
+model Setting {
+  key       String   @id
+  value     Json
+  updatedBy String?
+  updatedAt DateTime @updatedAt
+}
+
+model ImportBatch {
+  id         String       @id @default(uuid())
+  source     ImportSource
+  fileName   String?
+  rowCount   Int
+  errorCount Int
+  status     ImportStatus
+  errors     Json?
+  warnings   Json?
+  createdBy  String?
+  createdAt  DateTime     @default(now())
+  candidates Candidate[]
+}
+
+model Candidate {
+  id            String           @id @default(uuid())
+  externalId    String           @unique
+  fullName      String
+  /// Digits only, e.g. 919876543210.
+  phone         String
+  email         String?
+  /// Local interview date (settings.timezone).
+  interviewDate DateTime         @db.Date
+  status        CandidateStatus  @default(SCHEDULED)
+  /// The open visit, set when the candidate checks in.
+  visitId       String?          @unique
+  currentVisit  Visit?           @relation("CandidateCurrentVisit", fields: [visitId], references: [id])
+  visits        Visit[]          @relation("CandidateVisits")
+  sourceBatchId String?
+  sourceBatch   ImportBatch?     @relation(fields: [sourceBatchId], references: [id])
+  rounds        InterviewRound[]
+  createdAt     DateTime         @default(now())
+  updatedAt     DateTime         @updatedAt
+
+  @@index([interviewDate, status])
+  @@index([phone])
+}
+
+model InterviewRound {
+  id             String      @id @default(uuid())
+  candidateId    String
+  candidate      Candidate   @relation(fields: [candidateId], references: [id], onDelete: Cascade)
+  roundType      RoundType
+  scheduledStart DateTime
+  scheduledEnd   DateTime
+  panel          String?
+  result         RoundResult @default(PENDING)
+  resultBy       String?
+  resultAt       DateTime?
+  note           String?
+
+  @@unique([candidateId, roundType])
+  @@index([scheduledStart])
+}
+
+model Visit {
+  id                 String             @id @default(uuid())
+  visitorType        VisitorType
+  candidateId        String?
+  candidate          Candidate?         @relation("CandidateVisits", fields: [candidateId], references: [id])
+  currentFor         Candidate?         @relation("CandidateCurrentVisit")
+  fullName           String
+  phone              String?
+  company            String?
+  purpose            String?
+  hostName           String?
+  channel            VisitChannel
+  priorityTier       Int
+  verificationMethod VerificationMethod @default(NONE)
+  status             VisitStatus        @default(WAITING)
+  arrivedAt          DateTime
+  checkedInAt        DateTime?
+  checkedOutAt       DateTime?
+  expectedExitAt     DateTime?
+  leftWithoutResult  Boolean            @default(false)
+  backfilled         Boolean            @default(false)
+  createdBy          String?
+  assignments        CardAssignment[]
+
+  @@index([status])
+  @@index([candidateId, arrivedAt])
+  @@index([arrivedAt])
+}
+
+model Card {
+  id          String           @id @default(uuid())
+  /// Barcode value, upper-cased, e.g. C-07.
+  code        String           @unique
+  label       String?
+  status      CardStatus       @default(AVAILABLE)
+  createdAt   DateTime         @default(now())
+  updatedAt   DateTime         @updatedAt
+  assignments CardAssignment[]
+}
+
+model CardAssignment {
+  id         String    @id @default(uuid())
+  cardId     String
+  card       Card      @relation(fields: [cardId], references: [id])
+  visitId    String
+  visit      Visit     @relation(fields: [visitId], references: [id])
+  issuedAt   DateTime
+  issuedBy   String
+  dueBackAt  DateTime
+  closed     Boolean   @default(false)
+  returnedAt DateTime?
+  returnedTo String?
+  lost       Boolean   @default(false)
+
+  @@index([cardId])
+  @@index([visitId])
+  @@index([closed, dueBackAt])
+}
+
+model Notification {
+  id             String    @id @default(uuid())
+  type           String
+  audienceRoles  Role[]
+  entityKey      String
+  payload        Json
+  createdAt      DateTime  @default(now())
+  acknowledgedBy String?
+  acknowledgedAt DateTime?
+
+  @@index([type, entityKey, createdAt])
+}
+
+model AuditLog {
+  id          String   @id @default(uuid())
+  actorUserId String?
+  /// A Role, or SYSTEM for background jobs.
+  actorRole   String
+  action      String
+  entityType  String
+  entityId    String?
+  details     Json
+  createdAt   DateTime @default(now())
+
+  @@index([createdAt])
+  @@index([entityType, entityId])
+  @@index([actorUserId])
+}
