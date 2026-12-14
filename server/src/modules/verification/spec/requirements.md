@@ -1,0 +1,42 @@
+# verification: requirements
+
+## Purpose
+Proves that a person claiming to be a candidate **is** that candidate, without any cloud service. A name match alone isn't enough.
+
+1. **Primary:** a **signed QR code** in the interview invite. The kiosk scans it and the server checks the signature and the date.
+2. **Fallback:** reception checks a **photo ID** against the candidate on the sheet. This is a manual step and it is recorded.
+
+## Files to create
+`verification.token.ts`, `verification.service.ts`, `verification.routes.ts`, `verification.qr.ts`
+
+## Token format
+`base64url(JSON payload) + "." + base64url(HMAC-SHA256(payload, INVITE_SECRET))`
+- Payload: `{ v: 1, cid: <candidate externalId>, d: "YYYY-MM-DD" (interview date, local) }`
+- No personal data in the token. The QR stays safe if the invite is forwarded.
+
+## Functional requirements
+- **R1 `signInviteToken({ candidateExternalId, interviewDate }, secret)`** → token string.
+- **R2 `verifyInviteToken(token, secret, today)`** → `{ ok: true, candidateExternalId }` or `{ ok: false, reason }`:
+  - `MALFORMED`: not two parts, bad base64 or bad JSON
+  - `BAD_SIGNATURE`: HMAC mismatch, compared in constant time
+  - `WRONG_DATE`: the payload date ≠ today, in `settings.timezone`
+  - `UNSUPPORTED_VERSION`: `v` ≠ 1
+- **R3 `verifyQr(token, device)`** (kiosk):
+  - The token must be valid, **and** the candidate must exist with status SCHEDULED or WALK_IN_APPROVED for today.
+  - Success → `{ ok: true, candidate }`, audit `CANDIDATE_VERIFIED_QR`.
+  - Failure → `{ ok: false, reason, nextStep: 'GO_TO_RECEPTION' }`, audit `VERIFICATION_FAILED`, `notify VERIFICATION_FAILED` to RECEPTION.
+  - Extra failure reasons: `NOT_FOUND`, `NOT_EXPECTED` (status not valid today), `ALREADY_CHECKED_IN`.
+- **R4 Rate limit:** after 5 failed scans from one kiosk device within 1 min, the kiosk is told `TOO_MANY_ATTEMPTS` for 1 min. This stops anyone guessing tokens at the kiosk.
+- **R5 `verifyPhotoId({ candidateId, idType, idLast4 }, actor)`:**
+  - RECEPTION or ADMIN only.
+  - `idType ∈ AADHAAR | PAN | PASSPORT | DRIVING_LICENCE | OTHER`. Only the **last 4** characters are stored, never the full ID number.
+  - Audit `CANDIDATE_VERIFIED_PHOTO_ID`.
+  - Returns `{ ok: true, method: 'PHOTO_ID' }`.
+- **R6 `generateInviteQr(candidate)`** → `{ token, pngDataUrl }` for TA to put in the invite. `GET /api/verification/invites?date=` (TA) returns a CSV or ZIP of QR PNGs for that day's candidates.
+- **R7 Endpoints:**
+  - `POST /api/verification/qr` (KIOSK, RECEPTION)
+  - `POST /api/verification/photo-id` (RECEPTION)
+  - `GET /api/verification/invites` (TA)
+
+## Non-functional
+- `INVITE_SECRET` comes from env, at least 32 bytes. Rotating it invalidates outstanding invites. That's documented for ops.
