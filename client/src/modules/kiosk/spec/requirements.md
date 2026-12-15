@@ -43,7 +43,7 @@ Result ─(30 s idle or "Done")─▶ Welcome
   - The reset clears every entered value.
 - **R7 Errors:** any failed request (network or server error) shows "Something went wrong. Please see reception." and resets after 20 s. A technical message is never shown.
 - **R8 Privacy:** nothing is stored in browser storage. The scan input is `type="password"`-like (not echoed on screen).
-- **R9 Accessibility:** large touch targets (≥ 64 px), 24 px or larger text, high contrast. English first; i18n keys are ready for Hindi in a later phase.
+- **R9 Accessibility:** large touch targets (≥ 64 px), 24 px or larger text, high contrast. English first; i18n keys are ready for Hindi in a later phase. _Untested: touch-target size, text size and contrast have no tests._
 
 ## Known gaps (spec not yet met)
 - **R5 `TOO_MANY_ATTEMPTS` row:** unreachable. The server treats a failed QR as "no QR" (see verification's known gaps), so a bad, expired or rate-limited QR reaches the generic error screen (R7) instead.

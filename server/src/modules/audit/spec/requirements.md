@@ -18,7 +18,7 @@ An append-only record of **who did what and when**: every card issue and return,
   - Returns `{ items, total }`.
 - **R5 `anonymiseOlderThan(cutoff)`:** called by the retention job. Strips `details` to `{ anonymised: true }` for rows older than the cutoff, keeping action, entity and time for statistics. Returns the number of rows changed.
 - **R6 Failure policy:** if the audit insert fails, the calling business action **fails too**. It runs in the same transaction, since card issue without an audit row is not allowed. The service accepts an optional `tx` argument.
-- **R7 Endpoint:** `GET /api/audit` (ADMIN) with the query filters above.
+- **R7 Endpoint:** `GET /api/audit` (ADMIN) with the query filters above. _Untested: router has no HTTP test._
 
 ## Standard action names
 `LOGIN_SUCCEEDED, LOGIN_FAILED, ACCOUNT_LOCKED, USER_CREATED, USER_UPDATED, SETTINGS_UPDATED, IMPORT_COMPLETED, CANDIDATE_VERIFIED_QR, CANDIDATE_VERIFIED_PHOTO_ID, VERIFICATION_FAILED, VISIT_CHECKED_IN, VISIT_CHECKED_OUT, VISIT_BACKFILLED, CARD_REGISTERED, CARD_ISSUED, CARD_RETURNED, CARD_MARKED_LOST, CARD_RETIRED, ROUND_RESULT_RECORDED, CANDIDATE_CANCELLED, VISIT_DENIED, CARD_MARKED_FOUND, WALK_IN_REQUESTED, WALK_IN_APPROVED, WALK_IN_REJECTED, NO_SHOW_MARKED, RETENTION_PURGED`

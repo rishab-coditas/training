@@ -38,7 +38,7 @@ function makeDeps(userOverrides: Record<string, unknown> = {}) {
   return { user, usersRepo, audit, service, advance };
 }
 
-describe('password hashing', () => {
+describe('R1 password hashing', () => {
   it('hashes and verifies; the hash is not the plain text', async () => {
     const h = await hashPassword('s3cret!');
     expect(h).not.toContain('s3cret!');
@@ -54,14 +54,14 @@ describe('login', () => {
     d.user.passwordHash = await hashPassword('right-pass');
   });
 
-  it('returns a token and a safe user on success', async () => {
+  it('returns a token and a safe user on success (R2)', async () => {
     const res = await d.service.login('Riya@Example.com', 'right-pass');
     expect(res.token).toEqual(expect.any(String));
     expect(res.user).toEqual({ id: 'u1', name: 'Riya', role: 'RECEPTION' });
     expect(res.user).not.toHaveProperty('passwordHash');
   });
 
-  it('throws the same error for an unknown email and a wrong password', async () => {
+  it('throws the same error for an unknown email and a wrong password (R2)', async () => {
     const a = await d.service.login('nobody@example.com', 'x').catch((e) => e);
     const b = await d.service.login('riya@example.com', 'wrong').catch((e) => e);
     expect(a).toBeInstanceOf(InvalidCredentialsError);
@@ -69,12 +69,12 @@ describe('login', () => {
     expect(a.message).toBe(b.message);
   });
 
-  it('rejects an inactive user', async () => {
+  it('rejects an inactive user (R2)', async () => {
     d.user.active = false;
     await expect(d.service.login('riya@example.com', 'right-pass')).rejects.toBeInstanceOf(InvalidCredentialsError);
   });
 
-  it('locks for 15 min after 5 failures, even with the right password', async () => {
+  it('locks for 15 min after 5 failures, even with the right password (R3)', async () => {
     for (let i = 0; i < 5; i++) await d.service.login('riya@example.com', 'wrong').catch(() => undefined);
     await expect(d.service.login('riya@example.com', 'right-pass')).rejects.toBeInstanceOf(AccountLockedError);
     d.advance(16);
@@ -82,7 +82,7 @@ describe('login', () => {
     expect(d.usersRepo.resetFailedLogins).toHaveBeenCalled();
   });
 
-  it('writes audit entries without the password', async () => {
+  it('writes audit entries without the password (R7)', async () => {
     await d.service.login('riya@example.com', 'wrong').catch(() => undefined);
     await d.service.login('riya@example.com', 'right-pass');
     const details = JSON.stringify(d.audit.record.mock.calls);
@@ -92,7 +92,7 @@ describe('login', () => {
     expect(details).not.toContain('wrong');
   });
 
-  it('kiosk tokens live 30 days and staff tokens 12 h', async () => {
+  it('kiosk tokens live 30 days and staff tokens 12 h (R4)', async () => {
     const staff = await d.service.login('riya@example.com', 'right-pass');
     const staffClaims = d.service.verifyToken(staff.token);
     expect(staffClaims.exp - staffClaims.iat).toBe(12 * 3600);
@@ -105,7 +105,7 @@ describe('login', () => {
   });
 });
 
-describe('requireRole middleware', () => {
+describe('R5 requireRole middleware', () => {
   const verifyToken = vi.fn();
   const run = (roles: string[], cookie?: string) => {
     const req: any = { cookies: cookie ? { vr_session: cookie } : {} };

@@ -6,7 +6,7 @@ import { createVerificationService } from '../verification.service';
 const SECRET = 'a'.repeat(32);
 const TODAY = '2026-12-15';
 
-describe('invite token', () => {
+describe('R1/R2 invite token', () => {
   it('round-trips', () => {
     const t = signInviteToken({ candidateExternalId: 'CAND-1', interviewDate: TODAY }, SECRET);
     expect(verifyInviteToken(t, SECRET, TODAY)).toEqual({ ok: true, candidateExternalId: 'CAND-1' });
@@ -75,20 +75,20 @@ describe('verification service', () => {
 
   const token = (cid = 'CAND-1', d = TODAY) => signInviteToken({ candidateExternalId: cid, interviewDate: d }, SECRET);
 
-  it('verifies a valid QR for a scheduled candidate and audits it', async () => {
+  it('verifies a valid QR for a scheduled candidate and audits it (R3)', async () => {
     const d = makeDeps();
     const r = await d.service.verifyQr(token(), kiosk);
     expect(r).toMatchObject({ ok: true, candidate: { id: 'c1' } });
     expect(d.audit.record).toHaveBeenCalledWith(expect.objectContaining({ action: 'CANDIDATE_VERIFIED_QR' }));
   });
 
-  it('uses the local date: 19:00 UTC on the 14th is already the 15th in IST', async () => {
+  it('uses the local date: 19:00 UTC on the 14th is already the 15th in IST (R3)', async () => {
     now = new Date('2026-12-14T19:00:00Z'); // 00:30 IST on the 15th
     const d = makeDeps();
     expect((await d.service.verifyQr(token(), kiosk)).ok).toBe(true);
   });
 
-  it('sends the candidate to reception when not found, and alerts reception', async () => {
+  it('sends the candidate to reception when not found, and alerts reception (R3)', async () => {
     const d = makeDeps(null);
     const r = await d.service.verifyQr(token(), kiosk);
     expect(r).toEqual({ ok: false, reason: 'NOT_FOUND', nextStep: 'GO_TO_RECEPTION' });
@@ -107,12 +107,12 @@ describe('verification service', () => {
     expect(await d.service.verifyQr(token(), kiosk)).toMatchObject({ ok: false, reason });
   });
 
-  it('accepts an approved walk-in', async () => {
+  it('accepts an approved walk-in (R3)', async () => {
     const d = makeDeps({ id: 'c9', externalId: 'WALKIN-20261215-1', status: 'WALK_IN_APPROVED', interviewDate: TODAY });
     expect((await d.service.verifyQr(token('WALKIN-20261215-1'), kiosk)).ok).toBe(true);
   });
 
-  it('locks a kiosk out for 1 min after 5 failures within 1 min', async () => {
+  it('locks a kiosk out for 1 min after 5 failures within 1 min (R4)', async () => {
     const d = makeDeps();
     for (let i = 0; i < 5; i++) await d.service.verifyQr('garbage', kiosk);
     expect(await d.service.verifyQr(token(), kiosk)).toMatchObject({ ok: false, reason: 'TOO_MANY_ATTEMPTS' });
@@ -120,7 +120,7 @@ describe('verification service', () => {
     expect((await d.service.verifyQr(token(), kiosk)).ok).toBe(true);
   });
 
-  it('photo ID: reception only, stores only the last 4 characters', async () => {
+  it('photo ID: reception only, stores only the last 4 characters (R5)', async () => {
     const d = makeDeps();
     await expect(d.service.verifyPhotoId({ candidateId: 'c1', idType: 'PAN', idLast4: '234F' }, kiosk)).rejects.toThrow(
       /forbidden/i,
@@ -133,7 +133,7 @@ describe('verification service', () => {
     expect(details).not.toContain('ABCDE');
   });
 
-  it('rejects an unknown ID type', async () => {
+  it('rejects an unknown ID type (R5)', async () => {
     const d = makeDeps();
     await expect(
       d.service.verifyPhotoId({ candidateId: 'c1', idType: 'LIBRARY_CARD' as any, idLast4: '1234' }, reception),

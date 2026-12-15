@@ -11,7 +11,7 @@ afterEach(() => {
 
 const decision = (action: string) => ({ action, priorityTier: 1, reason: 'x' });
 
-describe('resultMessage', () => {
+describe('R5 resultMessage', () => {
   it('ISSUE shows the token number', () => {
     expect(resultMessage(decision('ISSUE'), 0, 3)).toEqual({
       title: 'Please collect your card at reception',
@@ -45,13 +45,13 @@ function setup(checkInImpl?: (...a: any[]) => Promise<any>) {
 }
 
 describe('KioskFlow', () => {
-  it('starts with two choices', () => {
+  it('starts with two choices (R1)', () => {
     setup();
     expect(screen.getByRole('button', { name: /here for an interview/i })).toBeInTheDocument();
     expect(screen.getByRole('button', { name: /delivery|vendor|other/i })).toBeInTheDocument();
   });
 
-  it('interview + QR scan → check-in with the token → token result', async () => {
+  it('interview + QR scan → check-in with the token → token result (R2, R5)', async () => {
     const { api } = setup();
     await userEvent.click(screen.getByRole('button', { name: /here for an interview/i }));
     await userEvent.keyboard('eyJ2IjoxfQ.sig{Enter}');
@@ -63,14 +63,14 @@ describe('KioskFlow', () => {
     expect(await screen.findByText('Your token number is #4')).toBeInTheDocument();
   });
 
-  it('does not show the scanned token on screen', async () => {
+  it('does not show the scanned token on screen (R8)', async () => {
     setup();
     await userEvent.click(screen.getByRole('button', { name: /here for an interview/i }));
     await userEvent.keyboard('secret-token');
     expect(screen.queryByText(/secret-token/)).toBeNull();
   });
 
-  it('no QR → name and phone', async () => {
+  it('no QR → name and phone (R3)', async () => {
     const { api } = setup();
     await userEvent.click(screen.getByRole('button', { name: /here for an interview/i }));
     await userEvent.click(screen.getByRole('button', { name: /don't have a qr/i }));
@@ -85,7 +85,7 @@ describe('KioskFlow', () => {
     });
   });
 
-  it('rejects a phone number that is not 10 digits', async () => {
+  it('rejects a phone number that is not 10 digits (R3)', async () => {
     const { api } = setup();
     await userEvent.click(screen.getByRole('button', { name: /here for an interview/i }));
     await userEvent.click(screen.getByRole('button', { name: /don't have a qr/i }));
@@ -96,7 +96,7 @@ describe('KioskFlow', () => {
     expect(screen.getByText(/10-digit/i)).toBeInTheDocument();
   });
 
-  it('vendor form requires a company for deliveries and shows the wait', async () => {
+  it('vendor form requires a company for deliveries and shows the wait (R4, R5)', async () => {
     const { api } = setup(async () => ({
       visit: { id: 'v2' },
       decision: decision('WAIT'),
@@ -121,7 +121,7 @@ describe('KioskFlow', () => {
     expect(await screen.findByText(/about 20 minutes/)).toBeInTheDocument();
   });
 
-  it('shows a friendly message on network errors, never the technical one', async () => {
+  it('shows a friendly message on network errors, never the technical one (R7)', async () => {
     setup(async () => {
       throw Object.assign(new Error('ECONNREFUSED 10.0.0.5'), { status: 0, code: 'NETWORK' });
     });
@@ -131,7 +131,7 @@ describe('KioskFlow', () => {
     expect(screen.queryByText(/ECONNREFUSED/)).toBeNull();
   });
 
-  it('resets to Welcome 20 s after the result and clears entered values', async () => {
+  it('resets to Welcome 20 s after the result and clears entered values (R6)', async () => {
     vi.useFakeTimers({ shouldAdvanceTime: true });
     setup();
     const user = userEvent.setup({ advanceTimers: vi.advanceTimersByTime });
@@ -142,7 +142,7 @@ describe('KioskFlow', () => {
     expect(screen.getByRole('button', { name: /here for an interview/i })).toBeInTheDocument();
   });
 
-  it('resets from a half-filled form after 30 s idle', async () => {
+  it('resets from a half-filled form after 30 s idle (R6)', async () => {
     vi.useFakeTimers({ shouldAdvanceTime: true });
     setup();
     const user = userEvent.setup({ advanceTimers: vi.advanceTimersByTime });

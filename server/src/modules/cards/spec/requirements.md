@@ -33,7 +33,7 @@ AVAILABLE ──issue──▶ ISSUED ──return──▶ AVAILABLE
 - **R9 `findOverdue(now)`:** open assignments where `dueBackAt < now`, with card code, visit ID and minutes overdue.
 - **R10 `countInUse()`:** the number of open assignments. This is allocation's `inUse`.
 - **R11 `setDueBack(visitId, at)`:** moves `dueBackAt` on the visit's open assignment. `visitors` calls it when a REJECT or HR PASS makes the card due back early, so the `overdue-cards` job flags it on time. Does nothing if the visit has no open card.
-- **R12 Endpoints:**
+- **R12 Endpoints:** _Untested: router has no HTTP test._
   - `GET /api/cards` (ADMIN, RECEPTION) → `{ cards, counts }`: each card with its current holder, plus R7's counts
   - `POST /api/cards` (ADMIN): register one card
   - `POST /api/cards/:code/lost` (ADMIN, RECEPTION)

@@ -121,7 +121,7 @@ function makeDeps() {
 
 beforeEach(() => (now = at('11:05')));
 
-describe('findScheduledCandidate', () => {
+describe('R1 findScheduledCandidate', () => {
   it('matches by external ID or phone', async () => {
     const d = makeDeps();
     expect((await d.service.findScheduledCandidate({ externalId: 'CAND-2', date: now }))?.id).toBe('c2');
@@ -135,7 +135,7 @@ describe('findScheduledCandidate', () => {
   });
 });
 
-describe('getCurrentRound', () => {
+describe('R3 getCurrentRound', () => {
   it('is the first undecided round', async () => {
     const d = makeDeps();
     d.rounds.get('r1').result = 'PASS';
@@ -149,7 +149,7 @@ describe('getCurrentRound', () => {
   });
 });
 
-describe('recordRoundResult', () => {
+describe('R6 recordRoundResult', () => {
   it('PASS on Lvl1 leaves the candidate CHECKED_IN', async () => {
     const d = makeDeps();
     await d.service.recordRoundResult({ roundId: 'r1', result: 'PASS' }, interviewerA);
@@ -248,7 +248,7 @@ describe('recordRoundResult', () => {
     expect(d.rounds.get('r1').result).toBe('PASS');
   });
 
-  it('after a REJECT the current round is the rejected one, not a cancelled later round', async () => {
+  it('after a REJECT the current round is the rejected one, not a cancelled later round (R3)', async () => {
     const d = makeDeps();
     await d.service.recordRoundResult({ roundId: 'r1', result: 'REJECT' }, interviewerA);
     expect(await d.service.getCurrentRound('c1', now)).toMatchObject({ type: 'LVL1', result: 'REJECT', resultAt: now });
@@ -256,7 +256,7 @@ describe('recordRoundResult', () => {
 });
 
 describe('walk-ins', () => {
-  it('requestWalkIn creates a pending candidate and pings TA', async () => {
+  it('requestWalkIn creates a pending candidate and pings TA (R7)', async () => {
     const d = makeDeps();
     const c = await d.service.requestWalkIn({ fullName: 'Vikram', phone: '9811111111', visitId: 'v9' }, reception);
     expect(c).toMatchObject({ status: 'WALK_IN_PENDING', externalId: 'WALKIN-20261215-3', visitId: 'v9' });
@@ -265,7 +265,7 @@ describe('walk-ins', () => {
     );
   });
 
-  it('only TA can approve, and approval creates rounds and tells reception', async () => {
+  it('only TA can approve, and approval creates rounds and tells reception (R8)', async () => {
     const d = makeDeps();
     const c = await d.service.requestWalkIn({ fullName: 'Vikram', phone: '9811111111', visitId: 'v9' }, reception);
     const rounds = [{ roundType: 'LVL1', scheduledStart: at('12:00'), scheduledEnd: at('13:00'), panel: 'Panel A' }];
@@ -280,7 +280,7 @@ describe('walk-ins', () => {
     );
   });
 
-  it('rejects overlapping rounds on approval', async () => {
+  it('rejects overlapping rounds on approval (R8)', async () => {
     const d = makeDeps();
     const c = await d.service.requestWalkIn({ fullName: 'Vikram', phone: '9811111111', visitId: 'v9' }, reception);
     const rounds = [
@@ -290,7 +290,7 @@ describe('walk-ins', () => {
     await expect(d.service.approveWalkIn({ candidateId: c.id, rounds }, ta)).rejects.toThrow(/overlap/i);
   });
 
-  it('rejectWalkIn cancels the candidate', async () => {
+  it('rejectWalkIn cancels the candidate (R9)', async () => {
     const d = makeDeps();
     const c = await d.service.requestWalkIn({ fullName: 'Vikram', phone: '9811111111', visitId: 'v9' }, reception);
     await d.service.rejectWalkIn({ candidateId: c.id, reason: 'No opening' }, ta);
@@ -298,7 +298,7 @@ describe('walk-ins', () => {
   });
 });
 
-describe('markNoShows', () => {
+describe('R10 markNoShows', () => {
   it('marks SCHEDULED candidates more than 30 min late', async () => {
     const d = makeDeps(); // c2 Lvl1 at 10:30
     now = at('11:00');
@@ -313,7 +313,7 @@ describe('markNoShows', () => {
   });
 });
 
-describe('markCheckedIn', () => {
+describe('R5 markCheckedIn', () => {
   it('accepts a candidate marked NO_SHOW who is at the desk after all', async () => {
     const d = makeDeps();
     d.candidates.get('c2').status = 'NO_SHOW';

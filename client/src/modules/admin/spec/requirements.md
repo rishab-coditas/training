@@ -39,7 +39,7 @@ Setup and tuning. During the 2-week pilot, the admin adjusts the allocation leve
 - **R5 `AuditLogViewer`:**
   - Filters: date range, action, actor ID, entity type and entity ID.
   - Paginated (50 a page) and newest first. Details appear as formatted JSON, already redacted by the server.
-- **R6 `JobStatus`:** each job's last run, result and next run, from `GET /api/jobs/status`.
+- **R6 `JobStatus`:** each job's last run, result and next run, from `GET /api/jobs/status`. _Untested: JobStatus has no test._
 
 ## Known gaps (spec not yet met)
 - **"Done when" (counter updates within 2 s):** not met. A settings change isn't pushed to reception (see settings' known gaps); it shows on the next 60 s poll.

@@ -28,7 +28,7 @@ const fourRounds = (id = 'CAND-1') => [
   row({ candidate_id: id, round: 'HR', start_time: '15:00', end_time: '15:30' }),
 ];
 
-describe('mapHeaders', () => {
+describe('R2 mapHeaders', () => {
   it('accepts aliases regardless of case and spacing', () => {
     const m = mapHeaders([
       'Candidate ID',
@@ -72,7 +72,7 @@ describe('mapHeaders', () => {
   });
 });
 
-describe('parseSpreadsheet', () => {
+describe('R1 parseSpreadsheet', () => {
   it('parses CSV with a BOM', async () => {
     const csv =
       '﻿candidate_id,full_name,phone,email,interview_date,round,start_time,end_time,panel\nC1,Asha,9876543210,a@x.com,2026-12-15,L1,10:00,11:00,P\n';
@@ -86,7 +86,7 @@ describe('parseSpreadsheet', () => {
   });
 });
 
-describe('validateRows', () => {
+describe('R3 validateRows', () => {
   it('groups rows into one candidate with 4 ordered rounds, in UTC', () => {
     const { candidates, errors } = validateRows(fourRounds(), opts);
     expect(errors).toEqual([]);
@@ -165,7 +165,7 @@ describe('validateRows', () => {
   });
 });
 
-describe('importSchedule', () => {
+describe('R4 importSchedule', () => {
   function makeDeps(existing: any[] = []) {
     const db = new Map(existing.map((c) => [c.externalId, c]));
     const candidatesRepo = {
@@ -194,7 +194,7 @@ describe('importSchedule', () => {
     expect(d.audit.record).toHaveBeenCalledWith(expect.objectContaining({ action: 'IMPORT_COMPLETED' }));
   });
 
-  it('is idempotent: the same rows a second time change nothing', async () => {
+  it('is idempotent: the same rows a second time change nothing (R5)', async () => {
     const d = makeDeps();
     await d.service.importSchedule({ rows: fourRounds(), source: 'UPLOAD', fileName: 's.xlsx' }, ta);
     const r2 = await d.service.importSchedule({ rows: fourRounds(), source: 'UPLOAD', fileName: 's.xlsx' }, ta);
@@ -229,7 +229,7 @@ describe('importSchedule', () => {
   });
 });
 
-describe('Google Sheets source', () => {
+describe('R6 Google Sheets source', () => {
   it('refuses to fetch when disabled (on-prem default)', async () => {
     const src = createGoogleSheetsSource({ client: { getValues: vi.fn() } });
     await expect(src.fetch({ enabled: false, spreadsheetId: null, range: null })).rejects.toBeInstanceOf(

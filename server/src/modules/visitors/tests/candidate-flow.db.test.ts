@@ -20,7 +20,7 @@ beforeAll(async () => {
 });
 afterAll(() => stack.prisma.$disconnect());
 
-describe('candidate flow end to end (database)', () => {
+describe('R2/R3/R4/R6 candidate flow end to end (database)', () => {
   it('import → invite → kiosk → issue → REJECT → check-out keeps the card count right', async () => {
     const ta = await stack.userAgent('TA');
     const kiosk = await stack.userAgent('KIOSK');

@@ -42,9 +42,9 @@ Where Talent Acquisition and interviewers work:
   - Shows `capacity` from `GET /api/allocation/pool` (allocation R15): "With current settings a candidate stays ≈ 2.98 h on average, so the card pool supports **8 new candidates per hour**."
   - The user enters a proposed arrival time and gets `POST /api/allocation/booking-check`, shown as OK (green), WARN (amber: "Expected peak 25 cards at 11:15 — above the 24-card candidate budget") or BLOCK (red). There is no booking save action in the portal; TA books in the sheet.
   - An hourly bar chart of expected candidate cards vs the 24 budget for today, computed in the browser with the shared `survival` maths from `GET /api/settings` and `GET /api/interviews/today`.
-- **R7 `InviteExport`:** pick a date and download the CSV or ZIP of QR invites.
-- **R8 Live (on `/ta`):** subscribes to `WALK_IN_APPROVAL_NEEDED` (adds the walk-in and shows a toast with a sound) and `IMPORT_FAILED`.
-- **R9 Interviewer view:** `/ta/rounds` shows an INTERVIEWER only the rounds whose `panel` matches their name. This is a display filter; the server enforces it only when a result is recorded (interviews R6).
+- **R7 `InviteExport`:** pick a date and download the CSV or ZIP of QR invites. _Untested: InviteExport has no test._
+- **R8 Live (on `/ta`):** subscribes to `WALK_IN_APPROVAL_NEEDED` (adds the walk-in and shows a toast with a sound) and `IMPORT_FAILED`. _Untested: the live subscriptions on the TA page have no test._
+- **R9 Interviewer view:** `/ta/rounds` shows an INTERVIEWER only the rounds whose `panel` matches their name. This is a display filter; the server enforces it only when a result is recorded (interviews R6). _Untested: the interviewer panel filter has no test._
 
 ## Open assumptions
 ASM-1, ASM-5 (WARN mode default).

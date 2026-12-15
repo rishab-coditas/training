@@ -20,11 +20,11 @@ It uses **pg-boss** (a queue stored in Postgres), so there's no Redis on-prem an
 
 ## Functional requirements
 - **R1** Each handler returns a `JobResult`: `{ job, ok, counts, skipped? }`. The registry wraps every handler: errors are caught, logged and rethrown so pg-boss retries (3 retries, exponential backoff). A handler that returns always has `ok: true`; failures throw.
-- **R2** Jobs are **idempotent**. Running a job twice in the same minute must not double-notify or double-import. This relies on notification dedupe, import idempotency and the file move.
+- **R2** Jobs are **idempotent**. Running a job twice in the same minute must not double-notify or double-import. This relies on notification dedupe, import idempotency and the file move. _Untested: no test runs a job twice._
 - **R3** Only one instance of each job runs at a time (pg-boss `singletonKey`).
 - **R4** Every job uses the SYSTEM actor `{ id: null, role: 'SYSTEM' }` for audit.
 - **R5** `registerJobs(boss, deps, settings)` reads the schedules from settings and re-registers on `settings.changed`.
-- **R6** `GET /api/jobs/status` (ADMIN) → `{ jobs }`: each job's last run time, result and next run (`nextRunAt` from pg-boss).
+- **R6** `GET /api/jobs/status` (ADMIN) → `{ jobs }`: each job's last run time, result and next run (`nextRunAt` from pg-boss). _Untested: no router test for the status endpoint._
 
 ## Open assumptions
 ASM-10, ASM-12, ASM-13, ASM-15.

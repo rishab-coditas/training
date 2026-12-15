@@ -14,7 +14,7 @@ function makeDeps() {
   return { service, auditRepo };
 }
 
-describe('redact', () => {
+describe('R2 redact', () => {
   it('masks phone to the last 4 digits and email to the first letter plus domain', () => {
     expect(redact({ phone: '+91 98765 43210', email: 'riya.sharma@example.com' })).toEqual({
       phone: '******3210',
@@ -40,7 +40,7 @@ describe('redact', () => {
 });
 
 describe('record', () => {
-  it('stores a redacted row with the clock time', async () => {
+  it('stores a redacted row with the clock time (R1/R2)', async () => {
     const { service, auditRepo } = makeDeps();
     await service.record({
       actor: { id: 'u1', role: 'RECEPTION' },
@@ -63,7 +63,7 @@ describe('record', () => {
     );
   });
 
-  it('records SYSTEM actions with a null user', async () => {
+  it('records SYSTEM actions with a null user (R1)', async () => {
     const { service, auditRepo } = makeDeps();
     await service.record({
       actor: { id: null, role: 'SYSTEM' },
@@ -75,7 +75,7 @@ describe('record', () => {
     expect(auditRepo.insert.mock.calls[0][0]).toMatchObject({ actorUserId: null, actorRole: 'SYSTEM' });
   });
 
-  it('passes the transaction through and fails if the insert fails', async () => {
+  it('passes the transaction through and fails if the insert fails (R6)', async () => {
     const { service, auditRepo } = makeDeps();
     const tx = { id: 'tx' };
     auditRepo.insert.mockRejectedValueOnce(new Error('db down'));
@@ -94,13 +94,13 @@ describe('record', () => {
     expect(auditRepo.insert.mock.calls[0][1]).toBe(tx);
   });
 
-  it('exposes no update or delete', () => {
+  it('exposes no update or delete (R3)', () => {
     const { service } = makeDeps();
     expect(Object.keys(service).sort()).toEqual(['anonymiseOlderThan', 'query', 'record']);
   });
 });
 
-describe('query', () => {
+describe('R4 query', () => {
   it('caps the page size at 200', async () => {
     const { service, auditRepo } = makeDeps();
     await service.query({ page: 1, pageSize: 5000 });
@@ -108,7 +108,7 @@ describe('query', () => {
   });
 });
 
-describe('anonymiseOlderThan', () => {
+describe('R5 anonymiseOlderThan', () => {
   it('delegates to the repository and returns the count', async () => {
     const { service, auditRepo } = makeDeps();
     const cutoff = new Date('2026-09-16T00:00:00Z');

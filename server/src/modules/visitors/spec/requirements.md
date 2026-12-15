@@ -37,19 +37,19 @@ A visit becomes **CHECKED_IN only when a card is issued**, because the card is w
   - Audit `VISIT_CHECKED_OUT`.
 - **R5 `markPhotoIdVerified(visitId, ...)`:** calls `verification.verifyPhotoId`, sets `verificationMethod = PHOTO_ID`, and recomputes the decision so the visitor moves from VERIFY to ISSUE or WAIT. Only for a WAITING candidate visit.
 - **R6 `listQueue()`:** WAITING visits ranked by `allocation.rankQueue`, each with `queuePosition`, its current decision and wait estimate. Phone is sent only as `phoneLast4`.
-- **R7 `listInside()`:** CHECKED_IN visits with their card code, `overdue` flag and current round (for candidates), used both for the reception screen and for allocation's `inside` input. Phone is sent only as `phoneLast4`. A visit with no `expectedExitAt` counts as leaving 60 min after check-in.
-- **R8 `deny(visitId, reason, actor)`:** WAITING → DENIED, for example when a vendor leaves. Clears `Candidate.visitId`. Audit `VISIT_DENIED`.
+- **R7 `listInside()`:** CHECKED_IN visits with their card code, `overdue` flag and current round (for candidates), used both for the reception screen and for allocation's `inside` input. Phone is sent only as `phoneLast4`. A visit with no `expectedExitAt` counts as leaving 60 min after check-in. _Untested: no test calls listInside._
+- **R8 `deny(visitId, reason, actor)`:** WAITING → DENIED, for example when a vendor leaves. Clears `Candidate.visitId`. Audit `VISIT_DENIED`. _Untested: no test calls deny._
 - **R9 `setExpectedExit(visitId, at)`:** used by `interviews` on a REJECT or HR PASS. Updates `Visit.expectedExitAt` **and** calls `cards.setDueBack(visitId, at)`, so the overdue job uses the new time and not the original 7 h.
   - `at = null` (an edit took the result back) restores the normal due time.
   - The card's due time moves only while the visit is CHECKED_IN. Publishes `POOL_STATE_CHANGED`.
-- **R10 `findById(visitId)`:** the visit with name and visitor type. Used by the `overdue-cards` job to build the alert text.
+- **R10 `findById(visitId)`:** the visit with name and visitor type. Used by the `overdue-cards` job to build the alert text. _Untested: no test calls findById._
 - **R11 `backfill(entries[], actor)`** (paper register after an outage):
   - RECEPTION (and ADMIN). Each entry is `{ fullName, phone?, visitorType, cardCode, checkedInAt, checkedOutAt? }`. Times in the future, and a check-out at or before check-in, are refused.
   - Backfilled visits are never linked to a candidate.
   - Creates visits with `backfilled = true` and card assignments with past times. Entries still open leave the card ISSUED, due back 60 min after check-in.
   - Rejects an entry whose card was in use by another visit in the same time range (`BackfillConflictError`, listing the rows).
   - Audit `VISIT_BACKFILLED`.
-- **R12 Endpoints:**
+- **R12 Endpoints:** _Untested: only check-in, queue, issue-card and check-out are exercised over HTTP (candidate-flow.db.test.ts); photo-id, deny, inside and backfill are not._
   - `POST /api/visits/check-in` (KIOSK, RECEPTION)
   - `POST /api/visits/:id/issue-card` (RECEPTION)
   - `POST /api/visits/check-out` (RECEPTION)
@@ -58,7 +58,7 @@ A visit becomes **CHECKED_IN only when a card is issued**, because the card is w
   - `GET /api/visits/queue` (RECEPTION)
   - `GET /api/visits/inside` (RECEPTION, TA)
   - `POST /api/visits/backfill` (RECEPTION)
-- **R13 `walkInDecided(visitId, approved, actor)`:** called by `interviews` when TA decides a walk-in. Approved → the visit moves to tier 2. Rejected → DENIED, audit `VISIT_DENIED`.
+- **R13 `walkInDecided(visitId, approved, actor)`:** called by `interviews` when TA decides a walk-in. Approved → the visit moves to tier 2. Rejected → DENIED, audit `VISIT_DENIED`. _Untested: no test calls walkInDecided._
 
 ## Open assumptions
 ASM-7, ASM-10–ASM-12. The kiosk **does not hand out cards**: it tells the visitor to collect one at reception. A card dispenser is out of scope.

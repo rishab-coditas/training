@@ -10,7 +10,7 @@ const NOW = new Date('2026-12-15T10:00:00Z');
 const SYSTEM = { id: null, role: 'SYSTEM' };
 
 describe('no-show-release', () => {
-  it('marks no-shows, notifies reception and TA, and refreshes the pool', async () => {
+  it('marks no-shows, notifies reception and TA, and refreshes the pool (R1)', async () => {
     const interviews = { markNoShows: vi.fn(async () => [{ id: 'c2', fullName: 'Ravi' }]) };
     const notifications = { notify: vi.fn(), publishLive: vi.fn() };
     const r = await createNoShowJob({ interviews, notifications })(NOW);
@@ -79,7 +79,7 @@ describe('sheet-sync', () => {
     expect(source.fetch).not.toHaveBeenCalled();
   });
 
-  it('imports as SYSTEM when enabled', async () => {
+  it('imports as SYSTEM when enabled (R4)', async () => {
     const importer = {
       importSchedule: vi.fn(async () => ({ created: 2, updated: 0, unchanged: 5, skipped: 0, errors: [] })),
     };
@@ -93,7 +93,7 @@ describe('sheet-sync', () => {
     expect(importer.importSchedule).toHaveBeenCalledWith(expect.objectContaining({ source: 'GOOGLE_SHEETS' }), SYSTEM);
   });
 
-  it('notifies TA and rethrows on failure so pg-boss retries', async () => {
+  it('notifies TA and rethrows on failure so pg-boss retries (R1)', async () => {
     const notifications = { notify: vi.fn() };
     const job = createSheetSyncJob({
       source: {
@@ -153,7 +153,7 @@ describe('watched-folder', () => {
 });
 
 describe('retention-purge', () => {
-  it('anonymises closed records older than retentionDays and audits the counts', async () => {
+  it('anonymises closed records older than retentionDays and audits the counts (R4)', async () => {
     const repo = { anonymiseVisitsBefore: vi.fn(async () => 120), anonymiseCandidatesBefore: vi.fn(async () => 40) };
     const audit = { anonymiseOlderThan: vi.fn(async () => 900), record: vi.fn() };
     const r = await createRetentionJob({ repo, audit, settings: { getAll: async () => ({ retentionDays: 90 }) } })(NOW);
@@ -173,7 +173,7 @@ describe('retention-purge', () => {
 });
 
 describe('registerJobs', () => {
-  it('schedules every job once, using singleton keys', async () => {
+  it('schedules every job once, using singleton keys (R3/R5)', async () => {
     const boss = { schedule: vi.fn(async () => undefined), work: vi.fn(async () => undefined), unschedule: vi.fn() };
     const settings = {
       getAll: async () => ({

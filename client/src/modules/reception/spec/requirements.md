@@ -50,12 +50,12 @@ The reception desk console, used all day on a PC with a USB barcode scanner. At 
   - For a VERIFY row: ID type select and "Last 4 characters" input (max length 4, letters and digits only).
   - Calls `api.photoId(visitId, { idType, idLast4 })`.
 - **R7 `AlertsPanel`:** open notifications, newest first, with an **Acknowledge** button each (`api.ack(id)`). Overdue alerts show the card code and minutes.
-- **R8 `RegisterVisitorForm`:** the same fields as the kiosk vendor form plus "Interview" purpose, submitted with `channel: 'RECEPTION'`.
-- **R9 `InsideList`:** who holds which card, since when, due back, and the current round for candidates. Overdue rows are highlighted.
-- **R10 `BackfillForm`:**
+- **R8 `RegisterVisitorForm`:** the same fields as the kiosk vendor form plus "Interview" purpose, submitted with `channel: 'RECEPTION'`. _Untested: RegisterVisitorForm has no test._
+- **R9 `InsideList`:** who holds which card, since when, due back, and the current round for candidates. Overdue rows are highlighted. _Untested: InsideList has no test._
+- **R10 `BackfillForm`:** _Untested: BackfillForm has no test._
   - Shown with a banner "Use after a system outage to enter the paper register".
   - Rows of name, type, card, time in and time out. Server conflicts are shown next to the row numbers.
-- **R11 Live:** `useReceptionLive` subscribes to `POOL_STATE_CHANGED`, `QUEUE_CHANGED`, alert types and `NOTIFICATION_ACKED`, and refetches the affected panel. It also polls every 60 s as a safety net, and refetches every panel when the stream reconnects.
+- **R11 Live:** `useReceptionLive` subscribes to `POOL_STATE_CHANGED`, `QUEUE_CHANGED`, alert types and `NOTIFICATION_ACKED`, and refetches the affected panel. It also polls every 60 s as a safety net, and refetches every panel when the stream reconnects. _Untested: useReceptionLive has no test._
 - **R12 Offline banner:** if the event stream has been `reconnecting` for more than 30 s, a red banner reads "Connection lost — switch to the paper register".
 
 ## Known gaps (spec not yet met)

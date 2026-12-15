@@ -52,7 +52,7 @@ All three sources produce the same `RawRow[]` and go through one pipeline.
   - If errors > 0, notifies `IMPORT_FAILED` to TA with the batch ID (partial import).
 - **R5 Idempotency:** importing the same file twice gives `created=0, updated=0` the second time.
 - **R6 `GoogleSheetsSource.fetch(config)`** returns `RawRow[]`. When `googleSheets.enabled` is false, it throws `SourceDisabledError`.
-- **R7 Endpoints:**
+- **R7 Endpoints:** _Untested: no router test in this module; only the visitors candidate-flow.db.test.ts uploads over HTTP._
   - `POST /api/imports` (TA; multipart `file`) → 201 with R4's result plus `skippedCandidates`
   - `GET /api/imports` (TA): batch history
   - `GET /api/imports/:id` (TA): errors and warnings

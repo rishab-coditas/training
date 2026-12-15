@@ -304,7 +304,7 @@ describe('R10–R14 planning maths', () => {
     expect(expectedStayHours({ ...S, passRates: { LVL1: 1, LVL2: 1, MANAGERIAL: 1 } })).toBeCloseTo(6.5);
   });
 
-  it('survival steps down after each round', () => {
+  it('survival steps down after each round (R11)', () => {
     expect(survival(0, S)).toBe(1);
     expect(survival(1.74, S)).toBe(1);
     expect(survival(1.75, S)).toBeCloseTo(0.4);
@@ -313,14 +313,14 @@ describe('R10–R14 planning maths', () => {
     expect(survival(6.5, S)).toBe(0);
   });
 
-  it('projects expected occupancy from arrival times', () => {
+  it('projects expected occupancy from arrival times (R12)', () => {
     const arrivals = Array.from({ length: 8 }, () => at('10:00'));
     expect(projectOccupancy(arrivals, at('10:30'), S)).toBeCloseTo(8);
     expect(projectOccupancy(arrivals, at('12:00'), S)).toBeCloseTo(3.2);
     expect(projectOccupancy(arrivals, at('09:00'), S)).toBe(0); // not arrived yet
   });
 
-  it('booking cap OK up to the 24-card candidate budget', () => {
+  it('booking cap OK up to the 24-card candidate budget (R13)', () => {
     const r = checkBookingCap({
       existingArrivals: Array.from({ length: 23 }, () => at('10:00')),
       proposedArrival: at('10:00'),
@@ -331,7 +331,7 @@ describe('R10–R14 planning maths', () => {
     expect(r.peakExpected).toBeCloseTo(24);
   });
 
-  it('booking cap warns over budget, and blocks in BLOCK mode', () => {
+  it('booking cap warns over budget, and blocks in BLOCK mode (R13)', () => {
     const args = {
       existingArrivals: Array.from({ length: 24 }, () => at('10:00')),
       proposedArrival: at('10:00'),
@@ -341,7 +341,7 @@ describe('R10–R14 planning maths', () => {
     expect(checkBookingCap({ ...args, settings: { ...S, bookingCapMode: 'BLOCK' } }).level).toBe('BLOCK');
   });
 
-  it('booking cap counts earlier arrivals still likely inside', () => {
+  it('booking cap counts earlier arrivals still likely inside (R13)', () => {
     // 30 who arrived at 08:00 contribute 0.4 each at 10:00 = 12. Adding 13 more at 10:00 → 25 > 24.
     const r = checkBookingCap({
       existingArrivals: [

@@ -29,8 +29,8 @@ Proves that a person claiming to be a candidate **is** that candidate, without a
   - `idType ∈ AADHAAR | PAN | PASSPORT | DRIVING_LICENCE | OTHER`. The input may be 4–40 characters; only the **last 4** letters or digits are stored, upper-cased, never the full ID number.
   - Audit `CANDIDATE_VERIFIED_PHOTO_ID`.
   - Returns `{ ok: true, method: 'PHOTO_ID' }`.
-- **R6 `generateInviteQr(candidate)`** → `{ token, pngDataUrl }` for TA to put in the invite. `GET /api/verification/invites?date=` (TA; date defaults to today) returns a CSV (`candidate_id, full_name, email, interview_date, qr_token, qr_image`), or with `format=zip` that CSV plus one PNG per candidate, for that day's SCHEDULED and WALK_IN_APPROVED candidates.
-- **R7 Endpoints:**
+- **R6 `generateInviteQr(candidate)`** → `{ token, pngDataUrl }` for TA to put in the invite. `GET /api/verification/invites?date=` (TA; date defaults to today) returns a CSV (`candidate_id, full_name, email, interview_date, qr_token, qr_image`), or with `format=zip` that CSV plus one PNG per candidate, for that day's SCHEDULED and WALK_IN_APPROVED candidates. _Untested: no test in this module calls generateInviteQr or the invites export; only the visitors candidate-flow.db.test.ts fetches the invites CSV._
+- **R7 Endpoints:** _Untested: no router test in this module; only the visitors candidate-flow.db.test.ts calls the invites endpoint._
   - `POST /api/verification/qr` (KIOSK, RECEPTION)
   - `POST /api/verification/photo-id` (RECEPTION)
   - `GET /api/verification/invites` (TA)

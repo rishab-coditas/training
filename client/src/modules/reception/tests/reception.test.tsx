@@ -24,7 +24,7 @@ const pool = (over = {}) => ({
   ...over,
 });
 
-describe('PoolCounter', () => {
+describe('R1 PoolCounter', () => {
   it('shows the four numbers', () => {
     render(<PoolCounter state={pool()} live="open" />);
     expect(screen.getByTestId('pool-total')).toHaveTextContent('30');
@@ -81,7 +81,7 @@ const items = [
   },
 ];
 
-describe('QueueList', () => {
+describe('R2 QueueList', () => {
   it('shows rows in the server order with status labels', () => {
     render(<QueueList items={items} onSelect={vi.fn()} selectedId={null} />);
     const rows = screen.getAllByRole('row').slice(1);
@@ -101,7 +101,7 @@ describe('QueueList', () => {
   });
 });
 
-describe('ScanBox', () => {
+describe('R3 ScanBox', () => {
   it('submits trimmed input on Enter and clears', async () => {
     const onScan = vi.fn();
     render(<ScanBox onScan={onScan} mode="ISSUE" onModeChange={vi.fn()} />);
@@ -142,7 +142,7 @@ function consoleApi(over: Record<string, any> = {}) {
 }
 
 describe('ReceptionConsole issue and return', () => {
-  it('needs a selected visitor before issuing', async () => {
+  it('needs a selected visitor before issuing (R3)', async () => {
     const api = consoleApi();
     render(<ReceptionConsole api={api} stream={{ status: 'open' }} />);
     await screen.findByText('Asha Rao');
@@ -151,7 +151,7 @@ describe('ReceptionConsole issue and return', () => {
     expect(screen.getByText('Select a visitor first')).toBeInTheDocument();
   });
 
-  it('issues to the selected visitor', async () => {
+  it('issues to the selected visitor (R4)', async () => {
     const api = consoleApi();
     render(<ReceptionConsole api={api} stream={{ status: 'open' }} />);
     await userEvent.click(await screen.findByText('Asha Rao'));
@@ -160,7 +160,7 @@ describe('ReceptionConsole issue and return', () => {
     expect(api.issueCard).toHaveBeenCalledWith('v1', 'C-07', undefined);
   });
 
-  it('offers an override with a required reason when not allowed now', async () => {
+  it('offers an override with a required reason when not allowed now (R4)', async () => {
     const err = Object.assign(new Error('x'), {
       status: 409,
       code: 'NOT_ALLOWED_NOW',
@@ -180,7 +180,7 @@ describe('ReceptionConsole issue and return', () => {
     expect(api.issueCard).toHaveBeenLastCalledWith('v3', 'C-07', { override: true, reason: 'Urgent server delivery' });
   });
 
-  it('return mode shows overdue minutes', async () => {
+  it('return mode shows overdue minutes (R5)', async () => {
     const api = consoleApi({ checkOut: vi.fn(async () => ({ overdueMinutes: 12 })) });
     render(<ReceptionConsole api={api} stream={{ status: 'open' }} />);
     await screen.findByText('Asha Rao');
@@ -191,7 +191,7 @@ describe('ReceptionConsole issue and return', () => {
   });
 });
 
-describe('PhotoIdDialog', () => {
+describe('R6 PhotoIdDialog', () => {
   it('accepts at most 4 letters or digits and submits', async () => {
     const onSubmit = vi.fn();
     render(<PhotoIdDialog open onSubmit={onSubmit} onClose={vi.fn()} />);
@@ -203,7 +203,7 @@ describe('PhotoIdDialog', () => {
   });
 });
 
-describe('AlertsPanel', () => {
+describe('R7 AlertsPanel', () => {
   it('lists alerts and acknowledges them', async () => {
     const onAck = vi.fn();
     const alerts = [
@@ -221,7 +221,7 @@ describe('AlertsPanel', () => {
   });
 });
 
-describe('OfflineBanner', () => {
+describe('R12 OfflineBanner', () => {
   it('appears after 30 s of reconnecting', () => {
     vi.useFakeTimers();
     const { rerender } = render(<OfflineBanner status="reconnecting" />);

@@ -27,7 +27,7 @@ const settings = {
   watchedFolder: { enabled: false, path: null },
 };
 
-describe('SettingsForm', () => {
+describe('R1 SettingsForm', () => {
   it('shows rates as percentages', () => {
     render(<SettingsForm initial={settings} totalCards={30} save={vi.fn()} />);
     expect(screen.getByLabelText(/show-up rate/i)).toHaveValue(85);
@@ -75,7 +75,7 @@ describe('SettingsForm', () => {
   });
 });
 
-describe('CapacityPreview', () => {
+describe('R2 CapacityPreview', () => {
   it('matches the server maths for the defaults', () => {
     render(
       <CapacityPreview
@@ -103,7 +103,7 @@ describe('CapacityPreview', () => {
   });
 });
 
-describe('UsersTable', () => {
+describe('R3 UsersTable', () => {
   const users = [
     { id: 'a1', name: 'Admin', email: 'admin@example.com', role: 'ADMIN', active: true },
     { id: 'r1', name: 'Rita', email: 'rita@example.com', role: 'RECEPTION', active: true },
@@ -133,7 +133,7 @@ describe('UsersTable', () => {
   });
 });
 
-describe('CardInventory', () => {
+describe('R4 CardInventory', () => {
   const cards = [
     { code: 'C-01', status: 'AVAILABLE', holder: null },
     { code: 'C-02', status: 'ISSUED', holder: { name: 'Asha', since: '2026-12-15T04:30:00Z' } },
@@ -163,7 +163,7 @@ describe('CardInventory', () => {
   });
 });
 
-describe('AuditLogViewer', () => {
+describe('R5 AuditLogViewer', () => {
   it('queries with filters and pages by 50', async () => {
     const query = vi.fn(async () => ({ items: [], total: 120 }));
     render(<AuditLogViewer query={query} />);

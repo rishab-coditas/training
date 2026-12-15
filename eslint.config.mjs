@@ -21,6 +21,11 @@ export default tseslint.config(
     },
   },
   {
+    // Repo scripts run on Node.
+    files: ['scripts/**/*.mjs'],
+    languageOptions: { globals: { console: 'readonly', process: 'readonly', URL: 'readonly' } },
+  },
+  {
     // Unit tests use loose fakes on purpose.
     files: ['**/*.test.ts'],
     rules: {

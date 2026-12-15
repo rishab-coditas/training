@@ -24,13 +24,13 @@ SCHEDULED ─TA cancels─▶ CANCELLED
   - Looks up a candidate for that **local date** by external ID, or by phone (normalised).
   - Only SCHEDULED or WALK_IN_APPROVED candidates count as a match. Returns `null` otherwise.
   - Used by `visitors` to classify a visitor.
-- **R2 `findByExternalId(externalId)`:** a candidate by external ID, any status, or `null`. Used by `verification`.
+- **R2 `findByExternalId(externalId)`:** a candidate by external ID, any status, or `null`. Used by `verification`. _Untested: no test calls findByExternalId._
 - **R3 `getCurrentRound(candidateId, now)`:**
   - Rounds with result `CANCELLED` are **skipped**.
   - Returns the first remaining round with `result ∈ {PENDING, HOLD}`, or the last decided round if every round is decided.
   - After an LVL1 REJECT the current round is therefore **LVL1 / REJECT**, which is what allocation needs to count the card as coming back. `CANCELLED` never reaches allocation.
   - Returns `{ type, scheduledStart, scheduledEnd, result, resultAt }`.
-- **R4 `lastRoundEnd(candidateId)`:** `scheduledEnd` of the last round that isn't CANCELLED. Used by `visitors` for `dueBackAt`.
+- **R4 `lastRoundEnd(candidateId)`:** `scheduledEnd` of the last round that isn't CANCELLED. Used by `visitors` for `dueBackAt`. _Untested: no test calls lastRoundEnd._
 - **R5 `markCheckedIn(candidateId, visitId)`:** SCHEDULED, WALK_IN_APPROVED or NO_SHOW → CHECKED_IN, and sets `Candidate.visitId` (the open visit). Called by `visitors` when a card is issued.
   - NO_SHOW is accepted because the no-show job can mark a candidate who is already waiting in the lobby; they still get their card.
   - Any other status (for example CANCELLED) throws `InvalidStateError`.
@@ -61,9 +61,9 @@ SCHEDULED ─TA cancels─▶ CANCELLED
   - Every SCHEDULED candidate whose first round started more than `noShowReleaseMinutes` ago and who hasn't checked in becomes NO_SHOW. A candidate with a WAITING or CHECKED_IN visit is skipped.
   - Returns the list. The `jobs` module notifies.
   - Audit per candidate as SYSTEM.
-- **R11 `listUpcoming(now)`** for allocation: today's SCHEDULED, WALK_IN_APPROVED and CHECKED_IN candidates, with `firstRoundStart` and `checkedIn`.
-- **R12 `cancelCandidate(candidateId, actor)`:** TA. Only from SCHEDULED.
-- **R13 Endpoints:**
+- **R11 `listUpcoming(now)`** for allocation: today's SCHEDULED, WALK_IN_APPROVED and CHECKED_IN candidates, with `firstRoundStart` and `checkedIn`. _Untested: no test calls listUpcoming._
+- **R12 `cancelCandidate(candidateId, actor)`:** TA. Only from SCHEDULED. _Untested: no test calls cancelCandidate._
+- **R13 Endpoints:** _Untested: no router test in this module; some routes are only exercised by the visitors candidate-flow.db.test.ts._
   - `GET /api/interviews/today` (TA, INTERVIEWER, RECEPTION): candidates with rounds. Phone and email only for TA and ADMIN.
   - `POST /api/interviews/rounds/:id/result` (TA, INTERVIEWER)
   - `POST /api/interviews/walk-ins` (RECEPTION)

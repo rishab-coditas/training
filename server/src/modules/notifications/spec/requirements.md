@@ -32,14 +32,14 @@ There are also **live events**, which are sent but not stored: `POOL_STATE_CHANG
   - Returns the stored notification.
 - **R2 Dedupe:** if an **unacknowledged** notification with the same `type + entityKey` was created within the last 10 min, nothing new is stored or published, and the existing one is returned. This stops the overdue job from spamming every 5 min.
 - **R3 `acknowledge(id, actor)`:** sets `acknowledgedBy` and `acknowledgedAt`. Acknowledging twice does nothing. Publishes `NOTIFICATION_ACKED` so other reception screens clear it.
-- **R4 `listOpen(role)`:** unacknowledged notifications for the role, newest first, at most 200.
+- **R4 `listOpen(role)`:** unacknowledged notifications for the role, newest first, at most 200. _Untested: no test calls listOpen._
 - **R5 `publishLive(event, roles)`:** pushes without storing (pool state, queue).
 - **R6 SSE broadcaster:**
   - `subscribe(res, user)` sets the headers `Content-Type: text/event-stream`, `Cache-Control: no-cache`, `Connection: keep-alive`, `X-Accel-Buffering: no`, and sends `: connected` first.
   - Sends a `: ping` heartbeat every 25 s.
   - Removes the subscriber on `close`.
   - `publish(event, roles)` writes `event: <type>\ndata: <json>\n\n` to matching subscribers only.
-- **R7 Endpoints:**
+- **R7 Endpoints:** _Untested: router has no HTTP test._
   - `GET /api/notifications/stream` (any signed-in role, KIOSK included)
   - `GET /api/notifications` (any signed-in role): open list for the caller's role
   - `POST /api/notifications/:id/ack` (any signed-in role)

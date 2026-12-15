@@ -71,7 +71,7 @@ function makeDeps() {
 
 const due = (min: number) => new Date(NOW.getTime() + min * 60_000);
 
-describe('registerCard', () => {
+describe('R1 registerCard', () => {
   it('creates an AVAILABLE card and audits it', async () => {
     const d = makeDeps();
     await d.service.registerCard({ code: 'C-01', label: 'Card 1' }, admin);
@@ -88,7 +88,7 @@ describe('registerCard', () => {
   });
 });
 
-describe('issueCard', () => {
+describe('R2 issueCard', () => {
   let d: ReturnType<typeof makeDeps>;
   beforeEach(async () => {
     d = makeDeps();
@@ -142,7 +142,7 @@ describe('issueCard', () => {
   });
 });
 
-describe('returnCard', () => {
+describe('R3 returnCard', () => {
   it('closes the assignment, frees the card and reports 0 overdue when on time', async () => {
     const d = makeDeps();
     await d.service.registerCard({ code: 'C-01', label: '1' }, admin);
@@ -171,7 +171,7 @@ describe('returnCard', () => {
 });
 
 describe('lost, found, retire', () => {
-  it('marking an issued card lost closes the assignment as lost', async () => {
+  it('marking an issued card lost closes the assignment as lost (R4)', async () => {
     const d = makeDeps();
     await d.service.registerCard({ code: 'C-01', label: '1' }, admin);
     await d.service.issueCard({ cardCode: 'C-01', visitId: 'v1', dueBackAt: due(30) }, reception);
@@ -180,7 +180,7 @@ describe('lost, found, retire', () => {
     expect(d.assignments[0]).toMatchObject({ closed: true, lost: true, returnedAt: null });
   });
 
-  it('found is ADMIN only', async () => {
+  it('found is ADMIN only (R5)', async () => {
     const d = makeDeps();
     await d.service.registerCard({ code: 'C-01', label: '1' }, admin);
     await d.service.markLost('C-01', admin);
@@ -189,7 +189,7 @@ describe('lost, found, retire', () => {
     expect(d.cards.get('C-01').status).toBe('AVAILABLE');
   });
 
-  it('cannot retire an issued card', async () => {
+  it('cannot retire an issued card (R6)', async () => {
     const d = makeDeps();
     await d.service.registerCard({ code: 'C-01', label: '1' }, admin);
     await d.service.issueCard({ cardCode: 'C-01', visitId: 'v1', dueBackAt: due(30) }, reception);
@@ -198,7 +198,7 @@ describe('lost, found, retire', () => {
 });
 
 describe('inventory and overdue', () => {
-  it('counts lost cards in total but not in countActive', async () => {
+  it('counts lost cards in total but not in countActive (R7/R8)', async () => {
     const d = makeDeps();
     for (const c of ['C-01', 'C-02', 'C-03', 'C-04']) await d.service.registerCard({ code: c, label: c }, admin);
     await d.service.issueCard({ cardCode: 'C-01', visitId: 'v1', dueBackAt: due(30) }, reception);
@@ -208,7 +208,7 @@ describe('inventory and overdue', () => {
     expect(await d.service.countActive()).toBe(2);
   });
 
-  it('countInUse counts open assignments', async () => {
+  it('countInUse counts open assignments (R10)', async () => {
     const d = makeDeps();
     await d.service.registerCard({ code: 'C-01', label: '1' }, admin);
     await d.service.registerCard({ code: 'C-02', label: '2' }, admin);
@@ -216,7 +216,7 @@ describe('inventory and overdue', () => {
     expect(await d.service.countInUse()).toBe(1);
   });
 
-  it('setDueBack brings a card due earlier, so it turns overdue on time', async () => {
+  it('setDueBack brings a card due earlier, so it turns overdue on time (R11)', async () => {
     const d = makeDeps();
     await d.service.registerCard({ code: 'C-01', label: '1' }, admin);
     await d.service.issueCard({ cardCode: 'C-01', visitId: 'v1', dueBackAt: due(420) }, reception);
@@ -226,12 +226,12 @@ describe('inventory and overdue', () => {
     ]);
   });
 
-  it('setDueBack does nothing for a visit without a card', async () => {
+  it('setDueBack does nothing for a visit without a card (R11)', async () => {
     const d = makeDeps();
     await expect(d.service.setDueBack('nope', due(5))).resolves.toBeUndefined();
   });
 
-  it('findOverdue returns cards past their due time with minutes overdue', async () => {
+  it('findOverdue returns cards past their due time with minutes overdue (R9)', async () => {
     const d = makeDeps();
     await d.service.registerCard({ code: 'C-01', label: '1' }, admin);
     await d.service.registerCard({ code: 'C-02', label: '2' }, admin);

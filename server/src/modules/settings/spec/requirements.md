@@ -24,16 +24,16 @@ Keeps every tunable business parameter in one place, editable by ADMIN without a
 
 ## Functional requirements
 - **R1 `getAll()`** returns the defaults deep-merged with the stored values. Stored keys that aren't recognised are ignored.
-- **R2 `get(key)`** returns one merged value.
+- **R2 `get(key)`** returns one merged value. _Untested: no test calls get(key)._
 - **R3 `update(patch, actor)`:**
   - Validates the **merged result**, so cross-field rules like `minOtherVisitorCards ≤ otherVisitorBuffer` hold. Throws `SettingsValidationError` with field paths.
   - A key that isn't a known setting is refused (422). Nested objects accept no extra keys.
   - Writes only the changed keys.
   - Writes one audit entry `SETTINGS_UPDATED` with `{ key, from, to }` per changed key.
   - Emits a `settings.changed` event so cached copies refresh.
-- **R4 `on('settings.changed', fn)`:** subscribe to changes. Used by `jobs` to re-register schedules. The service wraps a small Node `EventEmitter` passed in as `events`.
+- **R4 `on('settings.changed', fn)`:** subscribe to changes. Used by `jobs` to re-register schedules. The service wraps a small Node `EventEmitter` passed in as `events`. _Untested: no test subscribes with on()._
 - **R5 `toAllocationSettings(all)`** maps to the `AllocationSettings` shape used by `allocation`.
-- **R6 Endpoints:**
+- **R6 Endpoints:** _Untested: router has no HTTP test._
   - `GET /api/settings` (ADMIN, RECEPTION, TA: read). Returns every setting, including the sheet ID and folder path.
   - `PATCH /api/settings` (ADMIN only)
 - **R7 Caching:** settings are cached in memory. `update` drops the cache itself before emitting `settings.changed`. Reads must not hit the database on every allocation call.

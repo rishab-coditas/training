@@ -40,7 +40,7 @@ describe('defaults', () => {
   });
 });
 
-describe('getAll', () => {
+describe('R1 getAll', () => {
   it('returns defaults when nothing is stored', async () => {
     const { service } = makeDeps();
     expect(await service.getAll()).toEqual(DEFAULT_SETTINGS);
@@ -58,7 +58,7 @@ describe('getAll', () => {
     expect(await service.getAll()).not.toHaveProperty('legacyThing');
   });
 
-  it('caches: the second read does not hit the repository', async () => {
+  it('caches: the second read does not hit the repository (R7)', async () => {
     const { service, settingsRepo } = makeDeps();
     await service.getAll();
     await service.getAll();
@@ -66,7 +66,7 @@ describe('getAll', () => {
   });
 });
 
-describe('update', () => {
+describe('R3 update', () => {
   let d: ReturnType<typeof makeDeps>;
   beforeEach(() => (d = makeDeps()));
 
@@ -101,14 +101,14 @@ describe('update', () => {
     expect(d.events.emit).toHaveBeenCalledWith('settings.changed', expect.anything());
   });
 
-  it('drops the cache after an update', async () => {
+  it('drops the cache after an update (R7)', async () => {
     await d.service.getAll();
     await d.service.update({ showUpRate: 0.9 }, admin);
     expect((await d.service.getAll()).showUpRate).toBe(0.9);
   });
 });
 
-describe('toAllocationSettings', () => {
+describe('R5 toAllocationSettings', () => {
   it('maps to the allocation engine shape', () => {
     const a = toAllocationSettings(DEFAULT_SETTINGS);
     expect(a).toEqual({

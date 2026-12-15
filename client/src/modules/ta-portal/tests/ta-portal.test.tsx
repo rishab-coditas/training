@@ -16,7 +16,7 @@ const file = (name: string, size = 100, type = 'application/octet-stream') => {
   return f;
 };
 
-describe('ImportUpload', () => {
+describe('R1 ImportUpload', () => {
   it('uploads an xlsx', async () => {
     const upload = vi.fn(async () => ({ created: 1, updated: 0, unchanged: 0, skipped: 0, errors: [], warnings: [] }));
     render(<ImportUpload upload={upload} onDone={vi.fn()} />);
@@ -44,7 +44,7 @@ describe('ImportUpload', () => {
   });
 });
 
-describe('ImportResult', () => {
+describe('R2 ImportResult', () => {
   it('shows counts, an error table and the "not imported" message', () => {
     render(
       <ImportResult
@@ -84,7 +84,7 @@ const schedule = [
   },
 ];
 
-describe('TodaySchedule', () => {
+describe('R3 TodaySchedule', () => {
   it('filters by arrival', async () => {
     render(<TodaySchedule candidates={schedule} />);
     expect(screen.getAllByRole('row')).toHaveLength(3);
@@ -100,7 +100,7 @@ describe('TodaySchedule', () => {
   });
 });
 
-describe('RoundResultControl', () => {
+describe('R4 RoundResultControl', () => {
   it('is disabled when the candidate has not arrived', () => {
     render(<RoundResultControl roundId="r5" candidateCheckedIn={false} onRecord={vi.fn()} />);
     for (const name of [/pass/i, /reject/i, /hold/i]) expect(screen.getByRole('button', { name })).toBeDisabled();
@@ -126,7 +126,7 @@ describe('RoundResultControl', () => {
   });
 });
 
-describe('WalkInApprovals', () => {
+describe('R5 WalkInApprovals', () => {
   const pending = [{ id: 'cw', fullName: 'Vikram', phoneLast4: '1111', waitingMinutes: 12 }];
 
   it('shows only the last 4 phone digits', () => {
@@ -162,7 +162,7 @@ describe('WalkInApprovals', () => {
   });
 });
 
-describe('BookingPlanner', () => {
+describe('R6 BookingPlanner', () => {
   const capacity = { expectedStayHours: 2.975, maxCandidateSlotsPerHour: 8, candidateBudget: 24 };
 
   it('explains the capacity in plain words', () => {

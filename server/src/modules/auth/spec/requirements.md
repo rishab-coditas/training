@@ -29,7 +29,7 @@ Handles logins and role-based access for an on-prem, LAN-only app. Company SSO i
   - valid token but role not listed → 403
   - otherwise `req.user = { id, role }` and `next()`
   - `ADMIN` passes every `requireRole` check
-- **R6 Endpoints:**
+- **R6 Endpoints:** _Untested: router has no HTTP test._
   - `POST /api/auth/login`
   - `POST /api/auth/logout` (clears the cookie)
   - `GET /api/auth/me` (any role): the session's claims from the token, not a database read
@@ -39,7 +39,7 @@ Handles logins and role-based access for an on-prem, LAN-only app. Company SSO i
   - Passwords are at least 12 characters. A duplicate email is 409 `DUPLICATE_USER`. An admin can't deactivate their own account.
   - Request bodies are defined in `shared/src/api.ts`.
 - **R7 Audit:** every login success or failure, lockout and user change writes an audit entry. Passwords never appear in audit details.
-- **R8 Seed:** the first startup with an empty users table creates an ADMIN from `ADMIN_EMAIL` and `ADMIN_PASSWORD` env vars.
+- **R8 Seed:** the first startup with an empty users table creates an ADMIN from `ADMIN_EMAIL` and `ADMIN_PASSWORD` env vars. _Untested: startup seed has no test._
 
 ## Non-functional
 - Login responds in under 300 ms on the reference VM. The argon2 cost is tuned for that.

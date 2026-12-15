@@ -37,8 +37,8 @@ The shared base of the Next.js app: login, session, role-based routing, the API 
   - Closes on unmount.
   - A `null` URL opens nothing. If the browser gives up (`readyState` CLOSED), the hook opens a new stream after 5 s.
   - Browsers reconnect automatically. The hook sets `reconnecting` on `error` and back to `open` on `open`.
-- **R6 Accessibility:** every form control has a label. Focus moves to the first error (on the login form, the error alert) on a failed submit. The kiosk and reception layouts use 18 px or larger base type.
-- **R7 Route guard (`src/proxy.ts`, Next 16's renamed middleware):** any page except `/login`, `/api/*`, `/_next/*` and files with an extension redirects to `/login` when the `vr_session` cookie is missing. It checks only that the cookie exists; `RequireRole` and the API check that it is valid.
+- **R6 Accessibility:** every form control has a label. Focus moves to the first error (on the login form, the error alert) on a failed submit. The kiosk and reception layouts use 18 px or larger base type. _Untested: no test checks the focus move or the base type size; labels are checked only on LoginForm._
+- **R7 Route guard (`src/proxy.ts`, Next 16's renamed middleware):** any page except `/login`, `/api/*`, `/_next/*` and files with an extension redirects to `/login` when the `vr_session` cookie is missing. It checks only that the cookie exists; `RequireRole` and the API check that it is valid. _Untested: no test covers the proxy redirect._
 
 ## Non-functional
 - Next.js App Router with TypeScript. Styling: Tailwind CSS. No component library is required, though shadcn/ui can be added in phase 0 if wanted.

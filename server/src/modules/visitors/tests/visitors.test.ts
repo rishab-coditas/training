@@ -8,7 +8,7 @@ let now = at('10:00');
 const kiosk = { id: 'k1', role: 'KIOSK' as const };
 const reception = { id: 'r1', role: 'RECEPTION' as const };
 
-describe('classifyVisitor', () => {
+describe('R1 classifyVisitor', () => {
   const scheduled = { id: 'c1', status: 'SCHEDULED' };
 
   it('verified QR → scheduled candidate', () => {
@@ -129,7 +129,7 @@ const scheduledCand = { id: 'c1', status: 'SCHEDULED' };
 
 beforeEach(() => (now = at('10:00')));
 
-describe('checkIn', () => {
+describe('R2 checkIn', () => {
   it('scheduled candidate with QR → WAITING visit with decision ISSUE, tier 1', async () => {
     const d = makeDeps({ candidate: scheduledCand });
     const r = await d.service.checkIn(
@@ -214,7 +214,7 @@ describe('checkIn', () => {
   });
 });
 
-describe('issueCardForVisit', () => {
+describe('R3 issueCardForVisit', () => {
   it('vendor: card due back in 30 min; visit CHECKED_IN; audited', async () => {
     const d = makeDeps();
     const { visit } = await d.service.checkIn(
@@ -263,7 +263,7 @@ describe('issueCardForVisit', () => {
   });
 });
 
-describe('checkOut', () => {
+describe('R4 checkOut', () => {
   it('returns the card and closes the visit', async () => {
     const d = makeDeps();
     const { visit } = await d.service.checkIn(
@@ -279,7 +279,7 @@ describe('checkOut', () => {
   });
 });
 
-describe('setExpectedExit', () => {
+describe('R9 setExpectedExit', () => {
   it('moves both the visit exit time and the card due-back time', async () => {
     const d = makeDeps({ candidate: scheduledCand });
     const { visit } = await d.service.checkIn(
@@ -293,7 +293,7 @@ describe('setExpectedExit', () => {
   });
 });
 
-describe('photo ID fallback', () => {
+describe('R5 photo ID fallback', () => {
   it('moves a VERIFY visitor to ISSUE', async () => {
     const d = makeDeps();
     d.interviews.findScheduledCandidate.mockResolvedValue(scheduledCand as any);
@@ -309,7 +309,7 @@ describe('photo ID fallback', () => {
   });
 });
 
-describe('listQueue', () => {
+describe('R6 listQueue', () => {
   it('ranks candidates ahead of vendors who came earlier', async () => {
     const d = makeDeps();
     await d.service.checkIn({ channel: 'KIOSK', declaredPurpose: 'DELIVERY', fullName: 'Courier' }, kiosk);
@@ -325,7 +325,7 @@ describe('listQueue', () => {
   });
 });
 
-describe('backfill', () => {
+describe('R11 backfill', () => {
   it('rejects entries whose card overlaps another visit', async () => {
     const d = makeDeps();
     d.visitsRepo.findCardConflicts.mockResolvedValueOnce([{ row: 2, cardCode: 'C-03' }] as any);
@@ -347,7 +347,7 @@ describe('backfill', () => {
   });
 });
 
-describe('issueCardForVisit: candidate state', () => {
+describe('R3 issueCardForVisit: candidate state', () => {
   it('checks the candidate before the card moves', async () => {
     const d = makeDeps({ candidate: scheduledCand });
     const { visit } = await d.service.checkIn(

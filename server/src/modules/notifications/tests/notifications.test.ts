@@ -45,7 +45,7 @@ describe('notifications service', () => {
     service = createNotificationsService({ notificationsRepo: repo, broadcaster, clock });
   });
 
-  it('stores and publishes to the audience', async () => {
+  it('stores and publishes to the audience (R1)', async () => {
     const n = await service.notify({
       type: 'CARD_OVERDUE',
       audienceRoles: ['RECEPTION'],
@@ -56,7 +56,7 @@ describe('notifications service', () => {
     expect(broadcaster.publish).toHaveBeenCalledWith(expect.objectContaining({ type: 'CARD_OVERDUE' }), ['RECEPTION']);
   });
 
-  it('dedupes the same type and entity within 10 minutes', async () => {
+  it('dedupes the same type and entity within 10 minutes (R2)', async () => {
     const args = { type: 'CARD_OVERDUE', audienceRoles: ['RECEPTION'], entityKey: 'card:C-07', payload: {} } as const;
     await service.notify(args);
     advance(5);
@@ -66,7 +66,7 @@ describe('notifications service', () => {
     expect(second.id).toBe('n1');
   });
 
-  it('notifies again after 10 minutes, or after acknowledgement', async () => {
+  it('notifies again after 10 minutes, or after acknowledgement (R2)', async () => {
     const args = { type: 'CARD_OVERDUE', audienceRoles: ['RECEPTION'], entityKey: 'card:C-07', payload: {} } as const;
     await service.notify(args);
     advance(11);
@@ -78,7 +78,7 @@ describe('notifications service', () => {
     expect(repo.insert).toHaveBeenCalledTimes(3);
   });
 
-  it('acknowledge does nothing the second time and publishes NOTIFICATION_ACKED once', async () => {
+  it('acknowledge does nothing the second time and publishes NOTIFICATION_ACKED once (R3)', async () => {
     await service.notify({ type: 'CARD_OVERDUE', audienceRoles: ['RECEPTION'], entityKey: 'k', payload: {} });
     await service.acknowledge('n1', { id: 'u1', role: 'RECEPTION' });
     await service.acknowledge('n1', { id: 'u2', role: 'RECEPTION' });
@@ -87,7 +87,7 @@ describe('notifications service', () => {
     expect(acks).toHaveLength(1);
   });
 
-  it('rejects payloads holding a full phone number or email', async () => {
+  it('rejects payloads holding a full phone number or email (R8)', async () => {
     await expect(
       service.notify({
         type: 'WALK_IN_APPROVAL_NEEDED',
@@ -99,7 +99,7 @@ describe('notifications service', () => {
   });
 
   it.each(['9876543210', '+91 98765 43210', '98765-43210', 'call 9876543210 now', 'a@example.com'])(
-    'rejects a phone number or email inside a value: %s',
+    'rejects a phone number or email inside a value (R8): %s',
     async (value) => {
       await expect(
         service.notify({
@@ -118,7 +118,7 @@ describe('notifications service', () => {
     '00000000-0000-4000-8000-000000000000',
     'WALKIN-20261215-10',
     'card:C-01',
-  ])('accepts an ID that merely contains digits: %s', async (value) => {
+  ])('accepts an ID that merely contains digits (R8): %s', async (value) => {
     await expect(
       service.notify({
         type: 'CARD_OVERDUE',
@@ -129,14 +129,14 @@ describe('notifications service', () => {
     ).resolves.toBeDefined();
   });
 
-  it('publishLive does not store anything', () => {
+  it('publishLive does not store anything (R5)', () => {
     service.publishLive({ type: 'POOL_STATE_CHANGED', data: { freeForOthers: 3 } }, ['RECEPTION']);
     expect(repo.insert).not.toHaveBeenCalled();
     expect(broadcaster.publish).toHaveBeenCalled();
   });
 });
 
-describe('SSE broadcaster', () => {
+describe('R6 SSE broadcaster', () => {
   const fakeRes = () => {
     const res: any = new EventEmitter();
     res.writeHead = vi.fn();

@@ -22,7 +22,7 @@ const jsonResponse = (status: number, body: unknown) =>
     headers: { 'Content-Type': 'application/json' },
   });
 
-describe('api client', () => {
+describe('R1 api client', () => {
   it('sends credentials and returns JSON', async () => {
     const fetchImpl = vi.fn(async () => jsonResponse(200, { ok: 1 }));
     const api = createApiClient({ baseUrl: '/api', fetchImpl, onUnauthorized: vi.fn() });
@@ -74,7 +74,7 @@ describe('api client', () => {
   });
 });
 
-describe('homeFor', () => {
+describe('R2 homeFor', () => {
   it.each([
     ['KIOSK', '/kiosk'],
     ['RECEPTION', '/reception'],
@@ -84,7 +84,7 @@ describe('homeFor', () => {
   ] as const)('%s → %s', (role, path) => expect(homeFor(role)).toBe(path));
 });
 
-describe('LoginForm', () => {
+describe('R3 LoginForm', () => {
   it('stays disabled until both fields are filled', async () => {
     render(<LoginForm login={vi.fn()} onSuccess={vi.fn()} />);
     const button = screen.getByRole('button', { name: /sign in/i });
@@ -116,7 +116,7 @@ describe('LoginForm', () => {
   });
 });
 
-describe('RequireRole', () => {
+describe('R4 RequireRole', () => {
   it('redirects to /login without a session', () => {
     render(
       <RequireRole roles={['RECEPTION']} session={null}>
@@ -146,7 +146,7 @@ describe('RequireRole', () => {
   });
 });
 
-describe('useEventStream', () => {
+describe('R5 useEventStream', () => {
   class FakeEventSource {
     static last: FakeEventSource;
     listeners: Record<string, (e: any) => void> = {};
