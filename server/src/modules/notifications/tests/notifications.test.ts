@@ -1,7 +1,8 @@
-import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
+import { describe, it, expect, vi, beforeEach, afterEach, type Mock } from 'vitest';
 import { EventEmitter } from 'node:events';
 import { createNotificationsService } from '../notifications.service';
 import { createSseBroadcaster } from '../sse.broadcaster';
+import type { Broadcaster } from '../notifications.types';
 
 let now = new Date('2026-12-15T10:00:00Z');
 const clock = { now: () => now };
@@ -34,13 +35,13 @@ function makeRepo() {
 
 describe('notifications service', () => {
   let repo: ReturnType<typeof makeRepo>;
-  let broadcaster: { publish: ReturnType<typeof vi.fn> };
+  let broadcaster: { publish: Mock<Broadcaster['publish']> };
   let service: ReturnType<typeof createNotificationsService>;
 
   beforeEach(() => {
     now = new Date('2026-12-15T10:00:00Z');
     repo = makeRepo();
-    broadcaster = { publish: vi.fn() };
+    broadcaster = { publish: vi.fn<Broadcaster['publish']>() };
     service = createNotificationsService({ notificationsRepo: repo, broadcaster, clock });
   });
 
