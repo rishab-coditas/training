@@ -4,12 +4,23 @@ How work goes from an idea to production in this repository, who owns each step,
 
 **Rule:** every fact lives in one place, has an ID, an owner, and a check that a machine runs. A rule that only a document states is not enforced.
 
+**Feasibility:** an agent-run factory is feasible here for design, build, review and verify (autonomy L3–L4) once CI and branch protection run on GitHub. Discovery, UX and production release stay human-approved. Unattended idea-to-production is not feasible yet. Details and evidence: [feasibility](factory/feasibility.md).
+
+| Blueprint chapter | Covers |
+|---|---|
+| This file | Repository map, document layers, personas, flow, harness, roadmap |
+| [Feasibility](factory/feasibility.md) | Autonomy level per stage, evidence from this repo, pilot metrics, F-001 pilot, risks, open decisions |
+| [Factory architecture](factory/architecture.md) | Layers, change state machine, stage contracts, escalation, sandbox, human gates, run log |
+| [Module blueprint](factory/module-blueprint.md) | Module anatomy, `module.json`, boundaries, spec anatomy, migration of the 16 modules |
+| [Delivery](factory/delivery.md) | Playwright e2e, pipelines, environments, infra, release and rollback |
+
 ## Repository map
 
 ```
 /
 ├─ docs/
-│  ├─ FACTORY.md                 this file
+│  ├─ FACTORY.md                 this file: the blueprint's index
+│  ├─ factory/                   blueprint chapters: feasibility, architecture, module blueprint, delivery
 │  ├─ product/                   BRD (BR-n), PRD (PR-n), NFR (NFR-n), OPEN-ASSUMPTIONS (ASM-n)
 │  ├─ architecture/              ARCHITECTURE.md: modules, data model, error contract, flows
 │  ├─ adr/                       ADR-nnn: decisions costly to reverse
@@ -23,7 +34,7 @@ How work goes from an idea to production in this repository, who owns each step,
 │  ├─ rules/                     always-on rules: project, specs, code, git, security
 │  ├─ roles/                     product, ux, architect, developer, qa, devops, security, reviewer
 │  ├─ skills/                    start-change, implement-task, fix-bug, close-change, new-module
-│  └─ templates/                 proposal, design, delta, tasks, test-plan, release, adr, module-spec, runbook
+│  └─ templates/                 proposal, design, delta, tasks, test-plan, release, adr, module-spec, module.json, runbook
 ├─ AGENTS.md  CLAUDE.md          GENERATED from .factory/
 ├─ .claude/ .agents/ .cursor/    GENERATED from .factory/ (except .claude/settings*.json)
 ├─ shared/  server/  client/     code; each module holds spec/, tests/, TASKS.md
@@ -90,10 +101,18 @@ Lanes (feature, small change, bug, ops) decide which stages run: see [`changes/R
 
 Hooks are not portable between tools, so every gate is a command (`npm run lint`, `npm test`, …), never a hook only one tool runs. A new tool means a new block in `scripts/factory-gen.mjs`, not new hand-written files.
 
-## Not built yet
-- CI has run only locally. `.github/workflows/ci.yml` runs lint, format, build, typecheck, unit and database tests on every push and pull request, but has not run on GitHub yet.
-- Playwright e2e (`e2e/`), staging, a deploy pipeline.
-- `PRD.md`; the PR → BR and R → PR links in `check-trace`.
-- Moving `docker-compose.yml`, Dockerfiles and `proxy/` into `infra/`: waits until Compose can be run to prove the move.
-- Who may branch and push autonomously: not decided.
-- Module-level changes: a `module.json` manifest feeding import boundaries, an `index.ts` public surface, `PR-n` on each requirement, response shapes in `shared/src/api.ts`, a route test per module, open work as numbered gaps in place of module `TASKS.md`, nested per-module rules, and a conformance check.
+## Roadmap
+
+What turns this blueprint into a running factory, in order. Each step is a change through `changes/`.
+
+| # | Step | Unblocks | State |
+|---|---|---|---|
+| 1 | Run `ci.yml` on GitHub; branch protection on `main` | Every gate becomes mandatory | Workflow written; passed in a clean local copy |
+| 2 | Decide autonomy (A: agents push only inside CI, B: repo exception) and gate owners; add CODEOWNERS | Stages 6–7 at L4; human gates enforced | Open |
+| 3 | Module migration: manifests, `check-modules`, boundary fixes, `G<n>` gaps, no `TASKS.md` ([plan](factory/module-blueprint.md#migration-of-the-16-modules)) | Agents can work one module at a time | Blueprint only |
+| 4 | Pilot F-001 (VI7) through every stage, with `runs.md` | Go / no-go on the metrics | Blueprint only |
+| 5 | Playwright `e2e/` with three journeys; `e2e.yml` | Stage 8 at L4 | Blueprint only |
+| 6 | Response shapes in `shared/src/api.ts`; route tests for the 36 untested requirements | Contract and HTTP gates | Blueprint only |
+| 7 | `PRD.md` drafted from the specs; `PR` links in `check-trace` | Full BR → PR → R → test chain | Blueprint only |
+| 8 | Runner: `factory.yml` running stages headless | Orchestration without a person driving | Blueprint only |
+| 9 | Run Compose; move infra to `infra/`; self-hosted runner ADR; `deploy.yml` | Stage 9 | Blueprint only |

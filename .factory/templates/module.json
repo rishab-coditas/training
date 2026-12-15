@@ -1,0 +1,10 @@
+{
+  "name": "<module>",
+  "side": "server",
+  "summary": "<one line: what this module is responsible for>",
+  "owner": "<person or team who approves changes>",
+  "route": "/api/<prefix>",
+  "dependsOn": [],
+  "public": ["<module>.types.ts"],
+  "rules": []
+}
