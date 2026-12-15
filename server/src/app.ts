@@ -13,6 +13,8 @@ export interface AppDeps {
   checkDb: () => Promise<boolean>;
   /** Request logging is off in unit tests. */
   logRequests?: boolean;
+  /** Mounts the module routers (see container.ts). */
+  mount?: (app: Express) => void;
 }
 
 export function createApp(deps: AppDeps): Express {
@@ -32,8 +34,7 @@ export function createApp(deps: AppDeps): Express {
     res.status(db ? 200 : 503).json({ status: db ? 'ok' : 'degraded', db, time: deps.clock.now().toISOString() });
   });
 
-  // Module routers are mounted here as each module is built, in the order in TASKS.md, e.g.:
-  // app.use('/api/auth', createAuthRouter(...));
+  deps.mount?.(app);
 
   app.use('/api', notFoundHandler);
   app.use(errorHandler(deps.logger));
