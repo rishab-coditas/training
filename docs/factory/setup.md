@@ -111,6 +111,15 @@ Each integration records: tool, base URL, auth method, the **name** of the envir
 | AI-7 | How many independent tasks may run in parallel? | number | 3 | Runner worktree pool |
 | AI-8 | Which session hooks to install (approval gates, sensors on write)? | per tool that supports hooks | both, where supported | Generated hook settings, `.factory/gates.json` |
 
+### SKILL: skills
+
+| ID | Question | Answer | Default | Drives |
+|---|---|---|---|---|
+| SKILL-1 | Which skill layers to enable? | process · PM · role · domain · recipe · quality · ops · stack · knowledge · meta | all | Generated skills ([skills](skills.md)) |
+| SKILL-2 | Which stack skills to install? | from the kit library | from ENG-3, ENG-7 | `stack-*` skills |
+| SKILL-3 | Split thresholds: co-change, changes per sprint, touch count, overlap? | numbers | 30%, 2, 3, 30% | `meta-mine-skills` |
+| SKILL-4 | Eval pass rate a skill needs to merge? | % | 80% | `meta-eval-skill` gate |
+
 ### SEC: security and compliance
 
 | ID | Question | Answer | Default | Drives |

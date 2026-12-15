@@ -14,6 +14,7 @@ How work goes from an idea to production in this repository, who owns each step,
 | [Factory architecture](factory/architecture.md) | Layers, change state machine, stage contracts, escalation, sandbox, human gates, run log |
 | [Module blueprint](factory/module-blueprint.md) | Module anatomy, `module.json`, boundaries, spec anatomy, migration of the 16 modules |
 | [Delivery](factory/delivery.md) | Playwright e2e, pipelines, environments, infra, release and rollback |
+| [Skills](factory/skills.md) | Skill layers, split criteria (interdependency, frequency, redundancy), full catalogue, anatomy, mining and evals |
 | [Controls](factory/controls.md) | Session approval gates, sensors on every written file, the per-change audit log |
 | [Project management](factory/project-management.md) | PM-tool adapter, meeting → tickets, team and capacity, grooming, sprint planning, ticket picker, DSRs by email |
 
@@ -24,7 +25,7 @@ How work goes from an idea to production in this repository, who owns each step,
 ├─ docs/
 │  ├─ FACTORY.md                 this file: the blueprint's index
 │  ├─ factory/                   blueprint chapters: setup, feasibility, architecture, module blueprint,
-│  │                             delivery, controls, project management
+│  │                             delivery, skills, controls, project management
 │  ├─ product/                   BRD (BR-n), PRD (PR-n), NFR (NFR-n), OPEN-ASSUMPTIONS (ASM-n)
 │  ├─ architecture/              ARCHITECTURE.md: modules, data model, error contract, flows
 │  ├─ adr/                       ADR-nnn: decisions costly to reverse
@@ -38,7 +39,8 @@ How work goes from an idea to production in this repository, who owns each step,
 │  ├─ factory.config.json        setup answers: integrations, team, process, stack (written by setup; no secrets)
 │  ├─ rules/                     always-on rules: project, specs, code, git, security
 │  ├─ roles/                     product, ux, architect, developer, qa, devops, security, reviewer
-│  ├─ skills/                    start-change, implement-task, fix-bug, close-change, new-module
+│  ├─ skills/                    today: start-change, implement-task, fix-bug, close-change, new-module
+│  │                             target: <layer>/<name>/ for process, pm, domain, recipe, quality, ops, stack, meta
 │  └─ templates/                 proposal, design, delta, tasks, test-plan, release, adr, module-spec, module.json, runbook
 ├─ AGENTS.md  CLAUDE.md          GENERATED from .factory/
 ├─ .claude/ .agents/ .cursor/    GENERATED from .factory/ (except .claude/settings*.json)
@@ -125,3 +127,4 @@ What turns this blueprint into a running factory, in order. Each step is a chang
 | 9 | Run Compose; move infra to `infra/`; self-hosted runner ADR; `deploy.yml` | Stage 9 | Blueprint only |
 | 10 | PM layer: PM-tool adapter, meeting → tickets, capacity engine, picker, DSR jobs ([plan](factory/project-management.md)) | Sprints and tickets run through the factory | Blueprint only |
 | 11 | Controls: `sense` sensors, `gate.mjs` session hooks with `approve`, audit events, append-only check ([controls](factory/controls.md)) | In-session gates and a full record per change | Blueprint only |
+| 12 | Skills: layered folders, generated domain skills, the 13 recipes, quality and ops skills, `meta-mine-skills` and evals ([skills](factory/skills.md)) | Agents know the codebase, not only the process | Blueprint only |
