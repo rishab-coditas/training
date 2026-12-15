@@ -8,11 +8,13 @@ How work goes from an idea to production in this repository, who owns each step,
 
 | Blueprint chapter | Covers |
 |---|---|
+| [Setup](factory/setup.md) | One-time interview whose answers drive the generator: integrations and their endpoints, team, process, stack, delivery, autonomy |
 | This file | Repository map, document layers, personas, flow, harness, roadmap |
 | [Feasibility](factory/feasibility.md) | Autonomy level per stage, evidence from this repo, pilot metrics, F-001 pilot, risks, open decisions |
 | [Factory architecture](factory/architecture.md) | Layers, change state machine, stage contracts, escalation, sandbox, human gates, run log |
 | [Module blueprint](factory/module-blueprint.md) | Module anatomy, `module.json`, boundaries, spec anatomy, migration of the 16 modules |
 | [Delivery](factory/delivery.md) | Playwright e2e, pipelines, environments, infra, release and rollback |
+| [Project management](factory/project-management.md) | PM-tool adapter, meeting → tickets, team and capacity, grooming, sprint planning, ticket picker, DSRs by email |
 
 ## Repository map
 
@@ -20,7 +22,8 @@ How work goes from an idea to production in this repository, who owns each step,
 /
 ├─ docs/
 │  ├─ FACTORY.md                 this file: the blueprint's index
-│  ├─ factory/                   blueprint chapters: feasibility, architecture, module blueprint, delivery
+│  ├─ factory/                   blueprint chapters: setup, feasibility, architecture, module blueprint,
+│  │                             delivery, project management
 │  ├─ product/                   BRD (BR-n), PRD (PR-n), NFR (NFR-n), OPEN-ASSUMPTIONS (ASM-n)
 │  ├─ architecture/              ARCHITECTURE.md: modules, data model, error contract, flows
 │  ├─ adr/                       ADR-nnn: decisions costly to reverse
@@ -31,6 +34,7 @@ How work goes from an idea to production in this repository, who owns each step,
 │  └─ VERIFICATION.md            automated runs and manual checks, with results
 ├─ changes/                      F-nnn-<slug>/: one folder per change in flight; archive/ when done
 ├─ .factory/                     SOURCE of every AI tool's instructions (edit here)
+│  ├─ factory.config.json        setup answers: integrations, team, process, stack (written by setup; no secrets)
 │  ├─ rules/                     always-on rules: project, specs, code, git, security
 │  ├─ roles/                     product, ux, architect, developer, qa, devops, security, reviewer
 │  ├─ skills/                    start-change, implement-task, fix-bug, close-change, new-module
@@ -62,6 +66,7 @@ There is no separate FRD: it would be a second copy of the module specs and woul
 
 | Persona | Owns | Folder | Gate |
 |---|---|---|---|
+| PM / scrum master | Backlog, sprints, capacity, ceremonies, DSRs | PM tool (see [project management](factory/project-management.md)) | Definition of Ready at planning; tickets created only after PM approval |
 | Product / BA | BRD, PRD, proposals | `docs/product`, `changes/*/proposal.md` | Each PR-n names a BR-n; each has Given/When/Then |
 | UX | Flows, wireframes, design system, copy | `docs/ux`, `changes/*/ux` | Each screen lists empty, loading, error, denied states |
 | Architect | Design, ADRs, contract, data model, tasks | `docs/architecture`, `docs/adr`, `changes/*/design.md` | Contract compiles; new dependency has an ADR |
@@ -74,7 +79,7 @@ There is no separate FRD: it would be a second copy of the module specs and woul
 
 | # | Stage | Output | Machine check | Human |
 |---|---|---|---|---|
-| 0 | Intake | Issue with a lane | — | Picks the lane |
+| 0 | Intake | Ticket in the PM tool (from a request or a meeting transcript) with a lane | Duplicate check | Picks the lane; approves meeting tickets |
 | 1 | Discovery | `proposal.md`, BR-n | — | — |
 | 2 | Requirements | PR-n with acceptance criteria | PR → BR trace | **Approves PRD** |
 | 3 | UX | Flows, wireframes, copy | States listed | **Approves design** (with 4) |
@@ -107,6 +112,7 @@ What turns this blueprint into a running factory, in order. Each step is a chang
 
 | # | Step | Unblocks | State |
 |---|---|---|---|
+| 0 | Setup: `factory-setup` skill, `factory.config.json`, generator reads the config ([setup](factory/setup.md)) | Every later step is configured, not hand-written | Questions written |
 | 1 | Run `ci.yml` on GitHub; branch protection on `main` | Every gate becomes mandatory | Workflow written; passed in a clean local copy |
 | 2 | Decide autonomy (A: agents push only inside CI, B: repo exception) and gate owners; add CODEOWNERS | Stages 6–7 at L4; human gates enforced | Open |
 | 3 | Module migration: manifests, `check-modules`, boundary fixes, `G<n>` gaps, no `TASKS.md` ([plan](factory/module-blueprint.md#migration-of-the-16-modules)) | Agents can work one module at a time | Blueprint only |
@@ -116,3 +122,4 @@ What turns this blueprint into a running factory, in order. Each step is a chang
 | 7 | `PRD.md` drafted from the specs; `PR` links in `check-trace` | Full BR → PR → R → test chain | Blueprint only |
 | 8 | Runner: `factory.yml` running stages headless | Orchestration without a person driving | Blueprint only |
 | 9 | Run Compose; move infra to `infra/`; self-hosted runner ADR; `deploy.yml` | Stage 9 | Blueprint only |
+| 10 | PM layer: PM-tool adapter, meeting → tickets, capacity engine, picker, DSR jobs ([plan](factory/project-management.md)) | Sprints and tickets run through the factory | Blueprint only |
