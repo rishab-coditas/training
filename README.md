@@ -7,13 +7,17 @@ An on-prem web app that hands out a limited pool of **30 visitor cards** by prio
 ## Where to read
 | Read this | For |
 |---|---|
-| [`docs/architecture/ARCHITECTURE.md`](docs/architecture/ARCHITECTURE.md) | Modules, data model, allocation formula, request flow, on-prem constraints |
-| [`docs/product/OPEN-ASSUMPTIONS.md`](docs/product/OPEN-ASSUMPTIONS.md) | Numbers still to confirm with the business (pass rates, office hours…) |
-| [`TASKS.md`](TASKS.md) | Phase 0 scaffolding and build order |
+| [`docs/FACTORY.md`](docs/FACTORY.md) | Repository map, personas, the flow from idea to production, lanes |
+| [`docs/product/`](docs/product/) | Business requirements, non-functional requirements, open assumptions |
+| [`docs/architecture/ARCHITECTURE.md`](docs/architecture/ARCHITECTURE.md) | Modules, data model, allocation formula, request flow |
+| [`docs/adr/`](docs/adr/) | Why each costly choice was made |
+| [`docs/ux/`](docs/ux/), [`docs/qa/`](docs/qa/), [`docs/ops/`](docs/ops/), [`docs/security/`](docs/security/) | Each discipline's documents |
+| [`changes/`](changes/) | Features in flight, and how to start one |
 | [`docs/VERIFICATION.md`](docs/VERIFICATION.md) | What has been checked, automated and by hand, and when |
+| [`TASKS.md`](TASKS.md) | Phase 0 scaffolding and build order |
 | `server/src/modules/<m>/` and `client/src/modules/<m>/` | Each module's `spec/requirements.md`, `tests/*.test.ts(x)` and `TASKS.md` |
 
-**IDs.** Requirements are `R<n>`, numbered within their module (`allocation R4`). Assumptions are `ASM-<n>`. Tasks carry a module prefix that is unique across the repo (`AL` allocation, `RC` reception, `TP` ta-portal, …). A new requirement takes the next free number; numbers are never reused or lettered.
+**IDs.** Requirements are `R<n>`, numbered within their module (`allocation R4`). Business, product and non-functional requirements are `BR-<n>`, `PR-<n>` and `NFR-<n>`; decisions `ADR-<nnn>`; changes `F-<nnn>`. Assumptions are `ASM-<n>`. Tasks carry a module prefix that is unique across the repo (`AL` allocation, `RC` reception, `TP` ta-portal, …). A new requirement takes the next free number; numbers are never reused or lettered.
 
 **Spec rules.**
 - A behaviour change updates `spec/requirements.md` in the same commit.
@@ -49,6 +53,7 @@ npm run dev:client                      # UI on http://localhost:3000 (proxies /
 | `npm run test:db` | Database tests against a real Postgres (see below) |
 | `npm run test:unit -w @vr/server -- src/modules/<m>` | One server module's tests, without the coverage gate (it fails on a partial run) |
 | `npm run lint` | Lint for all workspaces, then `check:trace` (every requirement has a test or an `_Untested_` note) |
+| `npm run new:change -- <slug>` | Start a change folder `changes/F-<nnn>-<slug>/` from the templates |
 | `npm run typecheck` | Types for all workspaces, tests included |
 | `npm run build` | Server bundle (`server/dist`) and Next standalone build |
 | `docker compose up -d --build` | Production stack on the on-prem VM (see `.env.example`) |

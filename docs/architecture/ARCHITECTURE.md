@@ -1,47 +1,33 @@
 # Visitor Registry: Architecture
 
-## Problem in one paragraph
+## Problem
 
-Reception has **30 visitor cards**. Without a card a visitor can't get past the biometric gate. Two kinds of people arrive:
-
-- **Interview candidates**, whom Talent Acquisition (TA) has scheduled in a Google Sheet or Excel file.
-- **Other visitors**: couriers, water supply, inventory and so on.
-
-A candidate sits up to **4 rounds** (Lvl1, Lvl2 and Managerial take 1 h each, HR takes 30 min), so they can hold a card for 6–7 h. The system has to:
-
-- sort candidates from other visitors
-- confirm a candidate is who they claim to be
-- hand out cards by priority, so a candidate due soon never finds the pool empty
-- tell TA how many interviews the card pool can support per hour
+Reception hands out a pool of **30 visitor cards** to interview candidates and other visitors, by priority. The business problem and its requirements (`BR-1`…`BR-4`) are in [`docs/product/BRD.md`](../product/BRD.md); constraints on every module are in [`docs/product/NFR.md`](../product/NFR.md).
 
 ## Stack (decided)
 
-| Layer | Choice | Notes |
-|---|---|---|
-| Front end | **Next.js** (App Router, TypeScript) | UI only. No business logic in Next route handlers. |
-| API | **Node.js + Express** (TypeScript) | All business rules live here. |
-| Database | **PostgreSQL 16** | Schema and migrations via **Prisma**. |
-| Background jobs | **pg-boss** | A Postgres-backed queue, so there's no Redis to run on-prem. |
-| Live updates | Server-Sent Events (SSE) from Express | Card counter, queue and alerts. |
-| Validation | **zod** | Request schemas shared by server and client in `shared/src/api.ts`. |
-| Tests | **Vitest** (server and client), **supertest** (HTTP), **React Testing Library** (client) | Unit tests fake the repositories, so they need no database. `*.db.test.ts` run against a real Postgres (`npm run test:db`). |
-| Deploy | **Docker Compose** on one on-prem VM | Services: `client`, `server`, `postgres`, `proxy` (nginx). Reachable only on the office LAN. |
+| Layer | Choice | Notes | Why |
+|---|---|---|---|
+| Front end | **Next.js** (App Router, TypeScript) | UI only. No business logic in Next route handlers. | [ADR-001](../adr/ADR-001-express-api-next-ui.md) |
+| API | **Node.js + Express** (TypeScript) | All business rules live here. | [ADR-001](../adr/ADR-001-express-api-next-ui.md) |
+| Database | **PostgreSQL 16** | Schema and migrations via **Prisma**. | [ADR-002](../adr/ADR-002-postgres-prisma.md) |
+| Background jobs | **pg-boss** | A Postgres-backed queue, so there's no Redis to run on-prem. | [ADR-003](../adr/ADR-003-pg-boss-jobs.md) |
+| Live updates | Server-Sent Events (SSE) from Express | Card counter, queue and alerts. | [ADR-004](../adr/ADR-004-sse-live-updates.md) |
+| Validation | **zod** | Request schemas shared by server and client in `shared/src/api.ts`. | [ADR-005](../adr/ADR-005-shared-zod-contract.md) |
+| Tests | **Vitest** (server and client), **supertest** (HTTP), **React Testing Library** (client) | Unit tests fake the repositories, so they need no database. `*.db.test.ts` run against a real Postgres (`npm run test:db`). | — |
+| Deploy | **Docker Compose** on one on-prem VM | Services: `client`, `server`, `postgres`, `proxy` (nginx). Reachable only on the office LAN. | [ADR-006](../adr/ADR-006-compose-on-prem-vm.md) |
 
-## Repository layout
+## Code layout
+
+The whole repository (docs, changes, agent instructions) is mapped in [`docs/FACTORY.md`](../FACTORY.md). The code:
 
 ```
-training/
-├── docs/                       ← architecture, open assumptions
-├── TASKS.md                    ← phase 0 (scaffolding) + module build order
-├── server/                     ← Express API
-│   └── src/modules/<module>/
-│       ├── spec/requirements.md
-│       ├── tests/<module>.test.ts
-│       └── TASKS.md
-├── client/                     ← Next.js app
-│   └── src/modules/<module>/   ← same three files
-└── shared/                     ← pure code used by both: enums, the HTTP request contract (api.ts), capacity maths, round validation
+server/src/modules/<module>/    ← Express API
+client/src/modules/<module>/    ← Next.js app
+shared/src/                     ← pure code used by both: enums, the HTTP request contract (api.ts), capacity maths, round validation
 ```
+
+Each module folder holds `spec/requirements.md`, `tests/` and `TASKS.md` next to its code.
 
 Every server module follows the same layering:
 
@@ -159,12 +145,4 @@ This flow is an automated test: `server/src/modules/visitors/tests/candidate-flo
 
 ## On-prem and privacy constraints
 
-- No cloud dependencies at runtime. Google Sheets sync is **optional** and off by default, because it needs outbound internet.
-- No SMS. Identity comes from the signed QR, with photo ID at the desk as the fallback.
-- Disk encryption on the VM (an ops task, outside this code).
-- Roles separate TA, reception and admin data access.
-- Audit log of every card issue/return and every settings change.
-- Personal data is anonymised after `retentionDays` (default 90).
-- **When the server is down:** reception keeps a paper register. The `visitors` backfill endpoint lets reception enter those visits afterwards, so the card count re-syncs.
-
-See [`OPEN-ASSUMPTIONS.md`](../product/OPEN-ASSUMPTIONS.md) for the numbers still waiting on the business.
+Listed as `NFR-1`…`NFR-7` in [`docs/product/NFR.md`](../product/NFR.md). See [`OPEN-ASSUMPTIONS.md`](../product/OPEN-ASSUMPTIONS.md) for the numbers still waiting on the business.

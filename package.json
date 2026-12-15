@@ -26,7 +26,8 @@
     "format": "prettier --write .",
     "format:check": "prettier --check .",
     "db:migrate": "npm run db:migrate -w @vr/server",
-    "db:seed": "npm run db:seed -w @vr/server"
+    "db:seed": "npm run db:seed -w @vr/server",
+    "new:change": "node scripts/new-change.mjs"
   },
   "devDependencies": {
     "@eslint/js": "^10.0.0",
