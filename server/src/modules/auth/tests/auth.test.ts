@@ -115,7 +115,9 @@ describe('requireRole middleware', () => {
     return { req, res, next };
   };
 
-  beforeEach(() => verifyToken.mockReset());
+  beforeEach(() => {
+    verifyToken.mockReset();
+  });
 
   it('401 without a cookie', () => {
     const { res, next } = run(['RECEPTION']);
