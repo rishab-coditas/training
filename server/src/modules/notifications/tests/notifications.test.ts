@@ -98,6 +98,37 @@ describe('notifications service', () => {
     ).rejects.toThrow(/personal data/i);
   });
 
+  it.each(['9876543210', '+91 98765 43210', '98765-43210', 'call 9876543210 now', 'a@example.com'])(
+    'rejects a phone number or email inside a value: %s',
+    async (value) => {
+      await expect(
+        service.notify({
+          type: 'CARD_OVERDUE',
+          audienceRoles: ['RECEPTION'],
+          entityKey: 'k',
+          payload: { note: value },
+        }),
+      ).rejects.toThrow(/personal data/i);
+    },
+  );
+
+  // Regression: hyphens used to be stripped first, so ~9% of random UUIDs looked like a phone number.
+  it.each([
+    '12345678-1234-1234-1234-123456789012',
+    '00000000-0000-4000-8000-000000000000',
+    'WALKIN-20261215-10',
+    'card:C-01',
+  ])('accepts an ID that merely contains digits: %s', async (value) => {
+    await expect(
+      service.notify({
+        type: 'CARD_OVERDUE',
+        audienceRoles: ['RECEPTION'],
+        entityKey: value,
+        payload: { visitId: value },
+      }),
+    ).resolves.toBeDefined();
+  });
+
   it('publishLive does not store anything', () => {
     service.publishLive({ type: 'POOL_STATE_CHANGED', data: { freeForOthers: 3 } }, ['RECEPTION']);
     expect(repo.insert).not.toHaveBeenCalled();

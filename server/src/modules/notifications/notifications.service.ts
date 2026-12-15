@@ -5,7 +5,9 @@ import type { Broadcaster, LiveEvent, NotificationRow, NotifyInput } from './not
 const DEDUPE_MINUTES = 10;
 const PII_KEYS = new Set(['phone', 'email', 'mobile']);
 const EMAIL_RE = /[^\s@]+@[^\s@]+\.[^\s@]+/;
-const LONG_DIGITS_RE = /\d{10,}/;
+// A phone number: 10–13 digits, optionally +, spaces or hyphens between digits, standing on its own.
+// The word-character guards keep IDs such as UUIDs and WALKIN-20261215-10 from matching.
+const PHONE_RE = /(?<![\w-])\+?\d(?:[\s-]?\d){9,12}(?![\w-])/;
 
 export interface NotificationsRepo {
   insert(n: NotifyInput & { createdAt: Date }): Promise<NotificationRow>;
@@ -17,7 +19,7 @@ export interface NotificationsRepo {
 
 /** True when the payload carries a full phone number or email (keys or values). */
 function containsPersonalData(v: unknown): boolean {
-  if (typeof v === 'string') return EMAIL_RE.test(v) || LONG_DIGITS_RE.test(v.replace(/[\s-]/g, ''));
+  if (typeof v === 'string') return EMAIL_RE.test(v) || PHONE_RE.test(v);
   if (Array.isArray(v)) return v.some(containsPersonalData);
   if (v && typeof v === 'object') {
     return Object.entries(v).some(([k, x]) => PII_KEYS.has(k.toLowerCase()) || containsPersonalData(x));

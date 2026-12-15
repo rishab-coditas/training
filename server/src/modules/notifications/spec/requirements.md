@@ -1,7 +1,9 @@
 # notifications: requirements
 
 ## Purpose
+
 Alerts people and keeps screens live without refreshing:
+
 - reception sees the card counter and queue update
 - TA is pinged when a walk-in needs approval
 - reception is warned when a card is overdue or a rejected candidate's card is due back
@@ -9,23 +11,26 @@ Alerts people and keeps screens live without refreshing:
 It runs on-prem only: **Server-Sent Events** from Express, no email or SMS.
 
 ## Files to create
+
 `notifications.service.ts`, `notifications.repository.ts`, `sse.broadcaster.ts`, `notifications.routes.ts`, `notifications.types.ts`
 
 ## Notification types
-| Type | Audience | Raised by |
-|---|---|---|
-| `WALK_IN_APPROVAL_NEEDED` | TA | interviews |
-| `WALK_IN_DECIDED` | RECEPTION | interviews |
-| `CARD_RETURN_EXPECTED` | RECEPTION | interviews (on REJECT or HR PASS) |
-| `CARD_OVERDUE` | RECEPTION | jobs |
-| `CARD_POOL_LOW` | RECEPTION | visitors (freeForOthers reaches 0) |
-| `NO_SHOW_RELEASED` | RECEPTION, TA | jobs |
-| `IMPORT_FAILED` | TA | ta-import / jobs |
-| `VERIFICATION_FAILED` | RECEPTION | verification (kiosk sends the candidate to the desk) |
+
+| Type                      | Audience      | Raised by                                            |
+| ------------------------- | ------------- | ---------------------------------------------------- |
+| `WALK_IN_APPROVAL_NEEDED` | TA            | interviews                                           |
+| `WALK_IN_DECIDED`         | RECEPTION     | interviews                                           |
+| `CARD_RETURN_EXPECTED`    | RECEPTION     | interviews (on REJECT or HR PASS)                    |
+| `CARD_OVERDUE`            | RECEPTION     | jobs                                                 |
+| `CARD_POOL_LOW`           | RECEPTION     | visitors (freeForOthers reaches 0)                   |
+| `NO_SHOW_RELEASED`        | RECEPTION, TA | jobs                                                 |
+| `IMPORT_FAILED`           | TA            | ta-import / jobs                                     |
+| `VERIFICATION_FAILED`     | RECEPTION     | verification (kiosk sends the candidate to the desk) |
 
 There are also **live events**, which are sent but not stored: `POOL_STATE_CHANGED`, `QUEUE_CHANGED`.
 
 ## Functional requirements
+
 - **R1 `notify({ type, audienceRoles, entityKey, payload })`:**
   - Stores the notification and publishes it to subscribers whose role is in `audienceRoles`. ADMIN receives everything.
   - Returns the stored notification.
@@ -43,6 +48,9 @@ There are also **live events**, which are sent but not stored: `POOL_STATE_CHANG
   - `GET /api/notifications` (open list)
   - `POST /api/notifications/:id/ack`
 - **R8** Payloads must not hold full phone or email. Use names and IDs only.
+  - `notify` refuses a payload with a `phone`, `email` or `mobile` key, an email-shaped value, or a standalone run of 10–13 digits (spaces, hyphens and a leading `+` allowed between digits).
+  - IDs that merely contain digits (UUIDs, `WALKIN-20261215-10`) are allowed.
 
 ## Non-functional
+
 - One API process (pilot). A broadcaster interface is defined so a Postgres `LISTEN/NOTIFY` fan-out can be added if the API ever scales out.
