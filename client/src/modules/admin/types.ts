@@ -1,3 +1,5 @@
+import type { CreateUserBody, UpdateUserBody } from '@vr/shared';
+
 // Shapes the admin screens work with. Enum-like fields are `string` on input (JSON from the API).
 
 export interface Settings {
@@ -26,18 +28,11 @@ export interface AdminUser {
   active: boolean;
 }
 
-export interface NewUserInput {
-  name: string;
-  email: string;
-  role: string;
-  password: string;
-}
+/** `POST /api/auth/users`, from the shared request contract. */
+export type NewUserInput = CreateUserBody;
 
-export interface UserPatch {
-  role?: string;
-  active?: boolean;
-  password?: string;
-}
+/** `PATCH /api/auth/users/:id`, from the shared request contract. */
+export type UserPatch = Pick<UpdateUserBody, 'role' | 'active' | 'password'>;
 
 export interface CardRow {
   code: string;

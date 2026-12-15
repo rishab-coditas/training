@@ -1,3 +1,4 @@
+import type { VisitPhotoIdBody, VisitorType } from '@vr/shared';
 import type { CheckInRequest, CheckInResponse } from '@/modules/kiosk/kiosk.types';
 
 // Wire types from the API. Enum-like fields stay `string` so unknown values from a newer server
@@ -49,15 +50,13 @@ export interface IssueOverride {
   reason: string;
 }
 
-export interface PhotoIdInput {
-  idType: string;
-  idLast4: string;
-}
+/** `POST /api/visits/:id/photo-id`, from the shared request contract. */
+export type PhotoIdInput = VisitPhotoIdBody;
 
 /** Row of the paper-register backfill (`POST /api/visits/backfill`). */
 export interface BackfillEntry {
   fullName: string;
-  visitorType: string;
+  visitorType: VisitorType;
   cardCode: string;
   checkedInAt: string;
   checkedOutAt?: string;

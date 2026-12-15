@@ -1,5 +1,5 @@
 import { Router } from 'express';
-import { z } from 'zod';
+import { bookingCheckBody } from '@vr/shared';
 import { parse, type Guard } from '../../lib/http';
 import { localDate } from '../../lib/time';
 import type { Clock } from '../../lib/types';
@@ -33,7 +33,7 @@ export function createAllocationRouter(deps: {
 
   // TA asks: if I book a candidate at this time, does the pool still hold?
   r.post('/booking-check', deps.guard('TA'), async (req, res) => {
-    const { proposedArrival: start } = parse(z.object({ proposedArrival: z.coerce.date() }), req.body);
+    const { proposedArrival: start } = parse(bookingCheckBody, req.body);
     const ymd = localDate(start, await deps.timezone());
     const { snapshot, settings } = await deps.getSnapshot();
     const arrivals = await deps.bookedArrivals(ymd);

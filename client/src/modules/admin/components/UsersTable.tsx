@@ -1,7 +1,7 @@
 'use client';
 
 import { useId, useState, type FormEvent } from 'react';
-import { ROLES } from '@vr/shared';
+import { ROLES, type Role } from '@vr/shared';
 import type { AdminUser, NewUserInput, UserPatch } from '../types';
 
 export interface UsersApi {
@@ -176,7 +176,7 @@ function CreateUserForm({
   const id = useId();
   const [name, setName] = useState('');
   const [email, setEmail] = useState('');
-  const [role, setRole] = useState<string>('RECEPTION');
+  const [role, setRole] = useState<Role>('RECEPTION');
   const [password, setPassword] = useState('');
   const [busy, setBusy] = useState(false);
 
@@ -220,7 +220,7 @@ function CreateUserForm({
         <label htmlFor={`${id}-role`} className="text-sm font-medium">
           Role
         </label>
-        <select id={`${id}-role`} value={role} onChange={(e) => setRole(e.target.value)} className={input}>
+        <select id={`${id}-role`} value={role} onChange={(e) => setRole(e.target.value as Role)} className={input}>
           {ROLES.map((r) => (
             <option key={r} value={r}>
               {r}
@@ -264,11 +264,11 @@ function RoleEditor({
   onCancel,
 }: {
   current: string;
-  onSave: (role: string) => void;
+  onSave: (role: Role) => void;
   onCancel: () => void;
 }) {
   const id = useId();
-  const [role, setRole] = useState(current);
+  const [role, setRole] = useState(current as Role);
   return (
     <div className="flex flex-wrap items-center gap-1">
       <label htmlFor={id} className="sr-only">
@@ -277,7 +277,7 @@ function RoleEditor({
       <select
         id={id}
         value={role}
-        onChange={(e) => setRole(e.target.value)}
+        onChange={(e) => setRole(e.target.value as Role)}
         className="rounded border border-slate-300 px-1 py-0.5 text-xs"
       >
         {ROLES.map((r) => (

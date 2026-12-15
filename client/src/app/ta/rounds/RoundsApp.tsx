@@ -1,5 +1,6 @@
 'use client';
 
+import type { RoundResultBody } from '@vr/shared';
 import { api } from '@/modules/shell/api-client';
 import { AppLayout } from '@/modules/shell/components/AppLayout';
 import type { SessionUser } from '@/modules/shell/roles';
@@ -24,8 +25,10 @@ export function RoundsApp({ user }: { user: SessionUser }) {
       ({ round }) => !interviewer || (round?.panel ?? '').trim().toLowerCase() === user.name.trim().toLowerCase(),
     );
 
-  const record = async (roundId: string, result: string) => {
-    const res = await api.post(`/interviews/rounds/${encodeURIComponent(roundId)}/result`, { result });
+  const record = async (roundId: string, result: RoundResultBody['result']) => {
+    const res = await api.post(`/interviews/rounds/${encodeURIComponent(roundId)}/result`, {
+      result,
+    } satisfies RoundResultBody);
     void today.reload();
     return res;
   };

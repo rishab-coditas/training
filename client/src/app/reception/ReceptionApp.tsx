@@ -1,5 +1,6 @@
 'use client';
 
+import type { BackfillBody, CheckInBody, CheckOutBody, IssueCardBody, VisitPhotoIdBody } from '@vr/shared';
 import { api } from '@/modules/shell/api-client';
 import { AppLayout } from '@/modules/shell/components/AppLayout';
 import type { SessionUser } from '@/modules/shell/roles';
@@ -39,12 +40,14 @@ const receptionApi: ReceptionApi = {
       currentRound: v.currentRound?.type ?? null,
     })),
   getAlerts: async () => (await api.get<{ notifications: AlertItem[] }>('/notifications')).notifications,
-  issueCard: (visitId, cardCode, override) => api.post(`/visits/${enc(visitId)}/issue-card`, { cardCode, ...override }),
-  checkOut: (cardCode) => api.post<{ overdueMinutes?: number }>('/visits/check-out', { cardCode }),
-  photoId: (visitId, input) => api.post(`/visits/${enc(visitId)}/photo-id`, input),
+  issueCard: (visitId, cardCode, override) =>
+    api.post(`/visits/${enc(visitId)}/issue-card`, { cardCode, ...override } satisfies IssueCardBody),
+  checkOut: (cardCode) =>
+    api.post<{ overdueMinutes?: number }>('/visits/check-out', { cardCode } satisfies CheckOutBody),
+  photoId: (visitId, input) => api.post(`/visits/${enc(visitId)}/photo-id`, input satisfies VisitPhotoIdBody),
   ack: (id) => api.post(`/notifications/${enc(id)}/ack`, {}),
-  checkIn: (body) => api.post<CheckInResponse>('/visits/check-in', body),
-  backfill: (entries) => api.post('/visits/backfill', { entries }),
+  checkIn: (body) => api.post<CheckInResponse>('/visits/check-in', body satisfies CheckInBody),
+  backfill: (entries) => api.post('/visits/backfill', { entries } satisfies BackfillBody),
 };
 
 export function ReceptionApp({ user }: { user: SessionUser }) {

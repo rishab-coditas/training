@@ -2,6 +2,7 @@
 
 import { useState } from 'react';
 import Link from 'next/link';
+import type { ApproveWalkInBody, ReasonBody } from '@vr/shared';
 import { api } from '@/modules/shell/api-client';
 import { AppLayout } from '@/modules/shell/components/AppLayout';
 import { useEventStream } from '@/modules/shell/hooks/useEventStream';
@@ -69,11 +70,11 @@ export function TaHomeApp({ user }: { user: SessionUser }) {
   });
 
   const approve = async (id: string, rounds: WalkInRoundInput[]) => {
-    await api.post(`/interviews/walk-ins/${encodeURIComponent(id)}/approve`, { rounds });
+    await api.post(`/interviews/walk-ins/${encodeURIComponent(id)}/approve`, { rounds } satisfies ApproveWalkInBody);
     await today.reload();
   };
   const reject = async (id: string, reason: string) => {
-    await api.post(`/interviews/walk-ins/${encodeURIComponent(id)}/reject`, { reason });
+    await api.post(`/interviews/walk-ins/${encodeURIComponent(id)}/reject`, { reason } satisfies ReasonBody);
     await today.reload();
   };
 

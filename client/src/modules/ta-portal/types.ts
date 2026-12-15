@@ -1,3 +1,4 @@
+import type { RoundType } from '@vr/shared';
 // Shapes the TA portal works with. Enum-like fields are typed as `string` on input
 // (the API sends JSON) and narrowed where they matter.
 
@@ -48,7 +49,7 @@ export interface PendingWalkIn {
 }
 
 export interface WalkInRoundInput {
-  roundType: string;
+  roundType: RoundType;
   scheduledStart: string;
   scheduledEnd: string;
   panel?: string;

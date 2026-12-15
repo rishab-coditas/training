@@ -1,6 +1,7 @@
 'use client';
 
 import { useState } from 'react';
+import type { IdType } from '@vr/shared';
 import { Alert } from '@/components/ui/Alert';
 import { Button } from '@/components/ui/Button';
 import { Dialog } from '@/components/ui/Dialog';
@@ -14,7 +15,7 @@ export const ID_TYPES = [
   { value: 'PASSPORT', label: 'Passport' },
   { value: 'DRIVING_LICENCE', label: 'Driving licence' },
   { value: 'OTHER', label: 'Other' },
-] as const;
+] as const satisfies readonly { value: IdType; label: string }[];
 
 /** Letters and digits only, upper-cased, at most 4. Only the last 4 characters are ever stored. */
 export const sanitiseLast4 = (raw: string) =>
@@ -34,7 +35,7 @@ export interface PhotoIdDialogProps {
 
 /** Photo-ID check for a VERIFY row (candidate without a valid QR). */
 export function PhotoIdDialog({ open, onSubmit, onClose, visitorName, busy, error }: PhotoIdDialogProps) {
-  const [idType, setIdType] = useState('');
+  const [idType, setIdType] = useState<IdType | ''>('');
   const [idLast4, setIdLast4] = useState('');
   const ready = idType !== '' && idLast4.length === 4 && !busy;
 
@@ -57,7 +58,7 @@ export function PhotoIdDialog({ open, onSubmit, onClose, visitorName, busy, erro
           placeholder="Choose…"
           options={ID_TYPES}
           value={idType}
-          onChange={(e) => setIdType(e.target.value)}
+          onChange={(e) => setIdType(e.target.value as IdType)}
         />
         <Input
           label="Last 4 characters"

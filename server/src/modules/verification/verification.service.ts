@@ -6,8 +6,9 @@ import type { Notifier } from '../notifications/notifications.types';
 import { generateInviteQr } from './verification.qr';
 import { verifyInviteToken, type TokenFailure } from './verification.token';
 
-export const ID_TYPES = ['AADHAAR', 'PAN', 'PASSPORT', 'DRIVING_LICENCE', 'OTHER'] as const;
-export type IdType = (typeof ID_TYPES)[number];
+import { ID_TYPES, type IdType } from '@vr/shared';
+
+export { ID_TYPES, type IdType };
 
 export type QrFailure = TokenFailure | 'NOT_FOUND' | 'NOT_EXPECTED' | 'ALREADY_CHECKED_IN' | 'TOO_MANY_ATTEMPTS';
 

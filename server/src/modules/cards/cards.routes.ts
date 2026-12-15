@@ -1,5 +1,5 @@
 import { Router } from 'express';
-import { z } from 'zod';
+import { registerCardBody } from '@vr/shared';
 import { actorOf, parse, type Guard } from '../../lib/http';
 import type { CardsService } from './cards.service';
 
@@ -16,10 +16,7 @@ export function createCardsRouter(deps: { cards: CardsService; listWithHolders()
   });
 
   r.post('/', guard('ADMIN'), async (req, res) => {
-    const body = parse(
-      z.object({ code: z.string().trim().min(1).max(32), label: z.string().max(64).optional() }),
-      req.body,
-    );
+    const body = parse(registerCardBody, req.body);
     res.status(201).json({ card: await cards.registerCard(body, actorOf(req)) });
   });
 

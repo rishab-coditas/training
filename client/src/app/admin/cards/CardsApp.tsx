@@ -1,5 +1,6 @@
 'use client';
 
+import type { RegisterCardBody } from '@vr/shared';
 import { api } from '@/modules/shell/api-client';
 import { AppLayout } from '@/modules/shell/components/AppLayout';
 import type { SessionUser } from '@/modules/shell/roles';
@@ -11,7 +12,7 @@ import { useRemote } from '@/modules/admin/hooks/useRemote';
 const path = (code: string, action: string) => `/cards/${encodeURIComponent(code)}/${action}`;
 
 const cardsApi: CardsApi = {
-  register: (input) => api.post('/cards', input),
+  register: (input) => api.post('/cards', input satisfies RegisterCardBody),
   markLost: (code) => api.post(path(code, 'lost'), {}),
   markFound: (code) => api.post(path(code, 'found'), {}),
   retire: (code) => api.post(path(code, 'retire'), {}),

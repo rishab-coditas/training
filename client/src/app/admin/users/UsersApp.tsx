@@ -1,5 +1,6 @@
 'use client';
 
+import type { CreateUserBody, UpdateUserBody } from '@vr/shared';
 import { api } from '@/modules/shell/api-client';
 import { AppLayout } from '@/modules/shell/components/AppLayout';
 import type { SessionUser } from '@/modules/shell/roles';
@@ -9,8 +10,8 @@ import { asList, useRemote } from '@/modules/admin/hooks/useRemote';
 import type { AdminUser } from '@/modules/admin/types';
 
 const usersApi: UsersApi = {
-  create: (input) => api.post('/auth/users', input),
-  update: (id, patch) => api.patch(`/auth/users/${encodeURIComponent(id)}`, patch),
+  create: (input) => api.post('/auth/users', input satisfies CreateUserBody),
+  update: (id, patch) => api.patch(`/auth/users/${encodeURIComponent(id)}`, patch satisfies UpdateUserBody),
 };
 
 export function UsersApp({ user }: { user: SessionUser }) {

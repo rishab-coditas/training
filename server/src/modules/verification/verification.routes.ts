@@ -1,10 +1,10 @@
 import { Router } from 'express';
-import { z } from 'zod';
+import { inviteDateQuery, verifyPhotoIdBody, verifyQrBody } from '@vr/shared';
 import { actorOf, parse, str, type Guard } from '../../lib/http';
 import { NotFoundError } from '../../lib/errors';
 import type { Clock } from '../../lib/types';
 import { localDate } from '../../lib/time';
-import { ID_TYPES, type VerificationService } from './verification.service';
+import type { VerificationService } from './verification.service';
 import { inviteQrPng, toCsv } from './verification.qr';
 import { buildZip } from '../../lib/zip';
 
@@ -31,7 +31,7 @@ export function createVerificationRouter(deps: {
   const r = Router();
 
   r.post('/qr', guard('KIOSK', 'RECEPTION'), async (req, res) => {
-    const { token } = parse(z.object({ token: z.string().max(2000) }), req.body);
+    const { token } = parse(verifyQrBody, req.body);
     const result = await verification.verifyQr(token, actorOf(req));
     // The kiosk only needs a first name and the candidate id; never phone or email.
     if (result.ok) {
@@ -46,20 +46,14 @@ export function createVerificationRouter(deps: {
   });
 
   r.post('/photo-id', guard('RECEPTION'), async (req, res) => {
-    const body = parse(
-      z.object({ candidateId: z.string().min(1), idType: z.enum(ID_TYPES), idLast4: z.string().min(4).max(40) }),
-      req.body,
-    );
+    const body = parse(verifyPhotoIdBody, req.body);
     res.json(await verification.verifyPhotoId(body, actorOf(req)));
   });
 
   // CSV: one row per candidate, with the token and the URL of the QR image to put in the invite.
   r.get('/invites', guard('TA'), async (req, res) => {
     const { timezone } = await deps.settings.getAll();
-    const date = parse(
-      z.string().regex(/^\d{4}-\d{2}-\d{2}$/),
-      str(req.query.date) ?? localDate(deps.clock.now(), timezone),
-    );
+    const date = parse(inviteDateQuery, str(req.query.date) ?? localDate(deps.clock.now(), timezone));
     const list = (await deps.candidates.listForDate(date)).filter(
       (c) => c.status === 'SCHEDULED' || c.status === 'WALK_IN_APPROVED',
     );

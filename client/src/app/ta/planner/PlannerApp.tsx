@@ -1,5 +1,6 @@
 'use client';
 
+import type { BookingCheckBody } from '@vr/shared';
 import { api } from '@/modules/shell/api-client';
 import { AppLayout } from '@/modules/shell/components/AppLayout';
 import type { SessionUser } from '@/modules/shell/roles';
@@ -35,7 +36,7 @@ export function PlannerApp({ user }: { user: SessionUser }) {
   });
 
   const check = async (proposedArrival: string) =>
-    (await api.post('/allocation/booking-check', { proposedArrival })) as BookingCheckResult;
+    (await api.post('/allocation/booking-check', { proposedArrival } satisfies BookingCheckBody)) as BookingCheckResult;
 
   return (
     <AppLayout user={user} title="Visitor Registry · TA">
