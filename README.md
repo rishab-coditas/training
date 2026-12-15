@@ -10,9 +10,17 @@ An on-prem web app that hands out a limited pool of **30 visitor cards** by prio
 | [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md) | Modules, data model, allocation formula, request flow, on-prem constraints |
 | [`docs/OPEN-ASSUMPTIONS.md`](docs/OPEN-ASSUMPTIONS.md) | Numbers still to confirm with the business (pass rates, office hours…) |
 | [`TASKS.md`](TASKS.md) | Phase 0 scaffolding and build order |
+| [`docs/VERIFICATION.md`](docs/VERIFICATION.md) | What has been checked, automated and by hand, and when |
 | `server/src/modules/<m>/` and `client/src/modules/<m>/` | Each module's `spec/requirements.md`, `tests/*.test.ts(x)` and `TASKS.md` |
 
 **IDs.** Requirements are `R<n>`, numbered within their module (`allocation R4`). Assumptions are `ASM-<n>`. Tasks carry a module prefix that is unique across the repo (`AL` allocation, `RC` reception, `TP` ta-portal, …). A new requirement takes the next free number; numbers are never reused or lettered.
+
+**Spec rules.**
+- A behaviour change updates `spec/requirements.md` in the same commit.
+- Every requirement is named in a test title (`describe('R4 decideCardRequest', …)`), or its line says why not (`_Untested: <reason>._`). `npm run lint` runs `check:trace`, which fails on a requirement with neither.
+- What a spec asks for but the code doesn't do yet goes under **Known gaps** at the end of the spec. Don't rewrite the spec to match a bug.
+- Request bodies are defined once, in `shared/src/api.ts`.
+- Tick a task only once its code exists. Manual checks are recorded in [`docs/VERIFICATION.md`](docs/VERIFICATION.md).
 
 ## Modules
 **Server:** auth · settings · audit · notifications · cards · ta-import · interviews · verification · allocation · visitors · jobs
@@ -39,7 +47,8 @@ npm run dev:client                      # UI on http://localhost:3000 (proxies /
 | `npm run test:smoke` | Phase 0 toolchain tests only |
 | `npm test` | Every unit test in all workspaces (server with the allocation coverage gate) |
 | `npm run test:db` | Database tests against a real Postgres (see below) |
-| `npm run lint` | Lint for all workspaces |
+| `npm run test:unit -w @vr/server -- src/modules/<m>` | One server module's tests, without the coverage gate (it fails on a partial run) |
+| `npm run lint` | Lint for all workspaces, then `check:trace` (every requirement has a test or an `_Untested_` note) |
 | `npm run typecheck` | Types for all workspaces, tests included |
 | `npm run build` | Server bundle (`server/dist`) and Next standalone build |
 | `docker compose up -d --build` | Production stack on the on-prem VM (see `.env.example`) |
@@ -56,7 +65,7 @@ npm run test:db                     # migrates the test database, then runs the 
 The tests delete every row in that database, so the harness refuses any database whose name doesn't end in `_test`.
 
 ## Status
-All 16 modules are implemented (2026-12-14): shared 8, server 238 and client 77 unit tests pass, and typecheck, lint and both builds are clean. The API and UI were smoke-tested end to end against a local Postgres. Docker Compose is written but not yet run (Docker wasn't available on the build machine). See `TASKS.md` for what's left before the pilot.
+All 16 modules are implemented. On 2026-12-15 these passed: shared 8, server 257 and client 77 unit tests, 3 database tests, typecheck, lint (with `check:trace`) and both builds. Docker Compose is written but has not been run (Docker isn't on the build machine). What each spec asks for but the code doesn't do yet is listed under **Known gaps** at the end of that spec. Manual checks and their results are in [`docs/VERIFICATION.md`](docs/VERIFICATION.md).
 
 ### API map
 | Prefix | Module |

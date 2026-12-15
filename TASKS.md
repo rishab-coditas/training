@@ -2,7 +2,7 @@
 
 Each module has its own `TASKS.md`. This file covers **phase 0** (project scaffolding, which nothing else can start without) and the **build order** across modules.
 
-> **Status: phase 0 and all 16 modules done (2026-12-14).** Every unit test passes (shared 8, server 238, client 77); typecheck, lint and builds are clean; the app was smoke-tested end to end on a local Postgres. Left for M3: run Docker Compose on the VM, device setup notes for the kiosk (K6), a manual test with a real tablet and scanner (K7), and importing the real TA sheet.
+> **Status: phase 0 and all 16 modules built (2026-12-14).** On 2026-12-15 every unit test (shared 8, server 257, client 77) and database test (3) passed, and typecheck, lint, `check:trace` and both builds were clean. Open: tasks AD7, AU10, ST1, N2, TI5, TI9, VI7, J8, K6 and K7, the **Known gaps** in each spec, and for M3: run Docker Compose on the VM, test with a real tablet and scanner, and import the real TA sheet. Manual checks are logged in `docs/VERIFICATION.md`.
 
 ## Phase 0: scaffolding ✅
 - [x] P0.1 Root `package.json` with npm workspaces (`shared`, `server`, `client`), Node 22 (`.nvmrc`), TypeScript 6.0, ESLint 10 (flat config) and Prettier.
