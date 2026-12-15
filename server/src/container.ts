@@ -200,6 +200,7 @@ export function createContainer(deps: { prisma: PrismaClient; env: Env; logger: 
     mount,
     auth,
     settings,
+    cards,
     jobDeps,
     setJobStatus(fn: () => JobStatus[]) {
       jobStatus = fn;

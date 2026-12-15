@@ -37,11 +37,23 @@ npm run dev:client                      # UI on http://localhost:3000 (proxies /
 | Command | What it does |
 |---|---|
 | `npm run test:smoke` | Phase 0 toolchain tests only |
-| `npm test` | Every unit test in all workspaces |
+| `npm test` | Every unit test in all workspaces (server with the allocation coverage gate) |
+| `npm run test:db` | Database tests against a real Postgres (see below) |
 | `npm run lint` | Lint for all workspaces |
 | `npm run typecheck` | Types for all workspaces, tests included |
 | `npm run build` | Server bundle (`server/dist`) and Next standalone build |
 | `docker compose up -d --build` | Production stack on the on-prem VM (see `.env.example`) |
+
+### Database tests
+Unit tests use fake repositories. The rules only Postgres can enforce (the partial unique indexes behind the card-issue race, transactions) and the full candidate flow over HTTP are in `*.db.test.ts`, run by `npm run test:db`.
+
+```bash
+createdb visitor_registry_test     # once; the role needs CREATEDB, or ask a DBA
+# server/.env: TEST_DATABASE_URL=postgresql://…/visitor_registry_test
+npm run test:db                     # migrates the test database, then runs the tests
+```
+
+The tests delete every row in that database, so the harness refuses any database whose name doesn't end in `_test`.
 
 ## Status
 All 16 modules are implemented (2026-12-14): shared 8, server 238 and client 77 unit tests pass, and typecheck, lint and both builds are clean. The API and UI were smoke-tested end to end against a local Postgres. Docker Compose is written but not yet run (Docker wasn't available on the build machine). See `TASKS.md` for what's left before the pilot.
