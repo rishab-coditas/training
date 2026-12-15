@@ -34,11 +34,26 @@ npm run dev:client                      # UI on http://localhost:3000 (proxies /
 
 | Command | What it does |
 |---|---|
-| `npm run test:smoke` | Phase 0 toolchain tests (pass today) |
-| `npm test` | Every test, including module tests that fail until each module is built |
-| `npm run lint` | Lint for all workspaces (passes today) |
-| `npm run typecheck` | Types for all workspaces. Reports "Cannot find module" in module tests until each module is built. |
+| `npm run test:smoke` | Phase 0 toolchain tests only |
+| `npm test` | Every unit test in all workspaces |
+| `npm run lint` | Lint for all workspaces |
+| `npm run typecheck` | Types for all workspaces, tests included |
+| `npm run build` | Server bundle (`server/dist`) and Next standalone build |
 | `docker compose up -d --build` | Production stack on the on-prem VM (see `.env.example`) |
 
 ## Status
-Phase 0 (scaffolding) is done. No module is implemented yet. The module unit tests are written ahead of the code and fail until each module is built. See `TASKS.md` for the build order.
+All 16 modules are implemented (2026-12-14): shared 8, server 238 and client 77 unit tests pass, and typecheck, lint and both builds are clean. The API and UI were smoke-tested end to end against a local Postgres. Docker Compose is written but not yet run (Docker wasn't available on the build machine). See `TASKS.md` for what's left before the pilot.
+
+### API map
+| Prefix | Module |
+|---|---|
+| `/api/auth` | login, logout, me, users |
+| `/api/settings` | read (staff), update (admin) |
+| `/api/cards` | inventory, register, lost/found/retire |
+| `/api/imports` | TA schedule upload, history, `template.xlsx` |
+| `/api/interviews` | today, round results, walk-ins, cancel |
+| `/api/verification` | QR check, photo ID, invites (`?format=csv` or `zip`) |
+| `/api/visits` | check-in, issue-card, check-out, photo-id, deny, queue, inside, backfill |
+| `/api/allocation` | `GET /pool` (state, wait, capacity), `POST /booking-check` |
+| `/api/notifications` | open alerts, ack, `GET /stream` (SSE) |
+| `/api/audit`, `/api/jobs/status` | admin |

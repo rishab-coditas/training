@@ -2,7 +2,7 @@
 
 Each module has its own `TASKS.md`. This file covers **phase 0** (project scaffolding, which nothing else can start without) and the **build order** across modules.
 
-> **Status: phase 0 done (2026-12-14). No module is implemented yet.** The module unit tests fail because the code they import doesn't exist yet. That's intended (test-first). `npm run test:smoke` runs only the phase 0 tests, which pass.
+> **Status: phase 0 and all 16 modules done (2026-12-14).** Every unit test passes (shared 8, server 238, client 77); typecheck, lint and builds are clean; the app was smoke-tested end to end on a local Postgres. Left for M3: run Docker Compose on the VM, device setup notes for the kiosk (K6), a manual test with a real tablet and scanner (K7), and importing the real TA sheet.
 
 ## Phase 0: scaffolding ✅
 - [x] P0.1 Root `package.json` with npm workspaces (`shared`, `server`, `client`), Node 22 (`.nvmrc`), TypeScript 6.0, ESLint 10 (flat config) and Prettier.
@@ -34,7 +34,7 @@ Each module has its own `TASKS.md`. This file covers **phase 0** (project scaffo
 - Prisma 7 needs the `@prisma/adapter-pg` driver adapter. The client is generated into `server/src/generated/prisma` (gitignored), so run `npm run db:generate -w @vr/server` after cloning.
 - The production server image runs `prisma migrate deploy` on start. The admin is created by the **auth** module at startup (auth R8). Cards are registered through the admin UI or by running the seed from a dev machine.
 
-## Build order (each step's tests should be green before the next starts)
+## Build order ✅ (each step's tests should be green before the next starts)
 
 | Step | Module | Why here |
 |---|---|---|
