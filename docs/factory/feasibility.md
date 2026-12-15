@@ -73,7 +73,7 @@ Measure on the pilot, then on the next three changes. Thresholds are proposals t
 |---|---|
 | Why this one | Real gap (visitors VI7, cards Known gaps), touches two modules, has a DB test path, small |
 | Entry | CI running on GitHub; branch protection on `main`; autonomy option chosen ([open decisions](#open-decisions)) |
-| Run | Every stage 0–10 through the skills, each run logged in `changes/F-001-*/runs.md` |
+| Run | Every stage 0–10 through the skills, every event in `changes/F-001-*/audit/events.jsonl` |
 | Exit | Merged, all gates green, metrics recorded, folder archived |
 | Go / no-go | Go to three more changes if every metric passes. No-go means fix the failing stage's contract and rerun |
 

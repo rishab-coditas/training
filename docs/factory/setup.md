@@ -50,7 +50,7 @@ Re-running setup changes answers, not files: the generator compares the new conf
 | PROC-4 | Estimation unit? | story points · hours · T-shirt · none | story points | Ticket fields, capacity maths |
 | PROC-5 | Additions to Definition of Ready and Done? | list | the factory's | Grooming checks, close gate |
 | PROC-6 | Ticket types and workflow status names? | list, mapped to [change states](architecture.md#change-state) | Backlog, Ready, In progress, In review, QA, Done, Blocked | Stage map |
-| PROC-7 | Which lanes, and what makes a change "small"? | feature · small · bug · ops; threshold | all; ≤ 1 module and no contract change | `changes/` templates |
+| PROC-7 | Which lanes, and what makes a change "small"? | feature · small · bug · ops · refactor · security patch · PoC; threshold | all; ≤ 1 module and no contract change | `changes/` templates, `lane` sensor |
 | PROC-8 | WIP limit per person and per agent? | numbers | 2 / 1 | Picker |
 | PROC-9 | DSR: collect time, send time, reply window, audience per role? | times, roles | 09:30, 10:30, 60 min; dev and QA → lead, lead → manager | Scheduler, DSR templates |
 
@@ -108,6 +108,8 @@ Each integration records: tool, base URL, auth method, the **name** of the envir
 | AI-4 | Where may agents create branches and push? | A: only inside CI · B: `agent/*` branches from anywhere | A | Runner permissions, rules |
 | AI-5 | Budget per run and per change; attempts before escalation? | spend, turns, count | 3 attempts | Runner limits |
 | AI-6 | Where does the headless runner run? | CI · a server · developer machines only | CI | `factory` pipeline |
+| AI-7 | How many independent tasks may run in parallel? | number | 3 | Runner worktree pool |
+| AI-8 | Which session hooks to install (approval gates, sensors on write)? | per tool that supports hooks | both, where supported | Generated hook settings, `.factory/gates.json` |
 
 ### SEC: security and compliance
 

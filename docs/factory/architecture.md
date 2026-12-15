@@ -21,7 +21,7 @@ The parts that make the flow in [`FACTORY.md`](../FACTORY.md) run with agents, a
 | Execution | Local agent sessions | Headless runner in CI with a sandbox and budgets |
 | Orchestration | Lanes and stages on paper | State field, triggers, stage contracts below |
 | Gates | `ci.yml` (lint, trace, factory check, format, build, typecheck, unit, DB) | Branch protection, CODEOWNERS, e2e, deploy approval |
-| Observability | Git history | `runs.md` per change; cost per run |
+| Observability | Git history | `audit/events.jsonl` per change, `runs.md` summary, cost per run |
 | Feedback | Audit log in the product | Production metrics, incident template |
 
 ## Change state
@@ -52,7 +52,21 @@ Each stage starts only when its input exists, and ends only when its exit gate p
 | Release | Verified | `release.md` | Deployed image | Smoke checks; **person approves production** | 1, then rollback |
 | Close | Released | Change folder | Merged specs, archived folder | `check-trace` green | 3 |
 
-**Escalation:** when a gate fails the maximum number of times, the agent stops, sets `blocked`, and writes what it tried and the last error to `runs.md`. It never weakens a gate, skips a test or edits a spec to make a check pass.
+**Escalation:** when a gate fails the maximum number of times, the agent stops, sets `blocked`, and records what it tried and the last error as an `escalation` event in the change's [audit log](controls.md#per-change-audit-log). It never weakens a gate, skips a test or edits a spec to make a check pass.
+
+## Task graph and parallel work
+
+Once the runner exists (roadmap step 8), a change's tasks run as a graph, not a list.
+
+| Part | Blueprint |
+|---|---|
+| Dependencies | Each task in `tasks.md` has `Depends on: F<nnn>.<k>, …` (or `none`); the `deps` sensor rejects unknown tasks and cycles |
+| Conflict guard | Two tasks touching the same module are serialised even without a declared dependency (module from the task's `R<n>`), unless the design marks them independent |
+| Scheduling | Ready tasks (all dependencies merged) start in parallel, up to the limit set at setup (AI-7) |
+| Isolation | One git worktree and one branch per task, created by the runner. Under branch policy A this happens only inside CI |
+| Merge order | Topological; a task rebases on `main` before its pull request; conflicts the agent can't resolve in 2 attempts escalate |
+| Failure | A failed task blocks only its dependents; independent tasks continue |
+| Record | `agent.run.*`, `gate.result`, `pr.*` events per task in the audit log |
 
 ## Execution sandbox
 
@@ -78,4 +92,4 @@ Runner: Claude Code headless (`claude -p`, with a permission mode and an allowed
 
 ## Observability of the factory
 
-`changes/F-<n>/runs.md`, one row per agent run: date, stage, role or skill, tool (Claude Code, Codex, Cursor), result, gate failures, human edits, tokens or cost. The pilot metrics in [feasibility](feasibility.md#pilot-metrics) are computed from it.
+Every change has an append-only event log, `changes/F-<n>/audit/events.jsonl` ([controls](controls.md#per-change-audit-log)). `runs.md` is a readable summary generated from it: one row per agent run with stage, role or skill, tool, result, gate failures, human edits and cost. The pilot metrics in [feasibility](feasibility.md#pilot-metrics) are computed from the events.

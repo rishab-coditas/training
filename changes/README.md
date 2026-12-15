@@ -26,5 +26,8 @@ One folder per feature or change that is being built. Module specs describe what
 | Small change | `proposal.md` (short), `delta/`, `tasks.md` |
 | Bug | No change folder: a failing test named after the broken `R<n>`, then the fix |
 | Ops / infra | An ADR, `tasks.md`, `release.md` |
+| Refactor | `proposal.md` (short: why, which modules), `tasks.md`. **No `delta/`**: behaviour must not change. Gates: existing tests pass unchanged, no test title removed, coverage not lower; the reviewer checks for behaviour change |
+| Security patch | `proposal.md` kept private until released (advisory or CVE reference), `tasks.md`, `release.md`. Security role leads; skips sprint planning; production approval still required |
+| PoC (spike) | `proposal.md` with a question and a timebox, then `findings.md`. Code lives on its branch or under `poc/F-<nnn>/` and is **never merged** into product code; a "go" becomes a new feature change, often with an ADR |
 
 IDs: `F-<nnn>`, three digits, in order, never reused. See [`docs/FACTORY.md`](../docs/FACTORY.md) for the whole flow.

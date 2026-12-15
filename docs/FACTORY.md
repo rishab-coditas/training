@@ -14,6 +14,7 @@ How work goes from an idea to production in this repository, who owns each step,
 | [Factory architecture](factory/architecture.md) | Layers, change state machine, stage contracts, escalation, sandbox, human gates, run log |
 | [Module blueprint](factory/module-blueprint.md) | Module anatomy, `module.json`, boundaries, spec anatomy, migration of the 16 modules |
 | [Delivery](factory/delivery.md) | Playwright e2e, pipelines, environments, infra, release and rollback |
+| [Controls](factory/controls.md) | Session approval gates, sensors on every written file, the per-change audit log |
 | [Project management](factory/project-management.md) | PM-tool adapter, meeting → tickets, team and capacity, grooming, sprint planning, ticket picker, DSRs by email |
 
 ## Repository map
@@ -23,7 +24,7 @@ How work goes from an idea to production in this repository, who owns each step,
 ├─ docs/
 │  ├─ FACTORY.md                 this file: the blueprint's index
 │  ├─ factory/                   blueprint chapters: setup, feasibility, architecture, module blueprint,
-│  │                             delivery, project management
+│  │                             delivery, controls, project management
 │  ├─ product/                   BRD (BR-n), PRD (PR-n), NFR (NFR-n), OPEN-ASSUMPTIONS (ASM-n)
 │  ├─ architecture/              ARCHITECTURE.md: modules, data model, error contract, flows
 │  ├─ adr/                       ADR-nnn: decisions costly to reverse
@@ -92,7 +93,7 @@ There is no separate FRD: it would be a second copy of the module specs and woul
 | 10 | Close | Deltas copied into specs; folder archived | `check-trace` on final specs | — |
 | 11 | Feedback | Incidents and metrics become new intake | — | — |
 
-Lanes (feature, small change, bug, ops) decide which stages run: see [`changes/README.md`](../changes/README.md).
+Lanes (feature, small change, bug, ops, refactor, security patch, PoC) decide which stages run: see [`changes/README.md`](../changes/README.md).
 
 ## Harness layer
 
@@ -104,7 +105,7 @@ Lanes (feature, small change, bug, ops) decide which stages run: see [`changes/R
 | `skills/` | `.claude/skills/<name>/SKILL.md` | `.agents/skills/<name>/SKILL.md` | `.agents/skills/<name>/SKILL.md` |
 | `roles/` | `.claude/agents/<name>.md` (sub-agents) | `.agents/skills/role-<name>/SKILL.md` | same as Codex |
 
-Hooks are not portable between tools, so every gate is a command (`npm run lint`, `npm test`, …), never a hook only one tool runs. A new tool means a new block in `scripts/factory-gen.mjs`, not new hand-written files.
+Every gate is a command (`npm run lint`, `npm test`, `npm run sense`, …). Hooks may call those commands for early feedback and in-session approval gates, but CI or the platform always enforces the same rule again, because hooks are not portable between tools. See [controls](factory/controls.md). A new tool means a new block in `scripts/factory-gen.mjs`, not new hand-written files.
 
 ## Roadmap
 
@@ -116,10 +117,11 @@ What turns this blueprint into a running factory, in order. Each step is a chang
 | 1 | Run `ci.yml` on GitHub; branch protection on `main` | Every gate becomes mandatory | Workflow written; passed in a clean local copy |
 | 2 | Decide autonomy (A: agents push only inside CI, B: repo exception) and gate owners; add CODEOWNERS | Stages 6–7 at L4; human gates enforced | Open |
 | 3 | Module migration: manifests, `check-modules`, boundary fixes, `G<n>` gaps, no `TASKS.md` ([plan](factory/module-blueprint.md#migration-of-the-16-modules)) | Agents can work one module at a time | Blueprint only |
-| 4 | Pilot F-001 (VI7) through every stage, with `runs.md` | Go / no-go on the metrics | Blueprint only |
+| 4 | Pilot F-001 (VI7) through every stage, with the audit log | Go / no-go on the metrics | Blueprint only |
 | 5 | Playwright `e2e/` with three journeys; `e2e.yml` | Stage 8 at L4 | Blueprint only |
 | 6 | Response shapes in `shared/src/api.ts`; route tests for the 36 untested requirements | Contract and HTTP gates | Blueprint only |
 | 7 | `PRD.md` drafted from the specs; `PR` links in `check-trace` | Full BR → PR → R → test chain | Blueprint only |
 | 8 | Runner: `factory.yml` running stages headless | Orchestration without a person driving | Blueprint only |
 | 9 | Run Compose; move infra to `infra/`; self-hosted runner ADR; `deploy.yml` | Stage 9 | Blueprint only |
 | 10 | PM layer: PM-tool adapter, meeting → tickets, capacity engine, picker, DSR jobs ([plan](factory/project-management.md)) | Sprints and tickets run through the factory | Blueprint only |
+| 11 | Controls: `sense` sensors, `gate.mjs` session hooks with `approve`, audit events, append-only check ([controls](factory/controls.md)) | In-session gates and a full record per change | Blueprint only |
