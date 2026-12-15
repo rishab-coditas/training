@@ -19,7 +19,7 @@ Keeps every tunable business parameter in one place, editable by ADMIN without a
 | `bookingCapMode` | `'WARN'` | `WARN` or `BLOCK` |
 | `retentionDays` | 90 | integer 7–3650 |
 | `timezone` | `'Asia/Kolkata'` | valid IANA zone |
-| `googleSheets` | `{ enabled: false, spreadsheetId: null, range: null, syncIntervalMinutes: 15 }` | if enabled, spreadsheetId and range are required |
+| `googleSheets` | `{ enabled: false, spreadsheetId: null, range: null, syncIntervalMinutes: 15 }` | if enabled, spreadsheetId and range are required; `syncIntervalMinutes` integer 1–1440 |
 | `watchedFolder` | `{ enabled: false, path: null }` | if enabled, path is required |
 
 ## Functional requirements
@@ -27,15 +27,20 @@ Keeps every tunable business parameter in one place, editable by ADMIN without a
 - **R2 `get(key)`** returns one merged value.
 - **R3 `update(patch, actor)`:**
   - Validates the **merged result**, so cross-field rules like `minOtherVisitorCards ≤ otherVisitorBuffer` hold. Throws `SettingsValidationError` with field paths.
+  - A key that isn't a known setting is refused (422). Nested objects accept no extra keys.
   - Writes only the changed keys.
   - Writes one audit entry `SETTINGS_UPDATED` with `{ key, from, to }` per changed key.
   - Emits a `settings.changed` event so cached copies refresh.
 - **R4 `on('settings.changed', fn)`:** subscribe to changes. Used by `jobs` to re-register schedules. The service wraps a small Node `EventEmitter` passed in as `events`.
 - **R5 `toAllocationSettings(all)`** maps to the `AllocationSettings` shape used by `allocation`.
 - **R6 Endpoints:**
-  - `GET /api/settings` (ADMIN, RECEPTION, TA: read)
+  - `GET /api/settings` (ADMIN, RECEPTION, TA: read). Returns every setting, including the sheet ID and folder path.
   - `PATCH /api/settings` (ADMIN only)
-- **R7 Caching:** settings are cached in memory and dropped on `settings.changed`. Reads must not hit the database on every allocation call.
+- **R7 Caching:** settings are cached in memory. `update` drops the cache itself before emitting `settings.changed`. Reads must not hit the database on every allocation call.
 
 ## Out of scope
 History or rollback of settings. The audit log covers who changed what.
+
+## Known gaps (spec not yet met)
+- `Setting.updatedBy` is always stored as null. Who changed a setting is only in the audit log.
+- A settings change isn't pushed to open screens: no `POOL_STATE_CHANGED` goes out, so reception sees a new `showUpRate` on its next 60 s poll. The admin "Done when" (counter updates within 2 s) is not met.

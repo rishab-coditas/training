@@ -23,17 +23,22 @@ Proves that a person claiming to be a candidate **is** that candidate, without a
   - Success → `{ ok: true, candidate }`, audit `CANDIDATE_VERIFIED_QR`.
   - Failure → `{ ok: false, reason, nextStep: 'GO_TO_RECEPTION' }`, audit `VERIFICATION_FAILED`, `notify VERIFICATION_FAILED` to RECEPTION.
   - Extra failure reasons: `NOT_FOUND`, `NOT_EXPECTED` (status not valid today), `ALREADY_CHECKED_IN`.
-- **R4 Rate limit:** after 5 failed scans from one kiosk device within 1 min, the kiosk is told `TOO_MANY_ATTEMPTS` for 1 min. This stops anyone guessing tokens at the kiosk.
+- **R4 Rate limit:** after 5 failed scans from one kiosk account within 1 min, that account is told `TOO_MANY_ATTEMPTS` for 1 min. This stops anyone guessing tokens at the kiosk. The limit is per signed-in account (in memory), so tablets sharing one KIOSK account share it.
 - **R5 `verifyPhotoId({ candidateId, idType, idLast4 }, actor)`:**
   - RECEPTION or ADMIN only.
-  - `idType ∈ AADHAAR | PAN | PASSPORT | DRIVING_LICENCE | OTHER`. Only the **last 4** characters are stored, never the full ID number.
+  - `idType ∈ AADHAAR | PAN | PASSPORT | DRIVING_LICENCE | OTHER`. The input may be 4–40 characters; only the **last 4** letters or digits are stored, upper-cased, never the full ID number.
   - Audit `CANDIDATE_VERIFIED_PHOTO_ID`.
   - Returns `{ ok: true, method: 'PHOTO_ID' }`.
-- **R6 `generateInviteQr(candidate)`** → `{ token, pngDataUrl }` for TA to put in the invite. `GET /api/verification/invites?date=` (TA) returns a CSV or ZIP of QR PNGs for that day's candidates.
+- **R6 `generateInviteQr(candidate)`** → `{ token, pngDataUrl }` for TA to put in the invite. `GET /api/verification/invites?date=` (TA; date defaults to today) returns a CSV (`candidate_id, full_name, email, interview_date, qr_token, qr_image`), or with `format=zip` that CSV plus one PNG per candidate, for that day's SCHEDULED and WALK_IN_APPROVED candidates.
 - **R7 Endpoints:**
   - `POST /api/verification/qr` (KIOSK, RECEPTION)
   - `POST /api/verification/photo-id` (RECEPTION)
   - `GET /api/verification/invites` (TA)
+  - `GET /api/verification/invites/:externalId.png` (TA): one candidate's QR image
 
 ## Non-functional
-- `INVITE_SECRET` comes from env, at least 32 bytes. Rotating it invalidates outstanding invites. That's documented for ops.
+- `INVITE_SECRET` comes from env, at least 32 characters and different from `AUTH_SECRET`; otherwise the server refuses to start. Rotating it invalidates outstanding invites. That's documented for ops.
+
+## Known gaps (spec not yet met)
+- **R3/R4 at the kiosk:** `visitors.checkIn` treats a failed QR as "no QR" and falls back to the name/phone lookup, so the kiosk never receives the failure reason or `TOO_MANY_ATTEMPTS`; it shows its generic error. `TOO_MANY_ATTEMPTS` is also neither audited nor notified.
+- **R5:** `verifyPhotoId` doesn't check that the candidate exists or is expected today. (`visitors.markPhotoIdVerified` does check the visit.)

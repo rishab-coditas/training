@@ -106,6 +106,11 @@ With defaults: `<1.75 → 1`, `<3.5 → 0.4`, `<5.25 → 0.2`, `<6.5 → 0.14`, 
 
 ### R14 `maxCandidateSlotsPerHour(totalCards, settings)` = `floor((totalCards − otherVisitorBuffer) / expectedStayHours)`. **Default = 8.**
 
+### R15 Endpoints (read-only; ADMIN passes every role check)
+- `GET /api/allocation/pool` (RECEPTION, TA) → `{ at, state: PoolState, waitEstimateMinutes, capacity: { expectedStayHours, maxCandidateSlotsPerHour, candidateBudget } }`. `candidateBudget` is shown clamped at 0.
+- `POST /api/allocation/booking-check` (TA), body `{ proposedArrival }` → R13's result. `existingArrivals` are the first-round starts of that local day's SCHEDULED, WALK_IN_APPROVED and CHECKED_IN candidates, skipping CANCELLED rounds.
+- The kiosk has no allocation endpoint: it gets its wait estimate in the check-in response (visitors R2).
+
 ## Non-functional
 - Pure and deterministic: no `Date.now()`, no I/O, no mutation of the inputs.
 - Each call takes under 5 ms for 200 people inside and 200 upcoming. Checked by the `non-functional` test (median of 25 runs).
