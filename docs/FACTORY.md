@@ -27,6 +27,7 @@ How work goes from an idea to production in this repository, who owns each step,
 ├─ AGENTS.md  CLAUDE.md          GENERATED from .factory/
 ├─ .claude/ .agents/ .cursor/    GENERATED from .factory/ (except .claude/settings*.json)
 ├─ shared/  server/  client/     code; each module holds spec/, tests/, TASKS.md
+├─ .github/workflows/ci.yml      every machine gate, on push and pull request
 ├─ scripts/                      check-trace, factory-gen, new-change
 └─ TASKS.md                      phase 0 and module build order (history)
 ```
@@ -90,7 +91,7 @@ Lanes (feature, small change, bug, ops) decide which stages run: see [`changes/R
 Hooks are not portable between tools, so every gate is a command (`npm run lint`, `npm test`, …), never a hook only one tool runs. A new tool means a new block in `scripts/factory-gen.mjs`, not new hand-written files.
 
 ## Not built yet
-- CI: every gate above runs only when someone runs it locally.
+- CI has run only locally. `.github/workflows/ci.yml` runs lint, format, build, typecheck, unit and database tests on every push and pull request, but has not run on GitHub yet.
 - Playwright e2e (`e2e/`), staging, a deploy pipeline.
 - `PRD.md`; the PR → BR and R → PR links in `check-trace`.
 - Moving `docker-compose.yml`, Dockerfiles and `proxy/` into `infra/`: waits until Compose can be run to prove the move.
