@@ -23,8 +23,8 @@ A candidate sits up to **4 rounds** (Lvl1, Lvl2 and Managerial take 1 h each, HR
 | Database | **PostgreSQL 16** | Schema and migrations via **Prisma**. |
 | Background jobs | **pg-boss** | A Postgres-backed queue, so there's no Redis to run on-prem. |
 | Live updates | Server-Sent Events (SSE) from Express | Card counter, queue and alerts. |
-| Validation | **zod** | Shared request schemas. |
-| Tests | **Vitest** (server and client), **supertest** (HTTP), **React Testing Library** (client) | Unit tests mock the repositories, so no database is needed. |
+| Validation | **zod** | Request schemas shared by server and client in `shared/src/api.ts`. |
+| Tests | **Vitest** (server and client), **supertest** (HTTP), **React Testing Library** (client) | Unit tests fake the repositories, so they need no database. `*.db.test.ts` run against a real Postgres (`npm run test:db`). |
 | Deploy | **Docker Compose** on one on-prem VM | Services: `client`, `server`, `postgres`, `proxy` (nginx). Reachable only on the office LAN. |
 
 ## Repository layout
@@ -40,10 +40,10 @@ training/
 │       └── TASKS.md
 ├── client/                     ← Next.js app
 │   └── src/modules/<module>/   ← same three files
-└── shared/                     ← pure code used by both (capacity maths, round validation, enums), created in phase 0
+└── shared/                     ← pure code used by both: enums, the HTTP request contract (api.ts), capacity maths, round validation
 ```
 
-Every server module follows the same layering. These files get created during implementation, not now.
+Every server module follows the same layering:
 
 ```
 <module>.routes.ts      Express router: HTTP ↔ service, zod validation, requireRole
@@ -82,7 +82,7 @@ Services take their collaborators (repositories, `clock`, `audit`, `notification
 | 15 | `ta-portal` | TA, interviewers | Upload the sheet, view today's schedule, record round results, approve walk-ins, booking-cap planner, invite QR export |
 | 16 | `admin` | admin | Settings, users, card inventory, audit log viewer |
 
-## Data model (Prisma, to be written in phase 0)
+## Data model (summary; `server/prisma/schema.prisma` is authoritative)
 
 ```
 User(id, name, email, passwordHash, role, active, failedLogins, lockedUntil, createdAt)
@@ -122,7 +122,10 @@ Every error response has the body `{ "error": { "code": string, "message": strin
 | `NotAllowedNowError` (visitors) | 409 | `NOT_ALLOWED_NOW` (message = allocation reason) |
 | `DuplicateVisitError` (visitors) | 409 | `DUPLICATE_VISIT` |
 | `BackfillConflictError` (visitors) | 409 | `BACKFILL_CONFLICT` (with `fields` = row numbers) |
-| `InvalidStateError` (interviews) | 409 | `INVALID_STATE` |
+| `InvalidStateError` (interviews), `VisitStateError` (visitors) | 409 | `INVALID_STATE` |
+| `DuplicateUserError` (auth) | 409 | `DUPLICATE_USER` |
+| `SourceDisabledError` (ta-import) | 409 | `SOURCE_DISABLED` |
+| `NotFoundError`, `UserNotFoundError` | 404 | `NOT_FOUND` / `USER_NOT_FOUND` |
 | `UnsupportedFileError`, `MissingColumnsError`, `FileTooLargeError` (ta-import) | 400 / 400 / 413 | `UNSUPPORTED_FILE` / `MISSING_COLUMNS` / `FILE_TOO_LARGE` |
 | anything else | 500 | `INTERNAL` (message is generic; details only in server logs) |
 
@@ -144,6 +147,8 @@ bookingCap/hr  = floor((totalCards − otherVisitorBuffer) / expectedStay)  (= 8
 ```
 
 ## Request flow (happy path, candidate)
+
+This flow is an automated test: `server/src/modules/visitors/tests/candidate-flow.db.test.ts`.
 
 1. TA uploads the sheet, and `ta-import` creates the candidates and rounds.
 2. The invite carries a signed QR code (`verification`).
