@@ -24,6 +24,7 @@ An on-prem web app that hands out a limited pool of **30 visitor cards** by prio
 - Every requirement is named in a test title (`describe('R4 decideCardRequest', …)`), or its line says why not (`_Untested: <reason>._`). `npm run lint` runs `check:trace`, which fails on a requirement with neither.
 - What a spec asks for but the code doesn't do yet goes under **Known gaps** at the end of the spec. Don't rewrite the spec to match a bug.
 - Request bodies are defined once, in `shared/src/api.ts`.
+- Agent instructions (`AGENTS.md`, `CLAUDE.md`, `.claude/`, `.agents/`, `.cursor/`) are generated: edit `.factory/` and run `npm run factory:gen`.
 - Tick a task only once its code exists. Manual checks are recorded in [`docs/VERIFICATION.md`](docs/VERIFICATION.md).
 
 ## Modules
@@ -52,7 +53,8 @@ npm run dev:client                      # UI on http://localhost:3000 (proxies /
 | `npm test` | Every unit test in all workspaces (server with the allocation coverage gate) |
 | `npm run test:db` | Database tests against a real Postgres (see below) |
 | `npm run test:unit -w @vr/server -- src/modules/<m>` | One server module's tests, without the coverage gate (it fails on a partial run) |
-| `npm run lint` | Lint for all workspaces, then `check:trace` (every requirement has a test or an `_Untested_` note) |
+| `npm run lint` | Lint for all workspaces, then `check:trace` (every requirement has a test or an `_Untested_` note) and `factory:check` (generated agent files match `.factory/`) |
+| `npm run factory:gen` | Regenerate agent instruction files from `.factory/` |
 | `npm run new:change -- <slug>` | Start a change folder `changes/F-<nnn>-<slug>/` from the templates |
 | `npm run typecheck` | Types for all workspaces, tests included |
 | `npm run build` | Server bundle (`server/dist`) and Next standalone build |

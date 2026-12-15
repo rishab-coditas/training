@@ -1,0 +1,74 @@
+<!-- Generated from .factory/ by `npm run factory:gen`. Do not edit. -->
+
+# Code
+
+- A server module is `<m>.routes.ts` (HTTP, zod, `requireRole`), `<m>.service.ts` (rules, `createXService(deps)`), `<m>.repository.ts` (Prisma only), `<m>.types.ts`. Wire it in `server/src/container.ts`.
+- Services receive their collaborators, including `clock`. Use `clock.now()`, never `Date.now()`, in business code.
+- `allocation.engine.ts` is pure functions: no I/O, no imports from repositories. ESLint enforces this, and `npm test` requires 100% coverage of it.
+- Domain errors map to the HTTP error contract in `docs/architecture/ARCHITECTURE.md`. Add a row there when you add an error.
+- Unit tests use fake repositories. Rules only Postgres can enforce get a `*.db.test.ts`.
+
+# Git
+
+- Create, switch or delete a branch, and push, only when the person asks.
+- One logical change per commit. Subject in the imperative, capitalised, no full stop, 50 characters or fewer. A body wrapped at 72 says what and why.
+- Never commit `.env` files or `conversation-*.txt` (planning transcripts with personal data).
+
+# Visitor Registry
+
+On-prem web app that hands out 30 visitor cards by priority. npm workspaces: `shared` (types, zod contract), `server` (Express, Prisma, pg-boss), `client` (Next.js).
+
+- Node 22 is required (`nvm use`). Commands: `npm test`, `npm run test:db`, `npm run lint` (includes `check:trace` and `factory:check`), `npm run typecheck`, `npm run build`.
+- Map of the repository, personas and the flow from idea to production: `docs/FACTORY.md`. Read it before starting a feature.
+- Architecture, data model and error contract: `docs/architecture/ARCHITECTURE.md`. Why choices were made: `docs/adr/`.
+- Work in flight lives in `changes/F-<nnn>-<slug>/`. Start one with `npm run new:change -- <slug>`.
+
+# Personal data and secrets
+
+- Candidates' names, phones and emails are personal data. Never put them in notifications, logs, test fixtures copied from real data, or docs.
+- Secrets come from environment variables listed in `server/.env.example`. Never hard-code or log them.
+- A new dependency or external service needs an ADR (`docs/adr/`): the system must run on-prem with no cloud dependency at runtime (`docs/product/NFR.md`).
+
+# Specs and tests
+
+Follow the **Spec rules** in `README.md`. In short:
+
+- Behaviour changes update the module's `spec/requirements.md` in the same commit. A change still being built writes its spec changes to `changes/F-<n>/delta/<module>.md` instead.
+- Write the test first, titled with the requirement ID (`R4 …`). A requirement with no test says why: `_Untested: <reason>._`.
+- Something the spec asks for that the code doesn't do goes under **Known gaps**. Never rewrite a spec to match a bug.
+- Request bodies are defined once, in `shared/src/api.ts`.
+- IDs are never reused or lettered. Business `BR-n`, product `PR-n`, non-functional `NFR-n`, decisions `ADR-nnn`, changes `F-nnn`, module requirements `R<n>`.
+
+# Roles
+
+Personas for each stage of `docs/FACTORY.md`. Claude Code: sub-agents in `.claude/agents/`. Other tools: skills named `role-<name>`.
+
+- **architect**: Architect. Turns an approved proposal into a design, spec deltas, contract changes and ordered tasks. Use before any code is written.
+
+- **developer**: Developer. Implements one task from a change's tasks.md, test first, until every check passes. Use for each build task or bug fix.
+
+- **devops**: DevOps / SRE. Plans the release, migrations, configuration and rollback for a change, and keeps environments and runbooks current. Use before a release.
+
+- **product**: Product / BA. Turns a request into a proposal with BR and PR IDs and testable acceptance criteria. Use at the start of a feature.
+
+- **qa**: QA / automation. Writes the test plan, end-to-end journeys and manual check list for a change, and records results. Use after design approval and again before release.
+
+- **reviewer**: Code reviewer with a fresh context. Reviews a diff against its spec delta and tasks. Use before a pull request is merged.
+
+- **security**: Security reviewer. Checks a change for personal-data exposure, access control and secret handling. Use on every change that touches auth, verification, audit, notifications or personal data.
+
+- **ux**: UX designer. Writes flows, screen specs and copy for new or changed screens, with every state listed. Use after the proposal is approved.
+
+# Skills
+
+Workflows in `.claude/skills/` and `.agents/skills/`.
+
+- **close-change**: Close a finished change - copy its spec deltas into module specs, archive its folder, update ADRs and verification. Use when every task in changes/F-<n>/tasks.md is merged.
+
+- **fix-bug**: Fix a bug through the bug lane, with no change folder - a failing test named after the broken requirement, then the fix. Use when behaviour does not match a spec.
+
+- **implement-task**: Implement one task from changes/F-<n>/tasks.md test first, until every check passes. Use for each build task of an approved change.
+
+- **new-module**: Add a new server or client module with the standard layout - spec, tests, routes, service, repository, types. Use when a change's design adds a module.
+
+- **start-change**: Start a new feature or change in this repository, from request to approved design. Use when someone asks to build a feature, add a module or change behaviour.

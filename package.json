@@ -21,13 +21,15 @@
     "test:db": "npm run test:db -w @vr/server",
     "test:smoke": "npm run test -w @vr/shared && npm run test:smoke -w @vr/server && npm run test:smoke -w @vr/client",
     "typecheck": "npm run typecheck --workspaces",
-    "lint": "eslint shared server scripts && npm run lint -w @vr/client && npm run check:trace",
+    "lint": "eslint shared server scripts && npm run lint -w @vr/client && npm run check:trace && npm run factory:check",
     "check:trace": "node scripts/check-trace.mjs",
     "format": "prettier --write .",
     "format:check": "prettier --check .",
     "db:migrate": "npm run db:migrate -w @vr/server",
     "db:seed": "npm run db:seed -w @vr/server",
-    "new:change": "node scripts/new-change.mjs"
+    "new:change": "node scripts/new-change.mjs",
+    "factory:gen": "node scripts/factory-gen.mjs",
+    "factory:check": "node scripts/factory-gen.mjs --check"
   },
   "devDependencies": {
     "@eslint/js": "^10.0.0",

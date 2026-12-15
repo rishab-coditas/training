@@ -28,3 +28,6 @@ server/var/
 
 # planning-session transcripts (personal data; kept out of the repo)
 conversation-*.txt
+
+# personal Claude Code settings
+.claude/settings.local.json

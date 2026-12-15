@@ -19,9 +19,15 @@ How work goes from an idea to production in this repository, who owns each step,
 │  ├─ security/                  threat model, data classification
 │  └─ VERIFICATION.md            automated runs and manual checks, with results
 ├─ changes/                      F-nnn-<slug>/: one folder per change in flight; archive/ when done
-├─ .factory/templates/           proposal, design, delta, tasks, test-plan, release, adr, module-spec, runbook
+├─ .factory/                     SOURCE of every AI tool's instructions (edit here)
+│  ├─ rules/                     always-on rules: project, specs, code, git, security
+│  ├─ roles/                     product, ux, architect, developer, qa, devops, security, reviewer
+│  ├─ skills/                    start-change, implement-task, fix-bug, close-change, new-module
+│  └─ templates/                 proposal, design, delta, tasks, test-plan, release, adr, module-spec, runbook
+├─ AGENTS.md  CLAUDE.md          GENERATED from .factory/
+├─ .claude/ .agents/ .cursor/    GENERATED from .factory/ (except .claude/settings*.json)
 ├─ shared/  server/  client/     code; each module holds spec/, tests/, TASKS.md
-├─ scripts/                      check-trace, new-change
+├─ scripts/                      check-trace, factory-gen, new-change
 └─ TASKS.md                      phase 0 and module build order (history)
 ```
 
@@ -71,9 +77,22 @@ There is no separate FRD: it would be a second copy of the module specs and woul
 
 Lanes (feature, small change, bug, ops) decide which stages run: see [`changes/README.md`](../changes/README.md).
 
+## Harness layer
+
+`.factory/` is the only place agent instructions are written. `npm run factory:gen` writes each tool's format; `npm run lint` runs `factory:check`, which fails when a generated file is missing, edited by hand, or no longer produced.
+
+| `.factory/` | Claude Code | Codex | Cursor |
+|---|---|---|---|
+| `rules/` | `CLAUDE.md` | `AGENTS.md` | `AGENTS.md`, `.cursor/rules/*.mdc` (rules with `globs` apply to those paths only) |
+| `skills/` | `.claude/skills/<name>/SKILL.md` | `.agents/skills/<name>/SKILL.md` | `.agents/skills/<name>/SKILL.md` |
+| `roles/` | `.claude/agents/<name>.md` (sub-agents) | `.agents/skills/role-<name>/SKILL.md` | same as Codex |
+
+Hooks are not portable between tools, so every gate is a command (`npm run lint`, `npm test`, …), never a hook only one tool runs. A new tool means a new block in `scripts/factory-gen.mjs`, not new hand-written files.
+
 ## Not built yet
 - CI: every gate above runs only when someone runs it locally.
 - Playwright e2e (`e2e/`), staging, a deploy pipeline.
 - `PRD.md`; the PR → BR and R → PR links in `check-trace`.
 - Moving `docker-compose.yml`, Dockerfiles and `proxy/` into `infra/`: waits until Compose can be run to prove the move.
 - Who may branch and push autonomously: not decided.
+- Module-level changes: a `module.json` manifest feeding import boundaries, an `index.ts` public surface, `PR-n` on each requirement, response shapes in `shared/src/api.ts`, a route test per module, open work as numbered gaps in place of module `TASKS.md`, nested per-module rules, and a conformance check.
