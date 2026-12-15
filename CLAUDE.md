@@ -53,9 +53,9 @@ Personas for each stage of `docs/FACTORY.md`. Claude Code: sub-agents in `.claud
 
 - **qa**: QA / automation. Writes the test plan, end-to-end journeys and manual check list for a change, and records results. Use after design approval and again before release.
 
-- **reviewer**: Code reviewer with a fresh context. Reviews a diff against its spec delta and tasks. Use before a pull request is merged.
+- **reviewer**: Code reviewer with a fresh context. Reviews one unit (a task) against its design and plan. Use before a pull request is merged.
 
-- **security**: Security reviewer. Checks a change for personal-data exposure, access control and secret handling. Use on every change that touches auth, verification, audit, notifications or personal data.
+- **security**: Security engineer. Writes security test instructions into a change's test plan at planning, and reviews code only for changes on high-risk paths (auth, verification, audit, notifications, personal data).
 
 - **ux**: UX designer. Writes flows, screen specs and copy for new or changed screens, with every state listed. Use after the proposal is approved.
 

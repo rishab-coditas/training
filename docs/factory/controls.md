@@ -23,6 +23,7 @@ This **changes the earlier "no hooks" rule** to: hooks are allowed for early enf
 | What the hook blocks | Writing `design.md`, `delta/`, `ux/` before the PRD gate · writing `tasks.md` or code for the change before the design gate · `git push` to `main` always |
 | Hook implementation | `PreToolUse` hook (Claude Code) calls `node scripts/gate.mjs <tool> <path>`; exit code 2 blocks with a message naming the missing approval |
 | Other tools | Where a tool supports hooks, the generator emits the same call; otherwise only CI and CODEOWNERS enforce it |
+| Reviewer scope | While the reviewer reviews one unit (a task), a `PreToolUse` hook allows reads of only: the diff, the change folder (design, delta, the task, test plan), the unit's module and the public files of the modules it depends on. Keeps the review on the unit's design and plan and stops it anchoring on unrelated code. Cross-module breakage is left to CI (typecheck, tests). This hook has no CI counterpart: it shapes the review, it isn't a gate |
 | Generated from | `.factory/gates.json` (gate → paths it protects → approver group), produced from setup answers TEAM-2 and AI-3 |
 
 The approval in the session is a convenience; the CODEOWNERS review on the pull request stays the authority.
@@ -31,21 +32,39 @@ The approval in the session is a convenience; the CODEOWNERS review on the pull 
 
 Small checks run on one file, as a command: `npm run sense -- <path>`. Fast (under a second), no network.
 
-| Sensor | File | Checks |
-|---|---|---|
-| `sections` | any document made from a template | Every `##` heading in the template is present and not empty. **The template is the definition of required sections**, so there is no second list to keep in step |
-| `ids` | `proposal.md`, `delta/*.md`, specs | IDs well-formed; new `R<n>` is the next free number in that module; no reused IDs |
-| `trace` | `tasks.md`, `test-plan.md` | Every delta `R<n>` has a task and a test layer; every task names an `R<n>` |
-| `acceptance` | `proposal.md`, `PRD.md` | Every `PR-n` has at least one Given/When/Then |
-| `deps` | `tasks.md` | `Depends on` names existing tasks; no cycles |
-| `status` | `proposal.md`, ADRs | Status is one of the allowed values |
-| `lane` | change folder | Files required by the lane exist; files forbidden by the lane don't (a refactor has no `delta/`) |
-| `secrets` | any written file | No tokens or keys in plain text |
+Sensors split by what they need to read. Only sensors that match the file just written **and** need nothing but that file run after a write; everything that reads across files runs at the gate.
+
+| Sensor | File | Checks | After write | At gate |
+|---|---|---|---|---|
+| `sections` | any document made from a template | Every `##` heading in the template is present and not empty. **The template is the definition of required sections**, so there is no second list to keep in step | ✓ | ✓ |
+| `ids` | `proposal.md`, `delta/*.md`, specs | IDs well-formed (after write); new `R<n>` is the next free number in its module and no ID is reused (gate: reads the module spec) | form only | ✓ |
+| `acceptance` | `proposal.md`, `PRD.md` | Every `PR-n` has at least one Given/When/Then | ✓ | ✓ |
+| `status` | `proposal.md`, ADRs | Status is one of the allowed values | ✓ | ✓ |
+| `secrets` | any written file | No tokens or keys in plain text | ✓ | ✓ |
+| `deps` | `tasks.md` | `Depends on` names tasks in the same file; no cycles | ✓ | ✓ |
+| `trace` | `tasks.md`, `test-plan.md`, `delta/` | Every delta `R<n>` has a task and a test layer | — | ✓ |
+| `lane` | change folder | Files required by the lane exist; files forbidden by the lane don't (a refactor has no `delta/`) | — | ✓ |
+| `untested` | specs, deltas | New `_Untested_` notes in this change have an approval ([traceability](#traceability)) | — | ✓ |
 
 | Runs | How |
 |---|---|
-| As the agent writes | `PostToolUse` hook on Write/Edit calls `npm run sense -- <path>`; failures are fed back to the agent |
-| In CI | `npm run sense -- --all` over `changes/` and `docs/`, inside `npm run lint` |
+| After a write | `PostToolUse` hook on Write/Edit calls `npm run sense -- <path>`, which runs only the single-file sensors matching that path; failures go back to the agent |
+| At the gate | `npm run sense -- --all` over `changes/` and `docs/`, inside `npm run lint`, in CI |
+
+## Traceability
+
+Two links, with different strength.
+
+| Link | How it is recorded | Strength | Why |
+|---|---|---|---|
+| Requirement → test | `R<n>` in a test title (`check-trace`) | **Hard gate** by default: lint fails | It is the only check that found the 36 untested requirements; advisory rules in this repo drifted within a day |
+| Requirement → files | Generated map: the files each task changed (from `artifact.written` events), keyed by the task's `R<n>` | Advisory: shown to agents, reviewers and `qa-spec-drift` | Tells where a requirement lives; a link to a file doesn't prove behaviour |
+
+| Gap | Handling |
+|---|---|
+| A requirement no test names | An `_Untested: <reason>._` note is a **waiver**, not a fix. A note added in a change is raised as a gap and needs approval at the design or merge gate (`untested` sensor; CODEOWNER on the spec) |
+| Existing notes (36 today) | Accepted as a baseline; each removal by a new test is reported as progress |
+| Strictness | A setup answer (ENG-10): `strict` (lint fails) or `advisory` (report and approve gaps). Default `strict` |
 
 ## Per-change audit log
 

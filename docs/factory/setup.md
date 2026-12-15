@@ -85,6 +85,7 @@ Each integration records: tool, base URL, auth method, the **name** of the envir
 | ENG-7 | Test tools per layer: unit, integration/DB, e2e? | e.g. Vitest · Playwright | Playwright for e2e | Test strategy, scaffolds |
 | ENG-8 | Coverage gates: which paths, which thresholds? | paths, % | core engine 100% | Test config |
 | ENG-9 | Requirement ID scheme? | default or custom prefixes | BR, PR, NFR, R, ADR, F, G | `check-trace`, templates |
+| ENG-10 | Traceability: strict (lint fails when a requirement has no test) or advisory (gaps reported for approval)? | strict · advisory | strict | `check-trace`, `untested` sensor |
 
 ### DEL: delivery
 
@@ -109,7 +110,7 @@ Each integration records: tool, base URL, auth method, the **name** of the envir
 | AI-5 | Budget per run and per change; attempts before escalation? | spend, turns, count | 3 attempts | Runner limits |
 | AI-6 | Where does the headless runner run? | CI · a server · developer machines only | CI | `factory` pipeline |
 | AI-7 | How many independent tasks may run in parallel? | number | 3 | Runner worktree pool |
-| AI-8 | Which session hooks to install (approval gates, sensors on write)? | per tool that supports hooks | both, where supported | Generated hook settings, `.factory/gates.json` |
+| AI-8 | Which session hooks to install (approval gates, sensors on write, reviewer scope)? | per tool that supports hooks | all, where supported | Generated hook settings, `.factory/gates.json` |
 
 ### SKILL: skills
 

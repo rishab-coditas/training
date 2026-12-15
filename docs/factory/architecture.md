@@ -45,9 +45,9 @@ Each stage starts only when its input exists, and ends only when its exit gate p
 | Discovery | Issue labelled `lane:feature` or `lane:small` | Issue text | `proposal.md` | All template sections filled; open questions listed | — (person in the loop) |
 | Requirements | Proposal drafted | `proposal.md`, BRD | `PR-n` with Given/When/Then | **Person approves** (PR review by product CODEOWNER) | — |
 | UX + Design | `stage:designing` | Approved proposal, specs, ARCHITECTURE | `ux/`, `design.md`, `delta/*.md`, ADR | Contract compiles; **person approves** (architect CODEOWNER) | 3 |
-| Plan | Design approved | Design, deltas | `tasks.md`, `test-plan.md` | Every delta `R` has a task and a test layer | 3 |
+| Plan | Design approved | Design, deltas | `tasks.md`, `test-plan.md` with the security role's security test instructions | Every delta `R` has a task and a test layer | 3 |
 | Build | Task unticked | One task | Branch with test then code | `ci.yml` green | 3 per task |
-| Review | Pull request opened | Diff, delta, tasks | Review comments | No unresolved findings; **person merges** | 2 rounds |
+| Review | Pull request opened | One unit (task): its diff, `design.md`, its delta requirements, its task and test-plan rows; reads scoped to the unit | Review comments | No unresolved findings; **person merges** | 2 rounds |
 | Verify | Merge to `main` | Built stack | e2e results, `VERIFICATION.md` rows | e2e green; manual checks recorded | 2 |
 | Release | Verified | `release.md` | Deployed image | Smoke checks; **person approves production** | 1, then rollback |
 | Close | Released | Change folder | Merged specs, archived folder | `check-trace` green | 3 |

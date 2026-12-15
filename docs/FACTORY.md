@@ -76,7 +76,7 @@ There is no separate FRD: it would be a second copy of the module specs and woul
 | Dev | Code, unit/HTTP/DB tests | `shared`, `server`, `client` | lint, typecheck, test, coverage, `check-trace`, test:db, build |
 | QA | Test strategy, e2e, manual checks | `docs/qa`, `changes/*/test-plan.md`, `docs/VERIFICATION.md` | e2e per PR-n; manual results recorded |
 | DevOps / SRE | Environments, pipelines, runbooks | `docs/ops`, `changes/*/release.md` | Migration dry run, smoke after deploy |
-| Security | Threat model, data handling | `docs/security` | Dependency and secret scans; PII guard tests |
+| Security | Threat model, data handling, security test instructions | `docs/security`, the security section of `changes/*/test-plan.md` | Security tests written at planning; scans; code review only on high-risk paths |
 
 ## Flow
 
