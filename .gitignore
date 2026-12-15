@@ -25,3 +25,6 @@ coverage/
 
 # watched-folder imports during local testing
 server/var/
+
+# planning-session transcripts (personal data; kept out of the repo)
+conversation-*.txt
