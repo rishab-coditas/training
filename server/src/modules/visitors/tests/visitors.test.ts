@@ -346,3 +346,31 @@ describe('backfill', () => {
     expect(d.audit.record).toHaveBeenCalledWith(expect.objectContaining({ action: 'VISIT_BACKFILLED' }));
   });
 });
+
+describe('issueCardForVisit: candidate state', () => {
+  it('checks the candidate before the card moves', async () => {
+    const d = makeDeps({ candidate: scheduledCand });
+    const { visit } = await d.service.checkIn(
+      { channel: 'KIOSK', declaredPurpose: 'INTERVIEW', qrToken: 'tok', fullName: 'Asha' },
+      kiosk,
+    );
+    (d.interviews as any).findCandidate = vi.fn(async () => ({ id: 'c1', status: 'CANCELLED' }));
+    await expect(d.service.issueCardForVisit({ visitId: visit.id, cardCode: 'C-01' }, reception)).rejects.toThrow(
+      /cancelled/,
+    );
+    expect(d.cards.issueCard).not.toHaveBeenCalled();
+    expect(d.visits[0].status).toBe('WAITING');
+  });
+
+  it('a candidate the no-show job released while waiting still gets the card', async () => {
+    const d = makeDeps({ candidate: scheduledCand });
+    const { visit } = await d.service.checkIn(
+      { channel: 'KIOSK', declaredPurpose: 'INTERVIEW', qrToken: 'tok', fullName: 'Asha' },
+      kiosk,
+    );
+    (d.interviews as any).findCandidate = vi.fn(async () => ({ id: 'c1', status: 'NO_SHOW' }));
+    await d.service.issueCardForVisit({ visitId: visit.id, cardCode: 'C-01' }, reception);
+    expect(d.cards.issueCard).toHaveBeenCalled();
+    expect(d.interviews.markCheckedIn).toHaveBeenCalledWith('c1', visit.id);
+  });
+});
