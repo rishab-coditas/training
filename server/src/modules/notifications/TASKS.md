@@ -5,15 +5,19 @@
 
 ## Tasks
 
-- [ ] N1. Add the `Notification` model with an index on `(type, entityKey, createdAt)`, plus a migration.
+- [x] N1. Add the `Notification` model with an index on `(type, entityKey, createdAt)`, plus a migration.
+  - Done in the phase 0 `init` migration, which created every model.
 - [ ] N2. `notifications.types.ts`: `NotificationType`, `LiveEventType`, payload types.
-- [ ] N3. `sse.broadcaster.ts`: subscribe, publish, heartbeat, cleanup, `subscriberCount`.
-- [ ] N4. `notifications.repository.ts`: `insert`, `findRecentOpen`, `findById`, `acknowledge`, `listOpenForRole`.
-- [ ] N5. `notifications.service.ts`: `notify` (with dedupe and a personal-data guard), `acknowledge`, `listOpen`, `publishLive`.
-- [ ] N6. `notifications.routes.ts`: stream, list, ack.
-- [ ] N7. nginx config note: `proxy_buffering off` for `/api/notifications/stream` (goes in phase 0 `proxy/` config).
+  - Partial: no per-type payload types.
+- [x] N3. `sse.broadcaster.ts`: subscribe, publish, heartbeat, cleanup, `subscriberCount`.
+- [x] N4. `notifications.repository.ts`: `insert`, `findRecentOpen`, `findById`, `acknowledge`, `listOpenForRole`.
+- [x] N5. `notifications.service.ts`: `notify` (with dedupe and a personal-data guard), `acknowledge`, `listOpen`, `publishLive`.
+- [x] N6. `notifications.routes.ts`: stream, list, ack.
+- [x] N7. nginx config note: `proxy_buffering off` for `/api/notifications/stream` (goes in phase 0 `proxy/` config).
 
 ## Done when
+- `npx vitest run src/modules/notifications` is green. **Automated** (`npm test`).
+- Two browser tabs as RECEPTION: acknowledging in one clears it in the other. **Manual, not yet recorded.**
 
-- `npx vitest run src/modules/notifications` is green.
-- A manual check with two browser tabs as RECEPTION: acknowledging in one clears it in the other.
+## Open work
+The unchecked tasks above, and the **Known gaps** at the end of `spec/requirements.md`.
