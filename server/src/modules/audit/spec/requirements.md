@@ -3,9 +3,6 @@
 ## Purpose
 An append-only record of **who did what and when**: every card issue and return, check-in, verification, round result, settings change and login. Required by the privacy constraint ("keep an audit log of who issued which card").
 
-## Files to create
-`audit.service.ts`, `audit.repository.ts`, `audit.routes.ts`, `audit.redact.ts`
-
 ## Functional requirements
 - **R1 `record({ actor, action, entityType, entityId, details })`:**
   - Inserts one row.

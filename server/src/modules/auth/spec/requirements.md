@@ -12,9 +12,6 @@ Handles logins and role-based access for an on-prem, LAN-only app. Company SSO i
 | `INTERVIEWER` | Record results for rounds on their own panel |
 | `KIOSK` | A device account. It can only call kiosk endpoints: QR check-in, vendor registration, wait estimate |
 
-## Files to create
-`auth.service.ts`, `auth.routes.ts`, `auth.middleware.ts`, `auth.repository.ts`, `password.ts`, `auth.types.ts`
-
 ## Functional requirements
 - **R1 Passwords** are hashed with argon2id (`hashPassword`, `verifyPassword`). Plain text is never stored or logged.
 - **R2 `login(email, password)`** → `{ token, user: { id, name, role } }`:

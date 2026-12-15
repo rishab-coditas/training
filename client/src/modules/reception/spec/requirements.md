@@ -18,9 +18,6 @@ The reception desk console, used all day on a PC with a USB barcode scanner. At 
 └──────────────────────────────────────┘ [Inside now] [Register visitor] [Backfill]
 ```
 
-## Files to create
-`components/ReceptionConsole.tsx`, `components/PoolCounter.tsx`, `components/QueueList.tsx`, `components/ScanBox.tsx`, `components/IssueCardDialog.tsx`, `components/PhotoIdDialog.tsx`, `components/AlertsPanel.tsx`, `components/InsideList.tsx`, `components/RegisterVisitorForm.tsx`, `components/BackfillForm.tsx`, `components/OfflineBanner.tsx`, `hooks/useReceptionLive.ts`
-
 ## Functional requirements
 - **R1 `PoolCounter`:**
   - Shows total, in use, held for candidates (`reserved`), free for others and the live status dot.

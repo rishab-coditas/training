@@ -9,11 +9,6 @@ Covers the work nobody clicks a button for:
 
 It uses **pg-boss** (a queue stored in Postgres), so there's no Redis on-prem and jobs survive restarts.
 
-## Files to create
-`jobs.registry.ts` (schedules), `handlers/no-show.job.ts`, `handlers/overdue-cards.job.ts`, `handlers/sheet-sync.job.ts`, `handlers/watched-folder.job.ts`, `handlers/retention.job.ts`
-
-Each handler is `createXJob(deps) → (now: Date) => Promise<JobResult>`, so it can be tested without pg-boss.
-
 ## Jobs
 | Job | Schedule | What it does |
 |---|---|---|

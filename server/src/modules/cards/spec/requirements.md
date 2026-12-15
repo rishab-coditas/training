@@ -3,9 +3,6 @@
 ## Purpose
 Tracks the physical card pool (30 at launch). Every card has a barcode or QR sticker read by a USB scanner. Each card is **bound to exactly one visit** between issue and return. Since nobody can leave without returning their card, the "in use" count stays accurate. That's what the whole allocation model relies on.
 
-## Files to create
-`cards.service.ts`, `cards.repository.ts`, `cards.routes.ts`, `cards.types.ts`
-
 ## Card lifecycle
 ```
 AVAILABLE ──issue──▶ ISSUED ──return──▶ AVAILABLE

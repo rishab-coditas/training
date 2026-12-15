@@ -17,9 +17,6 @@ Where Talent Acquisition and interviewers work:
 | `/ta/rounds` | INTERVIEWER and TA. My rounds today, record results |
 | `/ta/invites` | TA. QR invite export |
 
-## Files to create
-`components/ImportUpload.tsx`, `components/ImportResult.tsx`, `components/TodaySchedule.tsx`, `components/RoundResultControl.tsx`, `components/WalkInApprovals.tsx`, `components/BookingPlanner.tsx`, `components/InviteExport.tsx`
-
 ## Functional requirements
 - **R1 `ImportUpload`:**
   - Accepts `.xlsx` and `.csv` only, 5 MB or smaller. Anything else is refused on the client with a message.

@@ -10,10 +10,6 @@ Alerts people and keeps screens live without refreshing:
 
 It runs on-prem only: **Server-Sent Events** from Express, no email or SMS.
 
-## Files to create
-
-`notifications.service.ts`, `notifications.repository.ts`, `sse.broadcaster.ts`, `notifications.routes.ts`, `notifications.types.ts`
-
 ## Notification types
 
 | Type                      | Audience      | Raised by                                            |

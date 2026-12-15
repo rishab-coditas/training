@@ -3,11 +3,6 @@
 ## Purpose
 This module decides **who gets a card and when**. It is the heart of the product. It is a set of **pure functions**: no database, no HTTP, no clock of its own. Callers pass in `now` and a snapshot of the pool, and get a decision back. That keeps the rules easy to test and easy to tune.
 
-## Files to create
-- `allocation.types.ts`: the types below
-- `allocation.engine.ts`: every exported function below
-- `allocation.routes.ts`: read-only endpoints (pool state, wait estimate, booking-cap check), wired in `visitors` and `ta-portal`
-
 ## Inputs
 
 ```ts

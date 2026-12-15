@@ -6,9 +6,6 @@ A self-service check-in screen on a tablet in kiosk mode (a full-screen browser 
 ## Route
 `/kiosk`, role `KIOSK` (also usable by RECEPTION for testing).
 
-## Files to create
-`components/KioskFlow.tsx`, `components/WelcomeScreen.tsx`, `components/ScanScreen.tsx`, `components/VendorForm.tsx`, `components/ResultScreen.tsx`, `kiosk.messages.ts`, `hooks/useIdleReset.ts`
-
 ## Flow
 ```
 Welcome ─ "I'm here for an interview" ─▶ Scan QR ─(scan)──────────────▶ Result

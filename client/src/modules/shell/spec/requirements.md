@@ -5,18 +5,6 @@ The shared base of the Next.js app: login, session, role-based routing, the API 
 
 **Rule:** Next is UI only. There's no business logic in Next route handlers or server actions. Everything goes to Express under `/api` (same origin through nginx, so the httpOnly cookie works with no CORS).
 
-## Files to create
-```
-client/src/modules/shell/
-  api-client.ts            createApiClient, ApiError
-  session.ts               homeFor(role), getSession (server component helper → GET /api/auth/me)
-  hooks/useEventStream.ts  SSE subscription with reconnect
-  components/LoginForm.tsx
-  components/RequireRole.tsx
-  components/AppLayout.tsx header: user name, role, logout; live connection dot
-client/src/app/login/page.tsx, client/src/app/layout.tsx, client/middleware.ts (redirect to /login without cookie)
-```
-
 ## Functional requirements
 - **R1 `createApiClient({ baseUrl, fetchImpl, onUnauthorized })`** → `{ get, post, patch, upload }`:
   - Always sends `credentials: 'include'` and JSON headers (except `upload`, which sends multipart).

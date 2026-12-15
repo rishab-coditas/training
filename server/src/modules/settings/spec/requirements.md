@@ -3,9 +3,6 @@
 ## Purpose
 Keeps every tunable business parameter in one place, editable by ADMIN without a redeploy. These are the levers we agreed to tune during the 2-week pilot.
 
-## Files to create
-`settings.defaults.ts`, `settings.schema.ts` (zod), `settings.service.ts`, `settings.repository.ts`, `settings.routes.ts`
-
 ## Settings and defaults
 | Key | Default | Validation |
 |---|---|---|

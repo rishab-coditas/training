@@ -9,9 +9,6 @@ Covers what happens to a candidate after import:
 
 A **REJECT frees a card soon**, so this module feeds allocation's "expected returns".
 
-## Files to create
-`interviews.service.ts`, `interviews.repository.ts`, `interviews.routes.ts`, `interviews.types.ts`
-
 ## Candidate status
 ```
 SCHEDULED ─check-in─▶ CHECKED_IN ─REJECT─▶ REJECTED

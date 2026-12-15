@@ -3,9 +3,6 @@
 ## Purpose
 Covers each person's **visit**, from arrival to exit. This is the module that ties the others together: it classifies the visitor, uses `verification`, asks `allocation` for a decision, and hands off to `cards` for the physical card.
 
-## Files to create
-`visitors.classifier.ts`, `visitors.service.ts`, `visitors.repository.ts`, `visitors.routes.ts`, `visitors.types.ts`
-
 ## Visit status
 `WAITING → CHECKED_IN → CHECKED_OUT`, or `WAITING → DENIED` (left without a card, or a walk-in rejected).
 A visit becomes **CHECKED_IN only when a card is issued**, because the card is what gets the person past the gate.

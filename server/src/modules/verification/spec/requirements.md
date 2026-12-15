@@ -6,9 +6,6 @@ Proves that a person claiming to be a candidate **is** that candidate, without a
 1. **Primary:** a **signed QR code** in the interview invite. The kiosk scans it and the server checks the signature and the date.
 2. **Fallback:** reception checks a **photo ID** against the candidate on the sheet. This is a manual step and it is recorded.
 
-## Files to create
-`verification.token.ts`, `verification.service.ts`, `verification.routes.ts`, `verification.qr.ts`
-
 ## Token format
 `base64url(JSON payload) + "." + base64url(HMAC-SHA256(payload, INVITE_SECRET))`
 - Payload: `{ v: 1, cid: <candidate externalId>, d: "YYYY-MM-DD" (interview date, local) }`

@@ -12,9 +12,6 @@ Setup and tuning. During the 2-week pilot, the admin adjusts the allocation leve
 | `/admin/cards` | card inventory |
 | `/admin/audit` | audit log |
 
-## Files to create
-`components/SettingsForm.tsx`, `components/CapacityPreview.tsx`, `components/UsersTable.tsx`, `components/CardInventory.tsx`, `components/AuditLogViewer.tsx`, `components/JobStatus.tsx`
-
 ## Functional requirements
 - **R1 `SettingsForm`:**
   - Groups:

@@ -23,9 +23,6 @@ Brings the TA interview schedule into the system. TA keeps working in their **Go
 
 All three sources produce the same `RawRow[]` and go through one pipeline.
 
-## Files to create
-`ta-import.parser.ts`, `ta-import.validator.ts`, `ta-import.service.ts`, `ta-import.repository.ts`, `sources/google-sheets.source.ts`, `ta-import.routes.ts`
-
 ## Functional requirements
 - **R1 `parseSpreadsheet(buffer, filename)`** → `RawRow[]`:
   - Reads the first sheet for xlsx and UTF-8 (with BOM) for csv.
