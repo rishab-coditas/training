@@ -7,8 +7,8 @@ An on-prem web app that hands out a limited pool of **30 visitor cards** by prio
 ## Where to read
 | Read this | For |
 |---|---|
-| [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md) | Modules, data model, allocation formula, request flow, on-prem constraints |
-| [`docs/OPEN-ASSUMPTIONS.md`](docs/OPEN-ASSUMPTIONS.md) | Numbers still to confirm with the business (pass rates, office hours…) |
+| [`docs/architecture/ARCHITECTURE.md`](docs/architecture/ARCHITECTURE.md) | Modules, data model, allocation formula, request flow, on-prem constraints |
+| [`docs/product/OPEN-ASSUMPTIONS.md`](docs/product/OPEN-ASSUMPTIONS.md) | Numbers still to confirm with the business (pass rates, office hours…) |
 | [`TASKS.md`](TASKS.md) | Phase 0 scaffolding and build order |
 | [`docs/VERIFICATION.md`](docs/VERIFICATION.md) | What has been checked, automated and by hand, and when |
 | `server/src/modules/<m>/` and `client/src/modules/<m>/` | Each module's `spec/requirements.md`, `tests/*.test.ts(x)` and `TASKS.md` |

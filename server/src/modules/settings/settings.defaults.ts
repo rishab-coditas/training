@@ -1,4 +1,4 @@
-// Defaults for every tunable parameter. See docs/OPEN-ASSUMPTIONS.md.
+// Defaults for every tunable parameter. See docs/product/OPEN-ASSUMPTIONS.md.
 
 export interface Settings {
   otherVisitorBuffer: number;

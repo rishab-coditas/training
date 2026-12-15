@@ -40,7 +40,7 @@ export const REQUEST_KINDS = ['SCHEDULED_CANDIDATE', 'WALK_IN_APPROVED', 'VENDOR
 export type RequestKind = (typeof REQUEST_KINDS)[number];
 export type PriorityTier = 1 | 2 | 3 | 4;
 
-/** Error body every API error response uses. See docs/ARCHITECTURE.md "HTTP error contract". */
+/** Error body every API error response uses. See docs/architecture/ARCHITECTURE.md "HTTP error contract". */
 export interface ApiErrorBody {
   error: { code: string; message: string; fields?: string[] };
 }

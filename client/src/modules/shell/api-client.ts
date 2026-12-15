@@ -8,7 +8,7 @@ export interface ApiErrorInit {
   fields?: string[];
 }
 
-/** A failed API call. `message` is safe to show to staff (see docs/ARCHITECTURE.md "HTTP error contract"). */
+/** A failed API call. `message` is safe to show to staff (see docs/architecture/ARCHITECTURE.md "HTTP error contract"). */
 export class ApiError extends Error {
   readonly status: number;
   readonly code: string;

@@ -61,4 +61,4 @@ The client modules (12–16) can run in parallel with server steps 6–11 if a s
 - **M1, rules proven:** steps 1–4 green. The allocation numbers match the planning session (6 free at 24/30, a cap of 8 an hour, an expected stay of ≈ 2.975 h).
 - **M2, desk works:** steps 5–10 and 12–13. Reception can check in, issue and return with a scanner.
 - **M3, pilot-ready:** everything, Docker Compose on the on-prem VM, the real TA sheet imported, 30 cards labelled.
-- **Pilot (2 weeks):** tune `passRates`, `showUpRate`, `otherVisitorBuffer` and `holdBackWindowMinutes` from real data. Close the open assumptions in `docs/OPEN-ASSUMPTIONS.md`.
+- **Pilot (2 weeks):** tune `passRates`, `showUpRate`, `otherVisitorBuffer` and `holdBackWindowMinutes` from real data. Close the open assumptions in `docs/product/OPEN-ASSUMPTIONS.md`.

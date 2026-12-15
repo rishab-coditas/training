@@ -5,7 +5,7 @@ import type { ApiErrorBody } from '@vr/shared';
 
 /**
  * Base class for every domain error. Each module's errors extend it with their own
- * status and code (see docs/ARCHITECTURE.md "HTTP error contract").
+ * status and code (see docs/architecture/ARCHITECTURE.md "HTTP error contract").
  */
 export class AppError extends Error {
   constructor(

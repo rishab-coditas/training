@@ -1,5 +1,5 @@
 // The card allocation rules. Pure functions: no I/O, no framework, no wall clock.
-// See spec/requirements.md (R1–R14) and docs/ARCHITECTURE.md.
+// See spec/requirements.md (R1–R14) and docs/architecture/ARCHITECTURE.md.
 import {
   expectedStayHours as sharedExpectedStayHours,
   maxCandidateSlotsPerHour as sharedMaxSlots,

@@ -167,4 +167,4 @@ This flow is an automated test: `server/src/modules/visitors/tests/candidate-flo
 - Personal data is anonymised after `retentionDays` (default 90).
 - **When the server is down:** reception keeps a paper register. The `visitors` backfill endpoint lets reception enter those visits afterwards, so the card count re-syncs.
 
-See [`OPEN-ASSUMPTIONS.md`](./OPEN-ASSUMPTIONS.md) for the numbers still waiting on the business.
+See [`OPEN-ASSUMPTIONS.md`](../product/OPEN-ASSUMPTIONS.md) for the numbers still waiting on the business.

@@ -1,4 +1,4 @@
-// Visitor Registry data model. See docs/ARCHITECTURE.md ("Data model").
+// Visitor Registry data model. See docs/architecture/ARCHITECTURE.md ("Data model").
 // Partial unique indexes on CardAssignment (one open assignment per card / per visit)
 // are added as raw SQL in the first migration, because Prisma can't express them.
 

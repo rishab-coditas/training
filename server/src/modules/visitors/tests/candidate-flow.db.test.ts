@@ -1,7 +1,7 @@
 import { describe, it, expect, beforeAll, afterAll } from 'vitest';
 import { createTestStack } from '../../../test-db/harness';
 
-// The 6-step candidate flow in docs/ARCHITECTURE.md ("Request flow"), through the real HTTP API
+// The 6-step candidate flow in docs/architecture/ARCHITECTURE.md ("Request flow"), through the real HTTP API
 // and a real Postgres: import → invite → kiosk check-in → card issue → REJECT → check-out.
 
 // 10:00 in Asia/Kolkata (the default timezone).

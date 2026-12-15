@@ -20,7 +20,7 @@ function makeDeps(stored: Record<string, unknown> = {}, activeCardCount = 30) {
 const admin = { id: 'a1', role: 'ADMIN' as const };
 
 describe('defaults', () => {
-  it('match docs/OPEN-ASSUMPTIONS.md', () => {
+  it('match docs/product/OPEN-ASSUMPTIONS.md', () => {
     expect(DEFAULT_SETTINGS).toMatchObject({
       otherVisitorBuffer: 6,
       minOtherVisitorCards: 3,

@@ -117,7 +117,7 @@ With defaults: `<1.75 → 1`, `<3.5 → 0.4`, `<5.25 → 0.2`, `<6.5 → 0.14`, 
 - 100% branch coverage in unit tests (this is the riskiest module). Enforced by the coverage thresholds in `server/vitest.config.ts`; `npm test` fails below 100%.
 
 ## Open assumptions
-ASM-1, ASM-2, ASM-5–ASM-11 in `docs/OPEN-ASSUMPTIONS.md`. Note ASM-10: the reservation window starts at `now − noShowReleaseMinutes` (30), not the `t − 15` from the first draft, so hold and release use the same number.
+ASM-1, ASM-2, ASM-5–ASM-11 in `docs/product/OPEN-ASSUMPTIONS.md`. Note ASM-10: the reservation window starts at `now − noShowReleaseMinutes` (30), not the `t − 15` from the first draft, so hold and release use the same number.
 
 ## Out of scope
 - Persisting decisions (that's `visitors`). Physically binding a card (that's `cards`).

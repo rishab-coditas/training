@@ -23,7 +23,7 @@
 
 ## Done when
 - `npx vitest run src/modules/visitors` is green. **Automated** (`npm test`).
-- The 6-step candidate flow in `docs/ARCHITECTURE.md` works. **Automated** (`candidate-flow.db.test.ts`, `npm run test:db`).
+- The 6-step candidate flow in `docs/architecture/ARCHITECTURE.md` works. **Automated** (`candidate-flow.db.test.ts`, `npm run test:db`).
 
 ## Open work
 The unchecked tasks above, and the **Known gaps** at the end of `spec/requirements.md`.
