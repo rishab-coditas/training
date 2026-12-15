@@ -82,6 +82,8 @@ Returns `{ totalCards, inUse, physicallyAvailable, reservedRaw, reserved, freeFo
 - CANDIDATE, current round `HR`, result `PENDING`: 1 if `scheduledEnd ≤ now + Δ`.
 - CANDIDATE, current round LVL1/LVL2/MANAGERIAL `PENDING`: `1 − passRates[round]` if `scheduledEnd ≤ now + Δ`, otherwise 0.
 - `HOLD`, or a non-final `PASS`: 0.
+- CANDIDATE with no `currentRound` (no rounds left): same rule as VENDOR/OTHER, using `expectedExitAt`.
+- A REJECT or HR PASS without `resultAt` counts the return window from `now`.
 - `CANCELLED` never appears as `currentRound`, because `interviews.getCurrentRound` skips cancelled rounds. After a REJECT the current round is the rejected one.
 
 ### R7 `expectedReturns(now, Δ, inside, settings)` = Σ R6 over everyone inside.
@@ -111,8 +113,8 @@ With defaults: `<1.75 → 1`, `<3.5 → 0.4`, `<5.25 → 0.2`, `<6.5 → 0.14`, 
 
 ## Non-functional
 - Pure and deterministic: no `Date.now()`, no I/O, no mutation of the inputs.
-- Each call takes under 5 ms for 200 people inside and 200 upcoming.
-- 100% branch coverage in unit tests (this is the riskiest module).
+- Each call takes under 5 ms for 200 people inside and 200 upcoming. Checked by the `non-functional` test (median of 25 runs).
+- 100% branch coverage in unit tests (this is the riskiest module). Enforced by the coverage thresholds in `server/vitest.config.ts`; `npm test` fails below 100%.
 
 ## Open assumptions
 ASM-1, ASM-2, ASM-5–ASM-11 in `docs/OPEN-ASSUMPTIONS.md`. Note ASM-10: the reservation window starts at `now − noShowReleaseMinutes` (30), not the `t − 15` from the first draft, so hold and release use the same number.

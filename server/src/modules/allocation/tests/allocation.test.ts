@@ -242,6 +242,18 @@ describe('R6 leaveProbabilityWithin', () => {
     expect(leaveProbabilityWithin(NOW, 60, candidateIn('LVL1', '10:10', 'HOLD', '10:00'), S)).toBe(0);
     expect(leaveProbabilityWithin(NOW, 60, candidateIn('LVL1', '10:10', 'PASS', '10:00'), S)).toBe(0);
   });
+
+  it('candidate with no current round falls back to expectedExitAt', () => {
+    const c: InsideVisitor = { ...candidateIn('LVL1', '10:10'), currentRound: undefined, expectedExitAt: at('10:15') };
+    expect(leaveProbabilityWithin(NOW, 20, c, S)).toBe(1);
+    expect(leaveProbabilityWithin(NOW, 10, c, S)).toBe(0);
+  });
+
+  it('REJECT without a resultAt counts the return window from now', () => {
+    const c = candidateIn('LVL1', '10:00', 'REJECT');
+    expect(leaveProbabilityWithin(NOW, 14, c, S)).toBe(0);
+    expect(leaveProbabilityWithin(NOW, 15, c, S)).toBe(1);
+  });
 });
 
 describe('R7/R8 expectedReturns and expectedArrivals', () => {
@@ -346,5 +358,43 @@ describe('R10–R14 planning maths', () => {
 
   it('max new candidates per hour = 8 with defaults', () => {
     expect(maxCandidateSlotsPerHour(30, S)).toBe(8);
+  });
+});
+
+describe('non-functional: each call under 5 ms for 200 inside and 200 upcoming', () => {
+  // Median of several runs against the spec's budget, so a slow CI tick doesn't flake the test.
+  const medianMs = (fn: () => unknown, runs = 25) => {
+    fn(); // warm up
+    const times = Array.from({ length: runs }, () => {
+      const t = performance.now();
+      fn();
+      return performance.now() - t;
+    }).sort((a, b) => a - b);
+    return times[Math.floor(runs / 2)];
+  };
+
+  const upcoming = Array.from({ length: 200 }, (_, i) => due(i % 2 ? '10:30' : '11:30', false, `u${i}`));
+  const inside: InsideVisitor[] = Array.from({ length: 200 }, (_, i) =>
+    i % 2 ? vendor('13:00') : candidateIn('LVL2', '13:00'),
+  );
+  // No card free for others, so estimateWaitMinutes walks the whole horizon (its worst case).
+  const full = snapshot({ inUse: 30, upcoming, inside });
+
+  it.each([
+    ['computePoolState', () => computePoolState(NOW, full, S)],
+    ['estimateWaitMinutes', () => estimateWaitMinutes(NOW, full, S)],
+    ['expectedReturns', () => expectedReturns(NOW, 60, inside, S)],
+    [
+      'checkBookingCap',
+      () =>
+        checkBookingCap({
+          existingArrivals: upcoming.map((u) => u.firstRoundStart),
+          proposedArrival: at('11:00'),
+          totalCards: 30,
+          settings: S,
+        }),
+    ],
+  ])('%s', (_name, fn) => {
+    expect(medianMs(fn)).toBeLessThan(5);
   });
 });
