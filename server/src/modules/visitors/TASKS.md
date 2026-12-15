@@ -13,7 +13,7 @@
 - [ ] VI7. `issueCardForVisit` (R3): re-decide, override path, `dueBackAt` rule, `cards.issueCard`, mark the candidate checked in, all in one transaction.
 - [ ] VI8. `checkOut` (R4), `deny` (R8), `setExpectedExit` (R9).
 - [ ] VI9. `markPhotoIdVerified` (R5), `listQueue` (R6), `listInside` (R7).
-- [ ] VI10. `backfill` (R10) with conflict detection.
+- [ ] VI10. `backfill` (R11) with conflict detection.
 - [ ] VI11. `visitors.routes.ts` with role checks. The kiosk role may only call `check-in`.
 - [ ] VI12. supertest end-to-end on the happy path: check-in → issue → check-out. Mocked services, real router.
 

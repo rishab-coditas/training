@@ -61,4 +61,4 @@ All three sources produce the same `RawRow[]` and go through one pipeline.
   - `GET /api/imports/template.xlsx`: a blank template with the agreed headers
 
 ## Open assumptions
-A3 (rounds may be on different days; each row has its own date), A14, A15, A16.
+ASM-3 (rounds may be on different days; each row has its own date), ASM-14, ASM-15, ASM-16.

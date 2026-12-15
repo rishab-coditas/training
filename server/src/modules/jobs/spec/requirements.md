@@ -32,4 +32,4 @@ Each handler is `createXJob(deps) → (now: Date) => Promise<JobResult>`, so it 
 - **R6** `GET /api/jobs/status` (ADMIN) shows each job's last run time, result and next run.
 
 ## Open assumptions
-A10, A12, A13, A15.
+ASM-10, ASM-12, ASM-13, ASM-15.

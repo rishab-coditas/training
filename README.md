@@ -12,6 +12,8 @@ An on-prem web app that hands out a limited pool of **30 visitor cards** by prio
 | [`TASKS.md`](TASKS.md) | Phase 0 scaffolding and build order |
 | `server/src/modules/<m>/` and `client/src/modules/<m>/` | Each module's `spec/requirements.md`, `tests/*.test.ts(x)` and `TASKS.md` |
 
+**IDs.** Requirements are `R<n>`, numbered within their module (`allocation R4`). Assumptions are `ASM-<n>`. Tasks carry a module prefix that is unique across the repo (`AL` allocation, `RC` reception, `TP` ta-portal, …). A new requirement takes the next free number; numbers are never reused or lettered.
+
 ## Modules
 **Server:** auth · settings · audit · notifications · cards · ta-import · interviews · verification · allocation · visitors · jobs
 **Client:** shell · kiosk · reception · ta-portal · admin

@@ -41,13 +41,13 @@ A visit becomes **CHECKED_IN only when a card is issued**, because the card is w
 - **R7 `listInside()`:** CHECKED_IN visits with their current round (for candidates), used both for the reception screen and for allocation's `inside` input.
 - **R8 `deny(visitId, reason, actor)`:** WAITING → DENIED, for example when a vendor leaves.
 - **R9 `setExpectedExit(visitId, at)`:** used by `interviews` on a REJECT or HR PASS. Updates `Visit.expectedExitAt` **and** calls `cards.setDueBack(visitId, at)`, so the overdue job uses the new time and not the original 7 h.
-- **R9b `findById(visitId)`:** the visit with name and visitor type. Used by the `overdue-cards` job to build the alert text.
-- **R10 `backfill(entries[], actor)`** (paper register after an outage):
+- **R10 `findById(visitId)`:** the visit with name and visitor type. Used by the `overdue-cards` job to build the alert text.
+- **R11 `backfill(entries[], actor)`** (paper register after an outage):
   - RECEPTION only. Each entry is `{ fullName, phone?, visitorType, cardCode, checkedInAt, checkedOutAt? }`.
   - Creates visits with `backfilled = true` and card assignments with past times. Entries still open leave the card ISSUED.
   - Rejects an entry whose card was in use by another visit in the same time range (`BackfillConflictError`, listing the rows).
   - Audit `VISIT_BACKFILLED`.
-- **R11 Endpoints:**
+- **R12 Endpoints:**
   - `POST /api/visits/check-in` (KIOSK, RECEPTION)
   - `POST /api/visits/:id/issue-card` (RECEPTION)
   - `POST /api/visits/check-out` (RECEPTION)
@@ -58,4 +58,4 @@ A visit becomes **CHECKED_IN only when a card is issued**, because the card is w
   - `POST /api/visits/backfill` (RECEPTION)
 
 ## Open assumptions
-A7, A10–A12. The kiosk **does not hand out cards**: it tells the visitor to collect one at reception. A card dispenser is out of scope.
+ASM-7, ASM-10–ASM-12. The kiosk **does not hand out cards**: it tells the visitor to collect one at reception. A card dispenser is out of scope.

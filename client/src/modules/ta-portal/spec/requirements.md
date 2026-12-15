@@ -49,4 +49,4 @@ Where Talent Acquisition and interviewers work:
 - **R8 Live:** subscribes to `WALK_IN_APPROVAL_NEEDED` (adds the walk-in and shows a toast with a sound) and `IMPORT_FAILED`.
 
 ## Open assumptions
-A1, A5 (WARN mode default).
+ASM-1, ASM-5 (WARN mode default).

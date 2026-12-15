@@ -4,13 +4,13 @@
 **Blocks:** nothing.
 
 ## Tasks
-- [ ] T1. `ImportUpload` (client checks on type and size) and `ImportResult` (counts, error table, warnings). Page `/ta/import` with batch history.
-- [ ] T2. `TodaySchedule` with round chips and arrival filters. Page `/ta`.
-- [ ] T3. `RoundResultControl`, with reject confirmation and "Saved + next round" feedback. Page `/ta/rounds` (interviewer: own panel only).
-- [ ] T4. `WalkInApprovals`: round form with client-side order and overlap validation, reject with a reason. Live toast and sound on `WALK_IN_APPROVAL_NEEDED`.
-- [ ] T5. `BookingPlanner`: capacity sentence, check form, result banner, hourly expected-occupancy bar chart vs budget. Page `/ta/planner`.
-- [ ] T6. `InviteExport`. Page `/ta/invites`.
-- [ ] T7. Move round-order and overlap validation to a small shared pure function, duplicated from server `ta-import` with a test, or moved to a shared package in phase 0.
+- [ ] TP1. `ImportUpload` (client checks on type and size) and `ImportResult` (counts, error table, warnings). Page `/ta/import` with batch history.
+- [ ] TP2. `TodaySchedule` with round chips and arrival filters. Page `/ta`.
+- [ ] TP3. `RoundResultControl`, with reject confirmation and "Saved + next round" feedback. Page `/ta/rounds` (interviewer: own panel only).
+- [ ] TP4. `WalkInApprovals`: round form with client-side order and overlap validation, reject with a reason. Live toast and sound on `WALK_IN_APPROVAL_NEEDED`.
+- [ ] TP5. `BookingPlanner`: capacity sentence, check form, result banner, hourly expected-occupancy bar chart vs budget. Page `/ta/planner`.
+- [ ] TP6. `InviteExport`. Page `/ta/invites`.
+- [ ] TP7. Move round-order and overlap validation to a small shared pure function, duplicated from server `ta-import` with a test, or moved to a shared package in phase 0.
 
 ## Done when
 - `npx vitest run src/modules/ta-portal` is green.

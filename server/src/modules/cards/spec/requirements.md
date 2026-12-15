@@ -34,9 +34,9 @@ AVAILABLE ──issue──▶ ISSUED ──return──▶ AVAILABLE
 - **R7 `getInventory()`:** `{ total, available, issued, lost, retired }`. `total` counts active cards (everything except RETIRED). LOST cards count towards total but can't be issued. Allocation uses `totalCards = available + issued`, so lost cards shrink the pool.
 - **R8 `countActive()`:** `available + issued`. Settings uses it to validate the buffer.
 - **R9 `findOverdue(now)`:** open assignments where `dueBackAt < now`, with card code, visit ID and minutes overdue.
-- **R9b `countInUse()`:** the number of open assignments. This is allocation's `inUse`.
-- **R9c `setDueBack(visitId, at)`:** moves `dueBackAt` on the visit's open assignment. `visitors` calls it when a REJECT or HR PASS makes the card due back early, so the `overdue-cards` job flags it on time. Does nothing if the visit has no open card.
-- **R10 Endpoints:**
+- **R10 `countInUse()`:** the number of open assignments. This is allocation's `inUse`.
+- **R11 `setDueBack(visitId, at)`:** moves `dueBackAt` on the visit's open assignment. `visitors` calls it when a REJECT or HR PASS makes the card due back early, so the `overdue-cards` job flags it on time. Does nothing if the visit has no open card.
+- **R12 Endpoints:**
   - `GET /api/cards` (ADMIN, RECEPTION): list and inventory
   - `POST /api/cards` (ADMIN)
   - `POST /api/cards/:code/issue` (RECEPTION)
