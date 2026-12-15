@@ -312,3 +312,18 @@ describe('markNoShows', () => {
     );
   });
 });
+
+describe('markCheckedIn', () => {
+  it('accepts a candidate marked NO_SHOW who is at the desk after all', async () => {
+    const d = makeDeps();
+    d.candidates.get('c2').status = 'NO_SHOW';
+    await d.service.markCheckedIn('c2', 'v7');
+    expect(d.candidates.get('c2')).toMatchObject({ status: 'CHECKED_IN', visitId: 'v7' });
+  });
+
+  it('refuses a cancelled candidate', async () => {
+    const d = makeDeps();
+    d.candidates.get('c2').status = 'CANCELLED';
+    await expect(d.service.markCheckedIn('c2', 'v7')).rejects.toBeInstanceOf(InvalidStateError);
+  });
+});
