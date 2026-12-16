@@ -72,24 +72,24 @@ There is no separate FRD: it would be a second copy of the module specs and woul
 | Persona | Owns | Folder | Gate |
 |---|---|---|---|
 | PM / scrum master | Backlog, sprints, capacity, ceremonies, DSRs | PM tool (see [project management](factory/project-management.md)) | Definition of Ready at planning; tickets created only after PM approval |
-| Product / BA | BRD, PRD, proposals | `docs/product`, `changes/*/proposal.md` | Each PR-n names a BR-n; each has Given/When/Then |
+| Product / BA | BRD, PRD, proposals | `docs/product`, `changes/*/product/requirements.md` | Each PR-n names a BR-n; each has Given/When/Then |
 | UX | Flows, wireframes, design system, copy | `docs/ux`, `changes/*/ux` | Each screen lists empty, loading, error, denied states |
 | Architect | Design, ADRs, contract, data model, tasks | `docs/architecture`, `docs/adr`, `changes/*/design.md` | Contract compiles; new dependency has an ADR |
 | Dev | Code, unit/HTTP/DB tests | `shared`, `server`, `client` | lint, typecheck, test, coverage, `check-trace`, test:db, build |
-| QA | Test strategy, e2e, manual checks | `docs/qa`, `changes/*/test-plan.md`, `docs/VERIFICATION.md` | e2e per PR-n; manual results recorded |
+| QA | Test strategy, e2e, manual checks | `docs/qa`, `changes/*/qa/test.md`, `docs/VERIFICATION.md` | e2e per PR-n; manual results recorded |
 | DevOps / SRE | Environments, pipelines, runbooks | `docs/ops`, `changes/*/release.md` | Migration dry run, smoke after deploy |
-| Security | Threat model, data handling, security test instructions | `docs/security`, the security section of `changes/*/test-plan.md` | Security tests written at planning; scans; code review only on high-risk paths |
+| Security | Threat model, data handling, security test instructions | `docs/security`, `changes/*/security/security-tests.md` | Security tests written at planning; scans; code review only on high-risk paths |
 
 ## Flow
 
 | # | Stage | Output | Machine check | Human |
 |---|---|---|---|---|
 | 0 | Intake | Ticket in the PM tool (from a request or a meeting transcript) with a lane | Duplicate check | Picks the lane; approves meeting tickets |
-| 1 | Discovery | `proposal.md`, BR-n | — | — |
+| 1 | Discovery | `product/requirements.md`, BR-n | — | — |
 | 2 | Requirements | PR-n with acceptance criteria | PR → BR trace | **Approves PRD** |
 | 3 | UX | Flows, wireframes, copy | States listed | **Approves design** (with 4) |
-| 4 | Design | `design.md`, `delta/<module>.md`, ADR, contract change | Contract compiles | (same approval) |
-| 5 | Plan | `tasks.md`, one pull request per task | Every delta R has a task | — |
+| 4 | Design | `architect/design.md`, `architect/delta/<module>.md`, ADR, contract change | Contract compiles | (same approval) |
+| 5 | Plan | `dev/tasks.md`, one pull request per task | Every delta R has a task | — |
 | 6 | Build | Failing test named `R<n>`, then code | lint, typecheck, test, trace, test:db, build | — |
 | 7 | Review | Review by a fresh-context reviewer and security | Scans | **Merges** |
 | 8 | Verify | e2e on the built stack; manual checks recorded | e2e | — |
@@ -109,7 +109,7 @@ Lanes (feature, bug, ops, refactor, security patch, PoC) decide which stages run
 | `skills/` | `.claude/skills/<name>/SKILL.md` | `.agents/skills/<name>/SKILL.md` | `.agents/skills/<name>/SKILL.md` |
 | `roles/` | `.claude/agents/<name>.md` (sub-agents) | `.agents/skills/role-<name>/SKILL.md` | same as Codex |
 
-Every gate is a command (`npm run lint`, `npm test`, `npm run sense`, …). Hooks may call those commands for early feedback and in-session approval gates, but CI or the platform always enforces the same rule again, because hooks are not portable between tools. See [controls](factory/controls.md). A new tool means a new block in `scripts/factory-gen.mjs`, not new hand-written files.
+Every gate is a command (`npm run lint`, `npm test`, `npm run factory:sense`, …). Hooks may call those commands for early feedback and in-session approval gates, but CI or the platform always enforces the same rule again, because hooks are not portable between tools. See [controls](factory/controls.md). A new tool means a new block in `scripts/factory-gen.mjs`, not new hand-written files.
 
 ## Roadmap
 
@@ -117,7 +117,7 @@ What turns this blueprint into a running factory, in order. Each step is a chang
 
 | # | Step | Unblocks | State |
 |---|---|---|---|
-| 0 | Setup: `factory-setup` skill, `factory.config.json`, generator reads the config ([setup journey](factory/setup-journey.md)) | Every later step is configured, not hand-written | Questions written |
+| 0 | Setup: `factory-setup` skill, `factory.config.json`, generator reads the config ([setup journey](factory/setup-journey.md)) | Every later step is configured, not hand-written | Built: `factory:scan`, `init`, `config`, `validate`; `factory:gen` reads the config (question list, CODEOWNERS, hooks). Questions not answered yet |
 | 1 | Run `ci.yml` on GitHub; branch protection on `main` | Every gate becomes mandatory | Workflow written; passed in a clean local copy |
 | 2 | Decide autonomy (A: agents push only inside CI, B: repo exception) and gate owners; add CODEOWNERS | Stages 6–7 at L4; human gates enforced | Open |
 | 3 | Module migration: manifests, `check-modules`, boundary fixes, `G<n>` gaps, no `TASKS.md` ([plan](factory/module-blueprint.md#migration-of-the-16-modules)) | Agents can work one module at a time | Blueprint only |
@@ -128,6 +128,6 @@ What turns this blueprint into a running factory, in order. Each step is a chang
 | 8 | Runner: `factory.yml` running stages headless | Orchestration without a person driving | Blueprint only |
 | 9 | Run Compose; move infra to `infra/`; self-hosted runner ADR; `deploy.yml` | Stage 9 | Blueprint only |
 | 10 | PM layer: PM-tool adapter, meeting → tickets, capacity engine, picker, DSR jobs ([plan](factory/project-management.md)) | Sprints and tickets run through the factory | Blueprint only |
-| 11 | Controls: `sense` sensors, `gate.mjs` session hooks with `approve`, audit events, append-only check ([controls](factory/controls.md)) | In-session gates and a full record per change | Blueprint only |
+| 11 | Controls: `sense` sensors, `gate.mjs` session hooks with `approve`, audit events, append-only check ([controls](factory/controls.md)) | In-session gates and a full record per change | Built ([what differs](factory/controls.md#what-is-built)); reviewer read-scope hook not built; hooks off until AI-8 is answered |
 | 12 | Skills: layered folders, generated domain skills, the 13 recipes, quality and ops skills, `meta-mine-skills` and evals ([skills](factory/skills.md)) | Agents know the codebase, not only the process | Blueprint only |
-| 13 | Journey: `proc-triage-change`, tiered and role-owned change folders in `new:change`, role write scope, updated process skills ([journey](factory/journey.md)) | Gates sized to the change | Blueprint only |
+| 13 | Journey: `proc-triage-change`, tiered and role-owned change folders in `new:change`, role write scope, updated process skills ([journey](factory/journey.md)) | Gates sized to the change | Built: `new:change --lane`, `factory:triage`, `advance`, `status`, `tasks`, `close` |

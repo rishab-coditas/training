@@ -4,7 +4,7 @@ One folder per feature or change that is being built. Module specs describe what
 
 ## Lifecycle
 1. Intake: a PM-tool ticket, with a lane. `proc-triage-change` scores its tier (small, medium, large); the PM confirms.
-2. `npm run new:change -- <slug>` creates `changes/F-<nnn>-<slug>/`.
+2. `npm run new:change -- <slug> --lane <lane>` creates `changes/F-<nnn>-<slug>/`.
 3. Each role fills its own folder, in stage order. The tier decides which files exist and where people approve.
 4. Build task by task. Each task is one pull request; its tests name the `R<n>` from the delta.
 5. When the last task is released: deltas go into each module's `spec/requirements.md`, the folder moves to `changes/archive/`, ADR statuses are updated.
@@ -29,7 +29,7 @@ Each role owns one folder and is its only writer. Requirements are written once 
 | `devops/release.md` | DevOps | Migrations, config, deploy, smoke checks, rollback | `release.md` |
 | `audit/events.jsonl` | Tools only | Append-only event log | — |
 
-`new:change` still creates the earlier flat layout (`proposal.md`, `design.md`, `tasks.md`, `test-plan.md`, `release.md` at the top, `delta/`, `ux/`). It moves to this layout, chosen by tier, with the config-driven generator (roadmap step 0).
+`npm run new:change -- <slug> --lane <lane>` creates `ticket.md` and the audit log; `npm run factory:triage -- F-<nnn>` scores the ticket and adds the files its tier and lane need. The full command list is in the [README](../README.md#factory-commands).
 
 ## Files per tier
 

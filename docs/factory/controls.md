@@ -13,6 +13,18 @@ What stops an agent at the right moment inside a session, checks each document a
 
 This **changes the earlier "no hooks" rule** to: hooks are allowed for early enforcement, but every hook only calls a command (`scripts/…`), and CI or the platform enforces the same rule again. A tool without hooks loses the early warning, never the gate.
 
+## What is built
+
+| Part | Command | Where it differs from the blueprint below |
+|---|---|---|
+| Gates, tiers, role files | `.factory/layout.json` | Replaces `.factory/gates.json`. The ux, design and plan gates protect code only: the architect writes `dev/tasks.md` before the plan gate |
+| Approvals | `npm run factory:approve -- F-<n> <gate>` | Stored as `approval.granted` and `approval.rejected` events in `audit/events.jsonl`, not in `approvals.md`. Refuses without a terminal or with `FACTORY_ROLE` set, and the session hook blocks agents from running it. An agent that works around both (a fake terminal, a direct write to the log) is caught only by the pull request review: the session approval is a speed bump, not the control |
+| State changes | `npm run factory:advance -- F-<n> <state>` | Checks the gates due by that state and runs the sensors on the documents due by it. Platform gates (merge, production) need `--evidence <url>` |
+| Session gate | `scripts/factory/gate.mjs` | Installed as a Claude Code `PreToolUse` hook by `factory:gen` only when AI-8 is answered; the active change comes from `FACTORY_CHANGE` or `F-<nnn>` in the branch name |
+| Sensors | `npm run factory:sense -- <path>` · `--all` (in `npm run lint`) · `--hook` | `ids` checks form only (next free number is not built). `untested` is a ratchet in `check:trace` against `.factory/baseline.json` (`npm run factory:baseline`), on only when ENG-11 is `ratchet`. `lane` does not recheck the score: `factory:triage` owns it |
+| Audit log | written by every command; `npm run factory:audit-check` (in `npm run lint`) | Actor is `FACTORY_ROLE`/`FACTORY_TOOL` for agents, git `user.name` for people, never an email |
+| Not built | — | Reviewer read-scope hook; a CODEOWNERS line for `changes/*/audit/` |
+
 ## Session approval gates
 
 | Part | Blueprint |

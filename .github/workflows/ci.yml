@@ -33,13 +33,15 @@ jobs:
       TEST_DATABASE_URL: postgresql://ci:ci@localhost:5432/visitor_registry_test
     steps:
       - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0 # factory:audit-check compares audit logs with origin/main
       - uses: actions/setup-node@v4
         with:
           node-version-file: .nvmrc
           cache: npm
       - run: npm ci
       - run: npm run db:generate -w @vr/server
-      - name: Lint, trace and factory check
+      - name: Lint, trace, factory files, sensors and audit logs
         run: npm run lint
       - run: npx prettier --check .
       - name: Build (also writes client/next-env.d.ts for typecheck)

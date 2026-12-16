@@ -1,0 +1,104 @@
+{
+  "states": [
+    "draft",
+    "proposed",
+    "designing",
+    "design-review",
+    "building",
+    "in-review",
+    "verifying",
+    "releasing",
+    "released",
+    "closed"
+  ],
+  "files": {
+    "ticket.md": { "template": "ticket.md", "roles": ["product"], "completeBy": "proposed" },
+    "product/requirements.md": { "template": "proposal.md", "roles": ["product"], "completeBy": "designing" },
+    "ux/ux-spec.md": { "template": "ux-spec.md", "roles": ["ux"], "completeBy": "building" },
+    "ux/ux-review.md": { "template": "ux-review.md", "roles": ["ux"], "completeBy": "releasing" },
+    "architect/design.md": { "template": "design.md", "roles": ["architect"], "completeBy": "building" },
+    "architect/findings.md": { "template": "findings.md", "roles": ["architect"], "completeBy": "closed" },
+    "dev/tasks.md": { "template": "tasks.md", "roles": ["architect", "developer"], "completeBy": "building" },
+    "qa/test.md": { "template": "test-plan.md", "roles": ["qa"], "completeBy": "building" },
+    "qa/test-report.md": { "template": "test-report.md", "roles": ["qa"], "completeBy": "releasing" },
+    "security/security-tests.md": { "template": "security-tests.md", "roles": ["security"], "completeBy": "building" },
+    "devops/release.md": { "template": "release.md", "roles": ["devops"], "completeBy": "releasing" }
+  },
+  "delta": { "dir": "architect/delta", "template": "delta.md", "roles": ["architect"], "completeBy": "building" },
+  "tiers": {
+    "small": {
+      "files": ["ticket.md", "dev/tasks.md"],
+      "gates": ["tier", "merge", "production"]
+    },
+    "medium": {
+      "files": [
+        "ticket.md",
+        "product/requirements.md",
+        "architect/design.md",
+        "dev/tasks.md",
+        "qa/test.md",
+        "qa/test-report.md"
+      ],
+      "ifUi": ["ux/ux-spec.md", "ux/ux-review.md"],
+      "ifHighRisk": ["security/security-tests.md"],
+      "gates": ["tier", "plan", "merge", "production"]
+    },
+    "large": {
+      "files": [
+        "ticket.md",
+        "product/requirements.md",
+        "ux/ux-spec.md",
+        "ux/ux-review.md",
+        "architect/design.md",
+        "dev/tasks.md",
+        "qa/test.md",
+        "qa/test-report.md",
+        "security/security-tests.md",
+        "devops/release.md"
+      ],
+      "gates": ["tier", "prd", "ux", "design", "security", "merge", "qa", "production"]
+    }
+  },
+  "lanes": {
+    "feature": {},
+    "bug": { "add": ["qa/test.md"] },
+    "ops": { "add": ["devops/release.md"] },
+    "refactor": { "drop": ["product/requirements.md"], "forbidDelta": true },
+    "security-patch": { "add": ["security/security-tests.md", "devops/release.md"] },
+    "poc": { "only": ["ticket.md", "architect/findings.md"], "forbidDelta": true }
+  },
+  "gates": {
+    "tier": { "requiredFor": "proposed", "protects": [] },
+    "prd": { "requiredFor": "designing", "protects": ["ux/", "architect/"] },
+    "ux": { "requiredFor": "building", "protects": ["@code"] },
+    "design": { "requiredFor": "building", "protects": ["@code"] },
+    "plan": { "requiredFor": "building", "protects": ["@code"] },
+    "security": { "requiredFor": "verifying", "protects": [] },
+    "merge": { "platform": "pull request merged by a CODEOWNER", "requiredFor": "verifying", "protects": [] },
+    "qa": { "requiredFor": "releasing", "protects": [] },
+    "production": { "platform": "production environment reviewers", "requiredFor": "released", "protects": [] }
+  },
+  "score": {
+    "signals": {
+      "Modules touched": {
+        "kind": "count",
+        "points": [
+          [1, 0],
+          [3, 1],
+          [99, 2]
+        ]
+      },
+      "API contract change": { "kind": "yes", "points": 1 },
+      "Database migration": { "kind": "yes", "points": 2 },
+      "New dependency or infrastructure": { "kind": "yes", "points": 2 },
+      "UI change": { "kind": "yes", "points": 1 },
+      "Open questions": { "kind": "number", "points": 1 },
+      "High-risk path": { "kind": "yes", "minimumTier": "medium" }
+    },
+    "tiers": [
+      [2, "small"],
+      [5, "medium"],
+      [999, "large"]
+    ]
+  }
+}
