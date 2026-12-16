@@ -91,6 +91,7 @@ What each one does with a change is in [`changes/README.md`](changes/README.md);
 | `npm run factory:close -- F-<nnn>` | Close a released change and move it to `changes/archive/` |
 | `npm run factory:baseline` | Record untested requirements per module; with ENG-11 = ratchet, `check:trace` then fails on any increase |
 | `npm run factory:commit-check [-- --base <ref>]` | New commits and the branch name follow the git strategy ([git](docs/factory/git.md)); with squash merges, the pull request title |
+| `npm run factory:resume` | The newest context handoff and how to continue from it in a new session |
 | `npm run factory:audit-check` | Audit logs are valid and append-only against `origin/main` |
 
 ## Status

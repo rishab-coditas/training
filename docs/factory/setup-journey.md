@@ -58,7 +58,7 @@ Re-running setup changes answers, never hand-written files: the generator compar
 
 ## Questions
 
-86 questions in seven sessions. Each session takes one person; detected answers are shown for confirmation instead of being asked. `Default` is used when the answerer has no preference.
+87 questions in seven sessions. Each session takes one person; detected answers are shown for confirmation instead of being asked. `Default` is used when the answerer has no preference.
 
 | Session | Answered by | Areas | Questions |
 |---|---|---|---|
@@ -68,7 +68,7 @@ Re-running setup changes answers, never hand-written files: the generator compar
 | 4 | Tech lead / architect | ENG, SKILL, GIT | 25 |
 | 5 | DevOps | DEL | 14 |
 | 6 | Security | SEC | 4 |
-| 7 | Tech lead with the sponsor | AI | 8 |
+| 7 | Tech lead with the sponsor | AI | 9 |
 
 The questions live in `.factory/setup/questions.json`, with each one's options, default, what the scan detects and what it drives. The readable list is generated from it: [setup questions](setup-questions.md).
 

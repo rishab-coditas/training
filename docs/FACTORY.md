@@ -19,6 +19,7 @@ How work goes from an idea to production in this repository, who owns each step,
 | [Skills](factory/skills.md) | Skill layers, split criteria (interdependency, frequency, redundancy), full catalogue, anatomy, mining and evals |
 | [DevOps setup](factory/devops.md) | Where each part runs, whether Terraform is needed, CDN vs container for the front end, CI runners and cloud login |
 | [Git strategy](factory/git.md) | Branching, merge method, when agents commit and push, message rules; the recommended choices and what enforces each |
+| [Context strategy](factory/context.md) | When to compact, clear or hand off; the 60% hand-off to a new session and the hooks behind it |
 | [Controls](factory/controls.md) | Session approval gates, sensors on every written file, the per-change audit log |
 | [Project management](factory/project-management.md) | PM-tool adapter, meeting → tickets, team and capacity, grooming, sprint planning, ticket picker, DSRs by email |
 

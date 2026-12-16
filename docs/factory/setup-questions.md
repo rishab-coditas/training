@@ -2,7 +2,7 @@
 
 # Setup questions
 
-86 questions, asked in seven sessions by `npm run factory:init` (or answered with `npm run factory:config -- set <ID> <value>`). The journey around them is in [setup journey](setup-journey.md).
+87 questions, asked in seven sessions by `npm run factory:init` (or answered with `npm run factory:config -- set <ID> <value>`). The journey around them is in [setup journey](setup-journey.md).
 
 ## Session 1: Sponsor
 
@@ -152,4 +152,5 @@
 | AI-5 | Budget per run and per change; attempts before escalation? | spend, turns, count | 3 attempts | — | Runner limits |
 | AI-6 | Where does the headless runner run? | CI · a server · developer machines only | CI | — | `factory` pipeline |
 | AI-7 | How many independent tasks may run in parallel? | number | 3 | — | Runner worktree pool |
-| AI-8 | Which session hooks to install, in tools that support them? | approval gates · sensors · role write scope (several) | all | — | `.claude/settings.json` hooks (generated) |
+| AI-8 | Which session hooks to install, in tools that support them? | approval gates · sensors · role write scope · context handoff (several) | all | — | Generated hook settings: approval gates and role scope (PreToolUse), sensors (PostToolUse), context handoff (status line, Stop, SessionStart, PreCompact) |
+| AI-9 | At what share of the way to auto-compaction does an agent stop and hand off to a new session? | percent of the auto-compact window, not of the model window (on 1M-token models compaction starts near 400K) | 60 | — | `scripts/factory/context.mjs` threshold, with AI-8 "context handoff" |

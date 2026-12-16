@@ -982,8 +982,18 @@
       "ask": "Which session hooks to install, in tools that support them?",
       "type": "multi",
       "default": "all",
-      "drives": "`.claude/settings.json` hooks (generated)",
-      "options": ["approval gates", "sensors", "role write scope"]
+      "drives": "Generated hook settings: approval gates and role scope (PreToolUse), sensors (PostToolUse), context handoff (status line, Stop, SessionStart, PreCompact)",
+      "options": ["approval gates", "sensors", "role write scope", "context handoff"]
+    },
+    {
+      "id": "AI-9",
+      "area": "AI",
+      "session": 7,
+      "ask": "At what share of the way to auto-compaction does an agent stop and hand off to a new session?",
+      "type": "text",
+      "hint": "percent of the auto-compact window, not of the model window (on 1M-token models compaction starts near 400K)",
+      "default": "60",
+      "drives": "`scripts/factory/context.mjs` threshold, with AI-8 \"context handoff\""
     }
   ]
 }

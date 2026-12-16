@@ -8,6 +8,14 @@
 - Domain errors map to the HTTP error contract in `docs/architecture/ARCHITECTURE.md`. Add a row there when you add an error.
 - Unit tests use fake repositories. Rules only Postgres can enforce get a `*.db.test.ts`.
 
+# Context
+
+- Work one task from `dev/tasks.md` per session where you can; start a new session for the next task.
+- Send wide searches and file reading to a sub-agent and keep its conclusion, not the file dumps.
+- `/compact <focus>` when the same task continues but the history is noise; `/clear` before unrelated work.
+- At the hand-off point (setup answer AI-9, default 60% of the way to auto-compaction), start no new work: write a handoff with the `proc-handoff` skill and continue in a new session. In Claude Code the status line and hooks do this when AI-8 includes "context handoff". Other tools can't see their usage, so hand off at each task boundary or as soon as earlier decisions start slipping.
+- Handoffs live in `.factory/local/handoffs/` (git-ignored). Never put secrets or personal data in one.
+
 # Git
 
 - Create, switch or delete a branch, and push, only when the person asks.
@@ -72,6 +80,8 @@ Workflows in `.claude/skills/` and `.agents/skills/`.
 - **meta-factory-setup**: Run or update the one-time factory setup - detect answers from the repository, ask the open setup questions, validate them and generate the files they drive. Use when setting the factory up, or when a team, tool or integration changes.
 
 - **new-module**: Add a new server or client module with the standard layout - spec, tests, routes, service, repository, types. Use when a change's design adds a module.
+
+- **proc-handoff**: Write a handoff so a new session can continue the work, or continue from one. Use when the Stop hook or the status line says to hand off, when a long session reaches a task boundary, or when a session starts from a handoff.
 
 - **proc-triage-change**: Score a change's complexity, set its tier and create the role files that tier needs. Use after a ticket is written, and again whenever the design changes a complexity signal.
 

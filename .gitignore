@@ -31,3 +31,6 @@ conversation-*.txt
 
 # personal Claude Code settings
 .claude/settings.local.json
+
+# factory working files: context handoffs, DSR drafts, session markers (may hold conversation detail)
+.factory/local/

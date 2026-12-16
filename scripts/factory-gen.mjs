@@ -286,7 +286,21 @@ if (Array.isArray(hooks) && hooks.length && tools.includes('Claude Code')) {
       },
     ];
   }
-  out.set(settingsPath, JSON.stringify({ ...current, hooks: settingsHooks }, null, 2) + '\n');
+  const settings = { ...current, hooks: settingsHooks };
+  if (hooks.includes('context handoff')) {
+    // The status line is the only place Claude Code reports context usage. A project status line replaces a
+    // person's own; chain to context.mjs from a personal one instead (docs/factory/context.md).
+    const context = (flag) => `node "$CLAUDE_PROJECT_DIR/scripts/factory/context.mjs" ${flag}`;
+    settings.statusLine = { type: 'command', command: context('--statusline') };
+    settingsHooks.Stop = [{ hooks: [{ type: 'command', command: context('--stop') }] }];
+    settingsHooks.SessionStart = [
+      { matcher: 'startup|clear', hooks: [{ type: 'command', command: context('--session-start') }] },
+    ];
+    settingsHooks.PreCompact = [{ matcher: 'auto', hooks: [{ type: 'command', command: context('--pre-compact') }] }];
+  } else {
+    delete settings.statusLine;
+  }
+  out.set(settingsPath, JSON.stringify(settings, null, 2) + '\n');
 }
 
 function existing() {
