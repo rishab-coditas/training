@@ -50,7 +50,16 @@ sessions: for (const [n, who] of Object.entries(bank.sessions)) {
   for (const q of open) {
     if (ended) break sessions;
     const detected = config.answers[q.id];
-    const fallback = detected ? detected.value : q.default;
+    // A default is offered on Enter only when it is a valid answer; prose defaults are guidance.
+    const usable = (v) => {
+      try {
+        normaliseAnswer(q, v);
+        return true;
+      } catch {
+        return false;
+      }
+    };
+    const fallback = detected ? detected.value : q.default !== undefined && usable(q.default) ? q.default : undefined;
     console.log(`\n${q.id}${q.required ? ' (required)' : ''}: ${q.ask}`);
     if (q.options)
       console.log(`  options: ${q.options.join(' | ')}${q.type === 'multi' ? '   (comma-separated, or "all")' : ''}`);
