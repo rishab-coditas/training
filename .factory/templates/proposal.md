@@ -1,6 +1,5 @@
 # F-<nnn>: <title>
 
-**Lane:** feature | small change | ops
 **Status:** draft | approved (<date>, <who>)
 
 ## Problem

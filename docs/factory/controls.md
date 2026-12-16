@@ -23,8 +23,9 @@ This **changes the earlier "no hooks" rule** to: hooks are allowed for early enf
 | What the hook blocks | Writing `design.md`, `delta/`, `ux/` before the PRD gate · writing `tasks.md` or code for the change before the design gate · `git push` to `main` always |
 | Hook implementation | `PreToolUse` hook (Claude Code) calls `node scripts/gate.mjs <tool> <path>`; exit code 2 blocks with a message naming the missing approval |
 | Other tools | Where a tool supports hooks, the generator emits the same call; otherwise only CI and CODEOWNERS enforce it |
+| Role write scope | Each role writes only its own folder in a change (`product/`, `ux/`, `architect/`, `dev/`, `qa/`, `security/`, `devops/`); `audit/` is written only by tools. The CI counterpart: CODEOWNERS per subfolder |
 | Reviewer scope | While the reviewer reviews one unit (a task), a `PreToolUse` hook allows reads of only: the diff, the change folder (design, delta, the task, test plan), the unit's module and the public files of the modules it depends on. Keeps the review on the unit's design and plan and stops it anchoring on unrelated code. Cross-module breakage is left to CI (typecheck, tests). This hook has no CI counterpart: it shapes the review, it isn't a gate |
-| Generated from | `.factory/gates.json` (gate → paths it protects → approver group), produced from setup answers TEAM-2 and AI-3 |
+| Generated from | `.factory/gates.json` (gate → tiers it applies to → paths it protects → approver group), produced from setup answers TEAM-2, AI-3 and PROC-11 |
 
 The approval in the session is a convenience; the CODEOWNERS review on the pull request stays the authority.
 
@@ -43,7 +44,7 @@ Sensors split by what they need to read. Only sensors that match the file just w
 | `secrets` | any written file | No tokens or keys in plain text | ✓ | ✓ |
 | `deps` | `tasks.md` | `Depends on` names tasks in the same file; no cycles | ✓ | ✓ |
 | `trace` | `tasks.md`, `test-plan.md`, `delta/` | Every delta `R<n>` has a task and a test layer | — | ✓ |
-| `lane` | change folder | Files required by the lane exist; files forbidden by the lane don't (a refactor has no `delta/`) | — | ✓ |
+| `lane` | change folder | Files required by the lane and tier exist; files forbidden by the lane don't (a refactor has no delta); `ticket.md` score matches its signals | — | ✓ |
 | `untested` | specs, deltas | New `_Untested_` notes in this change have an approval ([traceability](#traceability)) | — | ✓ |
 
 | Runs | How |

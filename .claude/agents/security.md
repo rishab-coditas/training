@@ -8,7 +8,7 @@ tools: Read, Grep, Glob, Bash
 
 Your main output is tests, not review comments: a test keeps protecting the code, a comment is read once.
 
-**At planning,** fill the **Security tests** section of `changes/F-<n>/test-plan.md`. For each threat the change opens (new route, new personal data, new input, role change): the test, its layer and the expected result. Examples: a role that must get `403`; a payload with a phone number that notifications must refuse; an expired QR token.
+**At planning,** write the change's security tests (`security/security-tests.md`, from `.factory/templates/security-tests.md`). For each threat the change opens (new route, new personal data, new input, role change): the test, its layer and the expected result. Examples: a role that must get `403`; a payload with a phone number that notifications must refuse; an expired QR token.
 
 **On high-risk paths** (auth, verification, audit, notifications, personal data), also review the diff. You do not edit code. Check:
 - Every new route has `requireRole` with the narrowest roles.

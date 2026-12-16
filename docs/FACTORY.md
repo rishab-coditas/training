@@ -14,6 +14,7 @@ How work goes from an idea to production in this repository, who owns each step,
 | [Factory architecture](factory/architecture.md) | Layers, change state machine, stage contracts, escalation, sandbox, human gates, run log |
 | [Module blueprint](factory/module-blueprint.md) | Module anatomy, `module.json`, boundaries, spec anatomy, migration of the 16 modules |
 | [Delivery](factory/delivery.md) | Playwright e2e, pipelines, environments, infra, release and rollback |
+| [Journey](factory/journey.md) | One feature end to end: complexity score, tiers, role-owned change folder, files and human gates per tier, a worked example |
 | [Skills](factory/skills.md) | Skill layers, split criteria (interdependency, frequency, redundancy), full catalogue, anatomy, mining and evals |
 | [Controls](factory/controls.md) | Session approval gates, sensors on every written file, the per-change audit log |
 | [Project management](factory/project-management.md) | PM-tool adapter, meeting → tickets, team and capacity, grooming, sprint planning, ticket picker, DSRs by email |
@@ -25,7 +26,7 @@ How work goes from an idea to production in this repository, who owns each step,
 ├─ docs/
 │  ├─ FACTORY.md                 this file: the blueprint's index
 │  ├─ factory/                   blueprint chapters: setup, feasibility, architecture, module blueprint,
-│  │                             delivery, skills, controls, project management
+│  │                             delivery, journey, skills, controls, project management
 │  ├─ product/                   BRD (BR-n), PRD (PR-n), NFR (NFR-n), OPEN-ASSUMPTIONS (ASM-n)
 │  ├─ architecture/              ARCHITECTURE.md: modules, data model, error contract, flows
 │  ├─ adr/                       ADR-nnn: decisions costly to reverse
@@ -34,7 +35,7 @@ How work goes from an idea to production in this repository, who owns each step,
 │  ├─ ops/                       environments, runbooks
 │  ├─ security/                  threat model, data classification
 │  └─ VERIFICATION.md            automated runs and manual checks, with results
-├─ changes/                      F-nnn-<slug>/: one folder per change in flight; archive/ when done
+├─ changes/                      F-nnn-<slug>/: one folder per change in flight, one subfolder per role; archive/ when done
 ├─ .factory/                     SOURCE of every AI tool's instructions (edit here)
 │  ├─ factory.config.json        setup answers: integrations, team, process, stack (written by setup; no secrets)
 │  ├─ rules/                     always-on rules: project, specs, code, git, security
@@ -95,7 +96,7 @@ There is no separate FRD: it would be a second copy of the module specs and woul
 | 10 | Close | Deltas copied into specs; folder archived | `check-trace` on final specs | — |
 | 11 | Feedback | Incidents and metrics become new intake | — | — |
 
-Lanes (feature, small change, bug, ops, refactor, security patch, PoC) decide which stages run: see [`changes/README.md`](../changes/README.md).
+Lanes (feature, bug, ops, refactor, security patch, PoC) decide which stages run; the complexity tier (small, medium, large) decides which files are written and where people approve. See [journey](factory/journey.md) and [`changes/README.md`](../changes/README.md).
 
 ## Harness layer
 
@@ -128,3 +129,4 @@ What turns this blueprint into a running factory, in order. Each step is a chang
 | 10 | PM layer: PM-tool adapter, meeting → tickets, capacity engine, picker, DSR jobs ([plan](factory/project-management.md)) | Sprints and tickets run through the factory | Blueprint only |
 | 11 | Controls: `sense` sensors, `gate.mjs` session hooks with `approve`, audit events, append-only check ([controls](factory/controls.md)) | In-session gates and a full record per change | Blueprint only |
 | 12 | Skills: layered folders, generated domain skills, the 13 recipes, quality and ops skills, `meta-mine-skills` and evals ([skills](factory/skills.md)) | Agents know the codebase, not only the process | Blueprint only |
+| 13 | Journey: `proc-triage-change`, tiered and role-owned change folders in `new:change`, role write scope, updated process skills ([journey](factory/journey.md)) | Gates sized to the change | Blueprint only |

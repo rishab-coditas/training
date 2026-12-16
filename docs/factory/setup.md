@@ -50,9 +50,11 @@ Re-running setup changes answers, not files: the generator compares the new conf
 | PROC-4 | Estimation unit? | story points · hours · T-shirt · none | story points | Ticket fields, capacity maths |
 | PROC-5 | Additions to Definition of Ready and Done? | list | the factory's | Grooming checks, close gate |
 | PROC-6 | Ticket types and workflow status names? | list, mapped to [change states](architecture.md#change-state) | Backlog, Ready, In progress, In review, QA, Done, Blocked | Stage map |
-| PROC-7 | Which lanes, and what makes a change "small"? | feature · small · bug · ops · refactor · security patch · PoC; threshold | all; ≤ 1 module and no contract change | `changes/` templates, `lane` sensor |
+| PROC-7 | Which lanes? | feature · bug · ops · refactor · security patch · PoC | all | `changes/` layout, `lane` sensor |
 | PROC-8 | WIP limit per person and per agent? | numbers | 2 / 1 | Picker |
 | PROC-9 | DSR: collect time, send time, reply window, audience per role? | times, roles | 09:30, 10:30, 60 min; dev and QA → lead, lead → manager | Scheduler, DSR templates |
+| PROC-10 | Complexity score: signal weights and tier thresholds? | points per signal; score bands | as in [journey](journey.md#complexity-score): 0–2 small, 3–5 medium, 6+ large | `proc-triage-change` |
+| PROC-11 | Files and human gates per tier? | per tier | as in [journey](journey.md#files-and-gates-per-tier) | Change layout, `.factory/gates.json` |
 
 ### INT: integrations
 

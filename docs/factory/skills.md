@@ -55,6 +55,7 @@ Every recipe below with a "touch" reason comes from this pattern.
 | Skill | Covers | Why |
 |---|---|---|
 | `proc-start-change` ✓ | Lane choice, change folder, proposal to design approval | Entry point |
+| `proc-triage-change` | Complexity score, tier, rescore after design | Frequency: every ticket |
 | `proc-write-proposal` | Proposal with BR/PR and acceptance criteria | Frequency: every feature |
 | `proc-write-design` | Design, deltas, contract, ADR need | Frequency |
 | `proc-plan-tasks` | `tasks.md` with dependencies, `test-plan.md` | Frequency |
@@ -182,7 +183,7 @@ Each generated domain skill holds: the modules and their public files, the journ
 | Step | How | Output |
 |---|---|---|
 | Mine | `meta-mine-skills` reads git history (co-change, touch sets), audit events and PM-tool labels; scores each candidate on the three signals | Candidate list with evidence |
-| Propose | A small change (lane: small change) adding the skill source | Reviewed like code |
+| Propose | A small-tier change adding the skill source | Reviewed like code |
 | Eval | `evals/` cases run headless before merge | Pass rate ≥ 80% to merge |
 | Measure | Audit events per run: was the skill loaded when it should have been (trigger accuracy)? Did gates pass first time? | Per-skill metrics |
 | Retire | Not used in 2 sprints, or overlapping another → merge or remove | Smaller catalogue |

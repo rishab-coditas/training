@@ -42,7 +42,7 @@ Each stage starts only when its input exists, and ends only when its exit gate p
 
 | Stage | Trigger | Input | Output | Exit gate | Max attempts |
 |---|---|---|---|---|---|
-| Discovery | Issue labelled `lane:feature` or `lane:small` | Issue text | `proposal.md` | All template sections filled; open questions listed | — (person in the loop) |
+| Discovery | Ticket with a lane and a confirmed tier ([journey](journey.md)); which later stages and approvals run depends on the tier | Issue text | `proposal.md` | All template sections filled; open questions listed | — (person in the loop) |
 | Requirements | Proposal drafted | `proposal.md`, BRD | `PR-n` with Given/When/Then | **Person approves** (PR review by product CODEOWNER) | — |
 | UX + Design | `stage:designing` | Approved proposal, specs, ARCHITECTURE | `ux/`, `design.md`, `delta/*.md`, ADR | Contract compiles; **person approves** (architect CODEOWNER) | 3 |
 | Plan | Design approved | Design, deltas | `tasks.md`, `test-plan.md` with the security role's security test instructions | Every delta `R` has a task and a test layer | 3 |
