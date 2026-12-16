@@ -192,4 +192,4 @@ This repository's history (39 commits, mostly large build commits) is too short 
 
 ## Setup
 
-Layers, stack skills, thresholds and the eval pass rate are setup questions SKILL-1 to SKILL-4 in [setup](setup.md#skill-skills).
+Layers, stack skills, thresholds and the eval pass rate are setup questions SKILL-1 to SKILL-4 in [setup journey](setup-journey.md#skill-skills).

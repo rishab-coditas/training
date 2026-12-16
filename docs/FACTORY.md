@@ -8,7 +8,8 @@ How work goes from an idea to production in this repository, who owns each step,
 
 | Blueprint chapter | Covers |
 |---|---|
-| [Setup](factory/setup.md) | One-time interview whose answers drive the generator: integrations and their endpoints, team, process, stack, delivery, autonomy |
+| [Setup journey](factory/setup-journey.md) | Installing the factory: who takes part, phases, prerequisites, the full question list by session, greenfield vs brownfield |
+| [Setup reference](factory/setup.md) | What the answers generate, the config file, integration endpoints, how the kit is installed |
 | This file | Repository map, document layers, personas, flow, harness, roadmap |
 | [Feasibility](factory/feasibility.md) | Autonomy level per stage, evidence from this repo, pilot metrics, F-001 pilot, risks, open decisions |
 | [Factory architecture](factory/architecture.md) | Layers, change state machine, stage contracts, escalation, sandbox, human gates, run log |
@@ -25,7 +26,7 @@ How work goes from an idea to production in this repository, who owns each step,
 /
 ├─ docs/
 │  ├─ FACTORY.md                 this file: the blueprint's index
-│  ├─ factory/                   blueprint chapters: setup, feasibility, architecture, module blueprint,
+│  ├─ factory/                   blueprint chapters: setup journey, setup, feasibility, architecture, module blueprint,
 │  │                             delivery, journey, skills, controls, project management
 │  ├─ product/                   BRD (BR-n), PRD (PR-n), NFR (NFR-n), OPEN-ASSUMPTIONS (ASM-n)
 │  ├─ architecture/              ARCHITECTURE.md: modules, data model, error contract, flows
@@ -116,7 +117,7 @@ What turns this blueprint into a running factory, in order. Each step is a chang
 
 | # | Step | Unblocks | State |
 |---|---|---|---|
-| 0 | Setup: `factory-setup` skill, `factory.config.json`, generator reads the config ([setup](factory/setup.md)) | Every later step is configured, not hand-written | Questions written |
+| 0 | Setup: `factory-setup` skill, `factory.config.json`, generator reads the config ([setup journey](factory/setup-journey.md)) | Every later step is configured, not hand-written | Questions written |
 | 1 | Run `ci.yml` on GitHub; branch protection on `main` | Every gate becomes mandatory | Workflow written; passed in a clean local copy |
 | 2 | Decide autonomy (A: agents push only inside CI, B: repo exception) and gate owners; add CODEOWNERS | Stages 6–7 at L4; human gates enforced | Open |
 | 3 | Module migration: manifests, `check-modules`, boundary fixes, `G<n>` gaps, no `TASKS.md` ([plan](factory/module-blueprint.md#migration-of-the-16-modules)) | Agents can work one module at a time | Blueprint only |

@@ -242,7 +242,7 @@ git/CI  ───►│ sync worker: webhooks or polling, reads PRs and CI, upda
 
 | Decision | Options |
 |---|---|
-| PM tool | Answered at [setup](setup.md) |
+| PM tool | Answered at setup, question INT-1 ([setup journey](setup-journey.md)) |
 | Transcript source | Meeting-notes connector, Meet/Teams export, manual upload |
 | Email provider | Gmail API or Microsoft Graph; service mailbox name |
 | Leave source | HR system connector, shared calendar, or a roster field |
