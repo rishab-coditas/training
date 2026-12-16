@@ -13,6 +13,6 @@ description: Write a handoff so a new session can continue the work, or continue
 
 ## Continue from one
 
-1. Read the handoff (in Claude Code the SessionStart hook has already loaded it). Read "Don't redo" first.
+1. Read the handoff (after `/clear` in Claude Code the SessionStart hook has already loaded it). Read "Don't redo" first. Then move it to `.factory/local/handoffs/used/` so the next session doesn't take it again.
 2. Run "Verify with" before changing anything. If the results differ from the handoff, trust the repository and say so.
 3. Carry on from "Next step".

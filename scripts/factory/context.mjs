@@ -2,12 +2,13 @@
 // Claude Code hooks can't see context usage; only the status line gets it. So:
 //   --statusline     status line command: shows usage; at the AI-9 threshold writes a marker for the session
 //   --stop           Stop hook: once the marker exists, blocks the stop until the agent has written the handoff
-//   --session-start  SessionStart hook (startup|clear): loads the newest unused handoff into the new session
+//   --session-start  SessionStart hook (clear): loads the newest unused handoff after /clear. Not on startup, so an
+//                    unrelated session in another terminal doesn't take it; a new terminal names the file instead.
 //   --pre-compact    PreCompact hook (auto): steers the summary if compaction comes first
 //   --resume         for a person: where the newest handoff is and how to continue from it
 // Everything is written under .factory/local/ (git-ignored): handoffs can hold conversation detail.
 // Field names follow the Claude Code docs (statusline, hooks); see docs/factory/context.md.
-import { existsSync, mkdirSync, readdirSync, readFileSync, renameSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdirSync, readdirSync, readFileSync, renameSync, rmSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { answer, appendEvent, factoryDir, findChange, git, loadConfig, rel } from '../lib/factory.mjs';
 
@@ -36,10 +37,17 @@ const unusedHandoffs = () =>
 if (mode === '--statusline') {
   const s = await stdinJson();
   const w = s.context_window ?? {};
-  const pct = Math.round(
-    w.used_percentage ?? (w.context_window_size ? ((w.total_input_tokens ?? 0) * 100) / w.context_window_size : 0),
-  );
+  // used_percentage is measured against the auto-compact window. Without it, measure tokens against that window
+  // too: the override if set, else the model window capped at the 400K default of 1M-token models.
+  const compactAt =
+    Number(process.env.CLAUDE_CODE_AUTO_COMPACT_WINDOW) || Math.min(w.context_window_size ?? 0, 400_000);
+  const pct = Math.round(w.used_percentage ?? (compactAt ? ((w.total_input_tokens ?? 0) * 100) / compactAt : 0));
   const change = activeChange();
+  // Back under the threshold (a manual /compact) with no handoff written yet: no handoff is owed any more.
+  if (pct < threshold && s.session_id && existsSync(markerPath(s.session_id))) {
+    const marker = JSON.parse(readFileSync(markerPath(s.session_id), 'utf8'));
+    if (!existsSync(marker.handoff)) rmSync(markerPath(s.session_id));
+  }
   if (pct >= threshold && s.session_id && !existsSync(markerPath(s.session_id))) {
     mkdirSync(markers, { recursive: true });
     mkdirSync(handoffs, { recursive: true });
@@ -115,10 +123,8 @@ if (mode === '--statusline') {
   console.log(`Newest handoff: ${rel(latest)}\n`);
   console.log('Continue from it:');
   console.log('  Claude Code, same terminal:  /clear   (the SessionStart hook loads it)');
-  console.log(`  Claude Code, new terminal:   claude "Read ${rel(latest)} and continue from its Next step"`);
-  console.log(
-    `  Codex or Cursor:             open a new chat and say: Read ${rel(latest)} and continue from its Next step`,
-  );
+  console.log(`  Claude Code, new terminal:   claude "Continue from the handoff ${rel(latest)}"`);
+  console.log(`  Codex or Cursor:             open a new chat and say: Continue from the handoff ${rel(latest)}`);
 } else {
   console.error('Usage: node scripts/factory/context.mjs --statusline|--stop|--session-start|--pre-compact|--resume');
   process.exit(1);

@@ -23,7 +23,7 @@ Turned on by setup answer AI-8 "context handoff"; `npm run factory:gen` then wri
 |---|---|---|
 | Status line | every update | Shows `context 42% of 60% hand-off · F-012`. At the threshold it writes a marker for the session. It is the only place usage is reported: no hook receives it |
 | `--stop` | Stop | Once the marker exists, blocks the stop and asks for the handoff at a named path. Allows the stop once the file exists, logs a `session.handoff` event (no content) on the active change, and never asks twice in one turn |
-| `--session-start` | SessionStart (`startup`, `clear`) | Loads the newest unused handoff into the new session and moves it to `used/` |
+| `--session-start` | SessionStart (`clear`) | After `/clear`, loads the newest unused handoff and moves it to `used/`. Not on startup, so an unrelated session in another terminal doesn't take it; there you name the file (`factory:resume` prints the command) |
 | `--pre-compact` | PreCompact (`auto`) | Tells the compaction summary to keep the change, task, next step, uncommitted files and failing checks |
 | `npm run factory:resume` | run by a person | Prints the newest handoff and how to continue from it |
 
@@ -31,8 +31,9 @@ Nothing inside a session can start a new one. After a handoff the person runs `/
 
 Things to know:
 
-- A project status line replaces a person's own. To keep yours, pipe the same input from your status line script into `node scripts/factory/context.mjs --statusline` and print both.
-- The field names (`context_window.used_percentage`, `total_input_tokens`, `context_window_size`, `stop_hook_active`, `hookSpecificOutput.additionalContext`) come from the Claude Code docs; the scripts were tested with sample input, not yet in a live session.
+- The project status line takes precedence over a person's own. If `.claude/settings.json` already has one that isn't the factory's, `factory:gen` keeps it and warns: pipe the same input from that script into `node scripts/factory/context.mjs --statusline` and print both, or the hand-off never triggers.
+- **Check `used_percentage` once in a live session.** Whether the hand-off fires at the right point depends on it being measured against the auto-compact window. Point a status line at a script that saves its input, compare `used_percentage` with `/context`, and lower AI-9 if they differ. Without the field, the script measures tokens against `CLAUDE_CODE_AUTO_COMPACT_WINDOW`, or the model window capped at 400K.
+- The other field names (`context_window.used_percentage`, `total_input_tokens`, `context_window_size`, `stop_hook_active`, `hookSpecificOutput.additionalContext`) come from the Claude Code docs; the scripts were tested with sample input, not yet in a live session.
 - The compaction point itself can be moved (`CLAUDE_CODE_AUTO_COMPACT_WINDOW`, `autoCompactWindow`). Keep the hand-off point below it, or the handoff never triggers.
 
 ## Other tools
