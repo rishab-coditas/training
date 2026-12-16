@@ -21,7 +21,7 @@ On-prem web app that hands out 30 visitor cards by priority. npm workspaces: `sh
 - Node 22 is required (`nvm use`). Commands: `npm test`, `npm run test:db`, `npm run lint` (includes `check:trace` and `factory:check`), `npm run typecheck`, `npm run build`.
 - Map of the repository, personas and the flow from idea to production: `docs/FACTORY.md`. Read it before starting a feature.
 - Architecture, data model and error contract: `docs/architecture/ARCHITECTURE.md`. Why choices were made: `docs/adr/`.
-- Work in flight lives in `changes/F-<nnn>-<slug>/`. Start one with `npm run new:change -- <slug>`.
+- Work in flight lives in `changes/F-<nnn>-<slug>/`. Start one with `npm run new:change -- <slug> --lane <lane>`, then `npm run factory:triage -- F-<nnn>`. `npm run factory:status` shows where each stands.
 
 # Personal data and secrets
 
@@ -33,7 +33,7 @@ On-prem web app that hands out 30 visitor cards by priority. npm workspaces: `sh
 
 Follow the **Spec rules** in `README.md`. In short:
 
-- Behaviour changes update the module's `spec/requirements.md` in the same commit. A change still being built writes its spec changes to `changes/F-<n>/delta/<module>.md` instead.
+- Behaviour changes update the module's `spec/requirements.md` in the same commit. A change still being built writes its spec changes to `changes/F-<n>/architect/delta/<module>.md` instead.
 - Write the test first, titled with the requirement ID (`R4 …`). A requirement with no test says why: `_Untested: <reason>._`.
 - Something the spec asks for that the code doesn't do goes under **Known gaps**. Never rewrite a spec to match a bug.
 - Request bodies are defined once, in `shared/src/api.ts`.
@@ -45,7 +45,7 @@ Personas for each stage of `docs/FACTORY.md`. Claude Code: sub-agents in `.claud
 
 - **architect**: Architect. Turns an approved proposal into a design, spec deltas, contract changes and ordered tasks. Use before any code is written.
 
-- **developer**: Developer. Implements one task from a change's tasks.md, test first, until every check passes. Use for each build task or bug fix.
+- **developer**: Developer. Implements one task from a change's dev/tasks.md, test first, until every check passes. Use for each build task or bug fix.
 
 - **devops**: DevOps / SRE. Plans the release, migrations, configuration and rollback for a change, and keeps environments and runbooks current. Use before a release.
 
@@ -63,12 +63,16 @@ Personas for each stage of `docs/FACTORY.md`. Claude Code: sub-agents in `.claud
 
 Workflows in `.claude/skills/` and `.agents/skills/`.
 
-- **close-change**: Close a finished change - copy its spec deltas into module specs, archive its folder, update ADRs and verification. Use when every task in changes/F-<n>/tasks.md is merged.
+- **close-change**: Close a released change - copy its spec deltas into module specs, update the PRD, ADRs and verification, and archive its folder. Use when a change is released and every task in dev/tasks.md is merged.
 
 - **fix-bug**: Fix a bug through the bug lane, with no change folder - a failing test named after the broken requirement, then the fix. Use when behaviour does not match a spec.
 
-- **implement-task**: Implement one task from changes/F-<n>/tasks.md test first, until every check passes. Use for each build task of an approved change.
+- **implement-task**: Implement one task from changes/F-<n>/dev/tasks.md test first, until every check passes. Use for each build task of an approved change.
+
+- **meta-factory-setup**: Run or update the one-time factory setup - detect answers from the repository, ask the open setup questions, validate them and generate the files they drive. Use when setting the factory up, or when a team, tool or integration changes.
 
 - **new-module**: Add a new server or client module with the standard layout - spec, tests, routes, service, repository, types. Use when a change's design adds a module.
+
+- **proc-triage-change**: Score a change's complexity, set its tier and create the role files that tier needs. Use after a ticket is written, and again whenever the design changes a complexity signal.
 
 - **start-change**: Start a new feature or change in this repository, from request to approved design. Use when someone asks to build a feature, add a module or change behaviour.

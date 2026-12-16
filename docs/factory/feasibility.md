@@ -33,7 +33,7 @@ Stages are those in [`FACTORY.md`](../FACTORY.md#flow).
 | 2 | Requirements | L2–L3 | Given/When/Then template, `BR`/`PR` IDs | No `PR → BR` check yet | **Approves PRD** |
 | 3 | UX | L2 | `ux` role, states checklist | Agents can't judge visual quality or run usability tests | **Approves design** |
 | 4 | Design | L3 | ARCHITECTURE, ADRs, `shared/src/api.ts`, delta template | Response shapes not in the contract | **Approves design** |
-| 5 | Plan | L4 | `tasks.md` template, one task = one pull request | — | Reviews afterwards |
+| 5 | Plan | L4 | `dev/tasks.md` template, one task = one pull request | — | Reviews afterwards |
 | 6 | Build | L4 | Test-first by `R` ID, DI fakes, coverage gate, `check-trace`, DB tests | 36 requirements untested; no route tests in most modules | None until merge |
 | 7 | Review | L3 | Fresh-context `reviewer` and `security` roles | A reviewer that shares the author's context agrees with it | **Merges** |
 | 8 | Verify | L3 → L4 | `VERIFICATION.md`, DB flow test | No Playwright e2e, no preview environment | Runs manual checks |

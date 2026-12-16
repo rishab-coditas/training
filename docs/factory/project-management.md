@@ -36,7 +36,7 @@ Setup records each tool's capabilities, and the adapter fills gaps by convention
 | Sprint | Native sprint, or a convention | Task list `Sprint <n> · <start>–<end>` | `S<n>` |
 | Epic | Epic, or label | Label `epic:F-nnn` | `F-nnn` |
 | Story | Story / issue type | Task, label `story` | `PR-n` |
-| Task | Task / sub-task | Task or subtask, label `task` | `F-nnn.k` from `tasks.md` |
+| Task | Task / sub-task | Task or subtask, label `task` | `F-nnn.k` from `dev/tasks.md` |
 | Bug | Bug type | Task, label `bug` | `<module> R<n>` it breaks |
 | Persona | Label or component | Label `persona:dev`, `persona:qa`, … | — |
 | Agent-eligible | Label | Label `agent-ok` | — |

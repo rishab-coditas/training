@@ -26,7 +26,7 @@ The parts that make the flow in [`FACTORY.md`](../FACTORY.md) run with agents, a
 
 ## Change state
 
-Each change folder carries its state in `proposal.md` (`**Status:**`) and mirrors it as an issue label `stage:<state>`, so both people and agents can read it.
+Each change folder carries its state in `ticket.md` (`**State:**`, moved by `npm run factory:advance`) and mirrors it as an issue label `stage:<state>`, so both people and agents can read it.
 
 ```
 draft ─► proposed ─►[PRD approved]─► designing ─► design-review ─►[design approved]─►
@@ -42,12 +42,12 @@ Each stage starts only when its input exists, and ends only when its exit gate p
 
 | Stage | Trigger | Input | Output | Exit gate | Max attempts |
 |---|---|---|---|---|---|
-| Discovery | Ticket with a lane and a confirmed tier ([journey](journey.md)); which later stages and approvals run depends on the tier | Issue text | `proposal.md` | All template sections filled; open questions listed | — (person in the loop) |
-| Requirements | Proposal drafted | `proposal.md`, BRD | `PR-n` with Given/When/Then | **Person approves** (PR review by product CODEOWNER) | — |
-| UX + Design | `stage:designing` | Approved proposal, specs, ARCHITECTURE | `ux/`, `design.md`, `delta/*.md`, ADR | Contract compiles; **person approves** (architect CODEOWNER) | 3 |
-| Plan | Design approved | Design, deltas | `tasks.md`, `test-plan.md` with the security role's security test instructions | Every delta `R` has a task and a test layer | 3 |
+| Discovery | Ticket with a lane and a confirmed tier ([journey](journey.md)); which later stages and approvals run depends on the tier | Issue text | `product/requirements.md` | All template sections filled; open questions listed | — (person in the loop) |
+| Requirements | Proposal drafted | `product/requirements.md`, BRD | `PR-n` with Given/When/Then | **Person approves** (PR review by product CODEOWNER) | — |
+| UX + Design | `stage:designing` | Approved proposal, specs, ARCHITECTURE | `ux/`, `architect/design.md`, `architect/delta/*.md`, ADR | Contract compiles; **person approves** (architect CODEOWNER) | 3 |
+| Plan | Design approved | Design, deltas | `dev/tasks.md`, `qa/test.md` with the security role's security test instructions | Every delta `R` has a task and a test layer | 3 |
 | Build | Task unticked | One task | Branch with test then code | `ci.yml` green | 3 per task |
-| Review | Pull request opened | One unit (task): its diff, `design.md`, its delta requirements, its task and test-plan rows; reads scoped to the unit | Review comments | No unresolved findings; **person merges** | 2 rounds |
+| Review | Pull request opened | One unit (task): its diff, `architect/design.md`, its delta requirements, its task and test-plan rows; reads scoped to the unit | Review comments | No unresolved findings; **person merges** | 2 rounds |
 | Verify | Merge to `main` | Built stack | e2e results, `VERIFICATION.md` rows | e2e green; manual checks recorded | 2 |
 | Release | Verified | `release.md` | Deployed image | Smoke checks; **person approves production** | 1, then rollback |
 | Close | Released | Change folder | Merged specs, archived folder | `check-trace` green | 3 |
@@ -60,7 +60,7 @@ Once the runner exists (roadmap step 8), a change's tasks run as a graph, not a 
 
 | Part | Blueprint |
 |---|---|
-| Dependencies | Each task in `tasks.md` has `Depends on: F<nnn>.<k>, …` (or `none`); the `deps` sensor rejects unknown tasks and cycles |
+| Dependencies | Each task in `dev/tasks.md` has `Depends on: F<nnn>.<k>, …` (or `none`); the `deps` sensor rejects unknown tasks and cycles |
 | Conflict guard | Two tasks touching the same module are serialised even without a declared dependency (module from the task's `R<n>`), unless the design marks them independent |
 | Scheduling | Ready tasks (all dependencies merged) start in parallel, up to the limit set at setup (AI-7) |
 | Isolation | One git worktree and one branch per task, created by the runner. Under branch policy A this happens only inside CI |
@@ -85,8 +85,8 @@ Runner: Claude Code headless (`claude -p`, with a permission mode and an allowed
 
 | Gate | Mechanism |
 |---|---|
-| PRD approval | Pull request touching `docs/product/` or `changes/*/proposal.md` needs the product CODEOWNER |
-| Design approval | Pull request touching `changes/*/design.md`, `delta/`, `docs/adr/` needs the architect CODEOWNER |
+| PRD approval | Pull request touching `docs/product/` or `changes/*/product/requirements.md` needs the product CODEOWNER |
+| Design approval | Pull request touching `changes/*/design.md`, `architect/delta/`, `docs/adr/` needs the architect CODEOWNER |
 | Merge | Branch protection on `main`: CI green, one human approval |
 | Production | GitHub environment `production` with required reviewers |
 
