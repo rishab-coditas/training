@@ -7,3 +7,7 @@ server/prisma/migrations
 package-lock.json
 *.md
 conversation-*.txt
+# written by factory commands
+.factory/factory.config.json
+.factory/baseline.json
+.claude/settings.json

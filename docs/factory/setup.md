@@ -24,33 +24,30 @@ The phases, who answers what, and the full question list (with IDs used througho
 | Module globs for checks; module and spec templates | ENG-4, ENG-9 |
 | `e2e/` and `infra/` skeletons | ENG-7, DEL-3, DEL-4 |
 
+`npm run factory:gen` generates three of these today: `docs/factory/setup-questions.md` (from the question bank), `CODEOWNERS` (TEAM-2) and the Claude Code session hooks in `.claude/settings.json` (AI-8). `check:trace` reads ENG-10. The rest is blueprint.
+
 ## Config example
 
-What this repository's config would hold. `TBD` marks questions not answered yet.
+Answers are stored by question ID. `source` is `detected` (by `factory:scan`, with its evidence) until a person confirms it, then `answered`. Secrets never appear: an answer names the environment variable that holds one (`secretEnv`), and `factory:validate` checks it is set. Part of this repository's config after a scan and two answers:
 
 ```json
 {
-  "org": { "name": "Visitor Registry", "delivery": "internal", "regulatedData": ["personal"], "hosting": "on-prem" },
-  "team": { "personas": ["pm", "ux", "architect", "dev", "qa", "devops", "security"], "gateOwners": "TBD", "agentPersonas": ["developer", "qa", "reviewer"] },
-  "process": { "method": "scrum", "sprintWeeks": 2, "estimate": "points", "wip": { "person": 2, "agent": 1 } },
-  "integrations": {
-    "pm": {
-      "tool": "proofhub",
-      "baseUrl": "https://<company>.proofhub.com/api/v3/",
-      "auth": { "type": "header", "header": "X-API-KEY", "secretEnv": "PM_API_KEY" },
-      "headers": { "User-Agent": "<app name> (<contact>)" },
-      "projectId": "TBD",
-      "capabilities": { "sprints": false, "webhooks": false, "customFields": true, "timeEntries": true },
-      "rateLimit": { "requests": 25, "perSeconds": 10 },
-      "stageMap": { "Backlog": "proposed", "Ready": "designed", "In progress": "building", "In review": "in-review", "QA": "verifying", "Done": "closed", "Blocked": "blocked" },
-      "fields": { "factoryId": "TBD" }
-    },
-    "transcripts": { "source": "TBD" },
-    "email": { "provider": "TBD", "secretEnv": "MAIL_CREDENTIALS" }
-  },
-  "engineering": { "host": "github", "layout": "monorepo", "moduleGlobs": ["server/src/modules/*", "client/src/modules/*"], "e2e": "playwright", "coverage": { "server/src/modules/allocation/allocation.engine.ts": 100 } },
-  "delivery": { "ci": "github-actions", "environments": ["dev", "preview", "production"], "deploy": "compose-vm", "runner": "self-hosted" },
-  "ai": { "tools": ["claude-code", "codex", "cursor"], "branchPolicy": "TBD", "attempts": 3 }
+  "answers": {
+    "ENG-1": { "value": "GitHub", "source": "detected", "evidence": "git remote host github.com", "at": "2026-12-16" },
+    "ENG-4": { "value": "client/src/modules/*, server/src/modules/*", "source": "detected", "evidence": "folders under src/modules", "at": "2026-12-16" },
+    "INT-1": { "value": "ProofHub", "source": "answered", "at": "2026-12-16" },
+    "INT-1a": {
+      "value": {
+        "baseUrl": "https://<company>.proofhub.com/api/v3/",
+        "projectId": "<id>",
+        "auth": { "header": "X-API-KEY", "secretEnv": "PM_API_KEY" },
+        "headers": { "User-Agent": "<app name> (<contact>)" },
+        "healthcheck": "me"
+      },
+      "source": "answered",
+      "at": "2026-12-16"
+    }
+  }
 }
 ```
 

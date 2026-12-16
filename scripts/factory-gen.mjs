@@ -1,51 +1,31 @@
-// Generates each AI tool's instruction files from .factory/.
-//   node scripts/factory-gen.mjs          write the files
-//   node scripts/factory-gen.mjs --check  fail if any generated file is missing, different or stale
+// Generates each AI tool's instruction files, and the files that follow from the setup answers, from .factory/.
+//   node scripts/factory-gen.mjs            write the files
+//   node scripts/factory-gen.mjs --preview  list what would be written or removed, write nothing
+//   node scripts/factory-gen.mjs --check    fail if any generated file is missing, different or stale
 import { existsSync, mkdirSync, readdirSync, readFileSync, rmSync, statSync, writeFileSync } from 'node:fs';
-import { dirname, join, relative } from 'node:path';
+import { dirname, join } from 'node:path';
+import { answer, loadConfig, loadQuestions, parseFrontmatter, root } from './lib/factory.mjs';
 
-const root = new URL('..', import.meta.url).pathname;
 const src = join(root, '.factory');
 const check = process.argv.includes('--check');
+const preview = process.argv.includes('--preview');
 const NOTICE = 'Generated from .factory/ by `npm run factory:gen`. Do not edit.';
 
 // Generated directories are owned entirely by this script; anything else in them is stale.
 const OWNED_DIRS = ['.claude/skills', '.claude/agents', '.agents/skills', '.cursor/rules'];
-const OWNED_FILES = ['AGENTS.md', 'CLAUDE.md'];
-
-function parse(path) {
-  const text = readFileSync(path, 'utf8');
-  const m = /^---\n([\s\S]*?)\n---\n?([\s\S]*)$/.exec(text);
-  if (!m) throw new Error(`${relative(root, path)}: missing frontmatter`);
-  const meta = {};
-  for (const line of m[1].split('\n')) {
-    const kv = /^(\w[\w-]*):\s*(.*)$/.exec(line);
-    if (!kv) throw new Error(`${relative(root, path)}: bad frontmatter line "${line}"`);
-    meta[kv[1]] = kv[2].trim();
-  }
-  for (const key of ['name', 'description']) {
-    if (!meta[key]) throw new Error(`${relative(root, path)}: frontmatter needs "${key}"`);
-  }
-  for (const [key, value] of Object.entries(meta)) {
-    // Values are written unquoted into YAML frontmatter, so keep them plain.
-    if (/: |\s#|^[\s'"&*!|>%@`[{]/.test(value)) {
-      throw new Error(`${relative(root, path)}: "${key}" must not contain ": " or " #" or start with a YAML symbol`);
-    }
-  }
-  return { meta, body: m[2].trim() };
-}
+const OWNED_FILES = ['AGENTS.md', 'CLAUDE.md', 'docs/factory/setup-questions.md'];
 
 const mdFiles = (dir) =>
   readdirSync(join(src, dir))
     .filter((f) => f.endsWith('.md'))
     .sort()
-    .map((f) => parse(join(src, dir, f)));
+    .map((f) => parseFrontmatter(join(src, dir, f)));
 
 const rules = mdFiles('rules');
 const roles = mdFiles('roles');
 const skills = readdirSync(join(src, 'skills'))
   .sort()
-  .map((d) => ({ dir: d, ...parse(join(src, 'skills', d, 'SKILL.md')) }));
+  .map((d) => ({ dir: d, ...parseFrontmatter(join(src, 'skills', d, 'SKILL.md')) }));
 for (const s of skills) {
   if (s.meta.name !== s.dir) throw new Error(`.factory/skills/${s.dir}: name must equal the folder name`);
 }
@@ -95,6 +75,94 @@ for (const r of rules) {
   out.set(`.cursor/rules/${r.meta.name}.mdc`, `${frontmatter(meta)}\n<!-- ${NOTICE} -->\n\n${r.body}\n`);
 }
 
+// The setup question list, readable, from its one source.
+const bank = loadQuestions();
+const cell = (v) => String(v ?? '—').replaceAll('|', '\\|');
+const questionDoc = [
+  `<!-- ${NOTICE} Source: .factory/setup/questions.json -->`,
+  '# Setup questions',
+  `${bank.questions.length} questions, asked in seven sessions by \`npm run factory:init\` (or answered with \`npm run factory:config -- set <ID> <value>\`). The journey around them is in [setup journey](setup-journey.md).`,
+  ...Object.entries(bank.sessions).flatMap(([n, who]) => [
+    `## Session ${n}: ${who}`,
+    ...Object.entries(bank.areas)
+      .filter(([, a]) => String(a.session) === n)
+      .flatMap(([code, a]) => [
+        `### ${code}: ${a.title}`,
+        [
+          '| ID | Question | Answer | Default | Detected from (brownfield) | Drives |',
+          '|---|---|---|---|---|---|',
+          ...bank.questions
+            .filter((q) => q.area === code)
+            .map((q) => {
+              const ans = q.options ? `${q.options.join(' · ')}${q.type === 'multi' ? ' (several)' : ''}` : q.hint;
+              const def = q.required ? '— (required)' : q.default;
+              return `| ${q.id} | ${cell(q.ask)} | ${cell(ans)} | ${cell(def)} | ${cell(q.detect)} | ${cell(q.drives)} |`;
+            }),
+        ].join('\n'),
+      ]),
+  ]),
+].join('\n\n');
+out.set('docs/factory/setup-questions.md', questionDoc + '\n');
+
+// Files that follow from setup answers. They exist only once the answer does.
+const config = loadConfig();
+const owners = answer(config, 'TEAM-2');
+if (owners && typeof owners === 'object') {
+  const path = answer(config, 'ENG-1') === 'GitHub' ? '.github/CODEOWNERS' : 'CODEOWNERS';
+  const line = (pattern, gate) => (owners[gate] ? `${pattern} ${owners[gate]}` : null);
+  out.set(
+    path,
+    [
+      `# ${NOTICE} Source: setup answer TEAM-2.`,
+      '# Later lines win. Merge approver for everything, then the gate owners for their documents.',
+      line('*', 'merge'),
+      line('/docs/product/', 'prd'),
+      line('/changes/*/product/', 'prd'),
+      line('/changes/*/ticket.md', 'prd'),
+      line('/docs/adr/', 'design'),
+      line('/docs/architecture/', 'design'),
+      line('/changes/*/architect/', 'design'),
+      line('/changes/*/ux/', 'design'),
+      line('/.factory/baseline.json', 'design'),
+    ]
+      .filter(Boolean)
+      .join('\n') + '\n',
+  );
+}
+
+const hooks = answer(config, 'AI-8');
+const tools = answer(config, 'AI-1') ?? [];
+if (Array.isArray(hooks) && hooks.length && tools.includes('Claude Code')) {
+  const settingsPath = '.claude/settings.json';
+  const current = existsSync(join(root, settingsPath))
+    ? JSON.parse(readFileSync(join(root, settingsPath), 'utf8'))
+    : {};
+  const gateChecks = [
+    hooks.includes('approval gates') && 'approvals',
+    hooks.includes('role write scope') && 'roles',
+  ].filter(Boolean);
+  const settingsHooks = {};
+  if (gateChecks.length) {
+    settingsHooks.PreToolUse = [
+      {
+        matcher: 'Write|Edit|MultiEdit|Bash',
+        hooks: [
+          { type: 'command', command: `node "$CLAUDE_PROJECT_DIR/scripts/factory/gate.mjs" ${gateChecks.join(' ')}` },
+        ],
+      },
+    ];
+  }
+  if (hooks.includes('sensors')) {
+    settingsHooks.PostToolUse = [
+      {
+        matcher: 'Write|Edit|MultiEdit',
+        hooks: [{ type: 'command', command: 'node "$CLAUDE_PROJECT_DIR/scripts/factory/sense.mjs" --hook' }],
+      },
+    ];
+  }
+  out.set(settingsPath, JSON.stringify({ ...current, hooks: settingsHooks }, null, 2) + '\n');
+}
+
 function existing() {
   const found = [];
   const walk = (rel) => {
@@ -123,6 +191,12 @@ if (check) {
     process.exit(1);
   }
   console.log(`factory:check ok: ${out.size} files match .factory/.`);
+} else if (preview) {
+  for (const [f] of differ) console.log(`${existsSync(join(root, f)) ? 'update' : 'create'}  ${f}`);
+  for (const f of stale) console.log(`remove  ${f}`);
+  console.log(
+    `\nfactory:gen preview: ${differ.length} to write, ${stale.length} to remove, ${out.size} generated in all. Nothing written.`,
+  );
 } else {
   for (const f of stale) rmSync(join(root, f));
   for (const [f, text] of differ) {

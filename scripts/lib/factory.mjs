@@ -1,0 +1,286 @@
+// Shared helpers for the factory commands. Node built-ins only.
+import { execFileSync } from 'node:child_process';
+import { appendFileSync, existsSync, mkdirSync, readdirSync, readFileSync, writeFileSync } from 'node:fs';
+import { dirname, join, relative } from 'node:path';
+
+export const root = new URL('../..', import.meta.url).pathname.replace(/\/$/, '');
+export const factoryDir = join(root, '.factory');
+export const changesDir = join(root, 'changes');
+export const archiveDir = join(changesDir, 'archive');
+export const configPath = join(factoryDir, 'factory.config.json');
+
+export const rel = (abs) => relative(root, abs);
+export const readJson = (path) => JSON.parse(readFileSync(path, 'utf8'));
+
+export function writeJson(path, value) {
+  mkdirSync(dirname(path), { recursive: true });
+  writeFileSync(path, JSON.stringify(value, null, 2) + '\n');
+}
+
+export function fail(message) {
+  console.error(message);
+  process.exit(1);
+}
+
+/** Positional arguments and `--flag value` / `--flag` options. */
+export function parseArgs(argv = process.argv.slice(2)) {
+  const positional = [];
+  const flags = {};
+  for (let i = 0; i < argv.length; i++) {
+    const a = argv[i];
+    if (!a.startsWith('--')) positional.push(a);
+    else if (argv[i + 1] !== undefined && !argv[i + 1].startsWith('--')) flags[a.slice(2)] = argv[++i];
+    else flags[a.slice(2)] = true;
+  }
+  return { positional, flags };
+}
+
+export function git(...args) {
+  try {
+    return execFileSync('git', args, { cwd: root, encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'] }).trim();
+  } catch {
+    return '';
+  }
+}
+
+/** YAML-ish frontmatter used by .factory rules, roles and skills: flat `key: value` lines. */
+export function parseFrontmatter(path) {
+  const text = readFileSync(path, 'utf8');
+  const m = /^---\n([\s\S]*?)\n---\n?([\s\S]*)$/.exec(text);
+  if (!m) throw new Error(`${rel(path)}: missing frontmatter`);
+  const meta = {};
+  for (const line of m[1].split('\n')) {
+    const kv = /^(\w[\w-]*):\s*(.*)$/.exec(line);
+    if (!kv) throw new Error(`${rel(path)}: bad frontmatter line "${line}"`);
+    meta[kv[1]] = kv[2].trim();
+  }
+  for (const key of ['name', 'description']) {
+    if (!meta[key]) throw new Error(`${rel(path)}: frontmatter needs "${key}"`);
+  }
+  for (const [key, value] of Object.entries(meta)) {
+    // Values are written unquoted into YAML frontmatter, so keep them plain.
+    if (/: |\s#|^[\s'"&*!|>%@`[{]/.test(value)) {
+      throw new Error(`${rel(path)}: "${key}" must not contain ": " or " #" or start with a YAML symbol`);
+    }
+  }
+  return { meta, body: m[2].trim() };
+}
+
+// ---------- setup questions and config ----------
+
+export const loadQuestions = () => readJson(join(factoryDir, 'setup', 'questions.json'));
+export const loadLayout = () => readJson(join(factoryDir, 'layout.json'));
+
+export function loadConfig() {
+  return existsSync(configPath) ? readJson(configPath) : { answers: {} };
+}
+
+export const saveConfig = (config) => writeJson(configPath, config);
+
+/** The answer's value, or undefined when the question is unanswered. */
+export function answer(config, id) {
+  return config.answers[id]?.value;
+}
+
+/** Throws when `value` is not a valid answer to question `q`. Returns the normalised value. */
+export function normaliseAnswer(q, value) {
+  const match = (v) => q.options.find((o) => o.toLowerCase() === String(v).trim().toLowerCase());
+  if (q.type === 'choice') {
+    const hit = match(value);
+    if (!hit) throw new Error(`${q.id}: "${value}" is not one of: ${q.options.join(' | ')}`);
+    return hit;
+  }
+  if (q.type === 'multi') {
+    const list = Array.isArray(value) ? value : String(value).split(',');
+    if (list.length === 1 && String(list[0]).trim().toLowerCase() === 'all') return [...q.options];
+    return list.map((v) => {
+      const hit = match(v);
+      if (!hit) throw new Error(`${q.id}: "${v}" is not one of: ${q.options.join(' | ')}`);
+      return hit;
+    });
+  }
+  if (typeof value === 'string' && !value.trim()) throw new Error(`${q.id}: empty answer`);
+  return value;
+}
+
+/** Parses a command-line answer: JSON when it parses as an object or array, otherwise the string. */
+export function parseAnswerText(text) {
+  const t = text.trim();
+  if (t.startsWith('{') || t.startsWith('[')) {
+    try {
+      return JSON.parse(t);
+    } catch {
+      /* not JSON: keep the text */
+    }
+  }
+  return t;
+}
+
+// ---------- changes ----------
+
+/** Absolute path of change F-<nnn> (in flight or archived), or null. */
+export function findChange(id) {
+  const m = /^F-?(\d{1,3})$/i.exec(id);
+  if (!m) fail(`"${id}" is not a change ID (F-001)`);
+  const prefix = `F-${m[1].padStart(3, '0')}-`;
+  for (const dir of [changesDir, archiveDir]) {
+    if (!existsSync(dir)) continue;
+    const hit = readdirSync(dir).find((d) => d.startsWith(prefix));
+    if (hit) return join(dir, hit);
+  }
+  return null;
+}
+
+export function requireChange(id) {
+  const dir = findChange(id);
+  if (!dir) fail(`No change folder for ${id} in changes/ or changes/archive/`);
+  return dir;
+}
+
+export const changeId = (dir) => /F-\d{3}/.exec(dir.split('/').pop())[0];
+
+export function listChanges({ archived = false } = {}) {
+  const dirs = [changesDir, ...(archived ? [archiveDir] : [])];
+  return dirs
+    .filter(existsSync)
+    .flatMap((d) =>
+      readdirSync(d)
+        .filter((n) => /^F-\d{3}-/.test(n))
+        .map((n) => join(d, n)),
+    )
+    .sort();
+}
+
+/** `**Field:** value` lines in ticket.md. */
+export function readTicket(dir) {
+  const path = join(dir, 'ticket.md');
+  const text = existsSync(path) ? readFileSync(path, 'utf8') : '';
+  const field = (name) => new RegExp(`^\\*\\*${name}:\\*\\*\\s*(.*)$`, 'm').exec(text)?.[1].trim() ?? '';
+  return { path, text, lane: field('Lane'), tier: field('Tier').split(' ')[0], state: field('State') };
+}
+
+export function setTicketField(dir, name, value) {
+  const path = join(dir, 'ticket.md');
+  const text = readFileSync(path, 'utf8');
+  const re = new RegExp(`^\\*\\*${name}:\\*\\*.*$`, 'm');
+  if (!re.test(text)) fail(`${rel(path)} has no **${name}:** line`);
+  writeFileSync(path, text.replace(re, `**${name}:** ${value}`));
+}
+
+// ---------- audit log ----------
+
+export function actor() {
+  if (process.env.FACTORY_ROLE) {
+    return { kind: 'agent', role: process.env.FACTORY_ROLE, tool: process.env.FACTORY_TOOL ?? 'unknown' };
+  }
+  // The author name git would use, with the email cut off: the log never holds an email.
+  const name = git('var', 'GIT_AUTHOR_IDENT').replace(/\s*<.*$/, '');
+  return { kind: 'human', name: name || 'unknown' };
+}
+
+export function appendEvent(dir, event, data = {}) {
+  const path = join(dir, 'audit', 'events.jsonl');
+  mkdirSync(dirname(path), { recursive: true });
+  const line = { ts: new Date().toISOString(), change: changeId(dir), event, actor: actor(), data };
+  appendFileSync(path, JSON.stringify(line) + '\n');
+  return line;
+}
+
+export function readEvents(dir) {
+  const path = join(dir, 'audit', 'events.jsonl');
+  if (!existsSync(path)) return [];
+  return readFileSync(path, 'utf8')
+    .split('\n')
+    .filter(Boolean)
+    .map((l) => JSON.parse(l));
+}
+
+/** Gates approved for a change, from approval events (a later rejection cancels). */
+export function approvals(dir) {
+  const granted = new Map();
+  for (const e of readEvents(dir)) {
+    if (e.event === 'approval.granted') granted.set(e.data.gate, e);
+    if (e.event === 'approval.rejected') granted.delete(e.data.gate);
+  }
+  return granted;
+}
+
+// ---------- markdown ----------
+
+/** `## Heading` sections of a markdown text: [{ heading, body }]. */
+export function sections(text) {
+  const out = [];
+  for (const part of text.split(/^## /m).slice(1)) {
+    const nl = part.indexOf('\n');
+    out.push({ heading: (nl === -1 ? part : part.slice(0, nl)).trim(), body: nl === -1 ? '' : part.slice(nl + 1) });
+  }
+  return out;
+}
+
+/** True when a section body has content beyond comments, blank lines and an empty table header. */
+export function hasContent(body) {
+  const lines = body
+    .replace(/<!--[\s\S]*?-->/g, '')
+    .split('\n')
+    .map((l) => l.trim())
+    .filter(Boolean)
+    .filter((l) => !/^\|[\s|:-]*\|$/.test(l));
+  const tableHeader = lines.length === 1 && lines[0].startsWith('|');
+  return lines.length > 0 && !tableHeader;
+}
+
+/** Tasks in dev/tasks.md: `- [x] **F001.2** … Depends on: F001.1, F001.3.` */
+export function parseTasks(text) {
+  const tasks = [];
+  for (const line of text.split('\n')) {
+    const m = /^- \[( |x)\] \*\*(F\d{3}\.\d+)\*\*(.*)$/.exec(line);
+    if (!m) continue;
+    const deps = /Depends on:(.*)$/.exec(m[3])?.[1].match(/F\d{3}\.\d+/g) ?? [];
+    tasks.push({ id: m[2], done: m[1] === 'x', text: m[3].trim(), deps, requirements: m[3].match(/\bR\d+\b/g) ?? [] });
+  }
+  return tasks;
+}
+
+/** Topological layers of tasks; throws on unknown dependencies or cycles. */
+export function taskLayers(tasks) {
+  const ids = new Set(tasks.map((t) => t.id));
+  for (const t of tasks) {
+    for (const d of t.deps) if (!ids.has(d)) throw new Error(`${t.id} depends on unknown task ${d}`);
+  }
+  const layers = [];
+  const placed = new Set();
+  while (placed.size < tasks.length) {
+    const layer = tasks.filter((t) => !placed.has(t.id) && t.deps.every((d) => placed.has(d)));
+    if (!layer.length) {
+      throw new Error(
+        `dependency cycle among ${tasks
+          .filter((t) => !placed.has(t.id))
+          .map((t) => t.id)
+          .join(', ')}`,
+      );
+    }
+    layer.forEach((t) => placed.add(t.id));
+    layers.push(layer);
+  }
+  return layers;
+}
+
+export function stateIndex(layout, state) {
+  const i = layout.states.indexOf(state);
+  if (i === -1) fail(`Unknown state "${state}". States: ${layout.states.join(', ')}`);
+  return i;
+}
+
+/** Files a change must have for its lane and tier, from .factory/layout.json. */
+export function requiredFiles(layout, { lane, tier, ui = false, highRisk = false }) {
+  const laneRule = layout.lanes[lane] ?? {};
+  if (laneRule.only) return [...laneRule.only];
+  const t = layout.tiers[tier];
+  if (!t) return ['ticket.md'];
+  const files = new Set(t.files);
+  if (ui) (t.ifUi ?? []).forEach((f) => files.add(f));
+  if (highRisk || lane === 'security-patch') (t.ifHighRisk ?? []).forEach((f) => files.add(f));
+  (laneRule.add ?? []).forEach((f) => files.add(f));
+  (laneRule.drop ?? []).forEach((f) => files.delete(f));
+  return [...files];
+}

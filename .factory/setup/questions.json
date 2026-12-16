@@ -1,0 +1,760 @@
+{
+  "areas": {
+    "ORG": {
+      "title": "organisation and product",
+      "session": 1
+    },
+    "TEAM": {
+      "title": "people and roles",
+      "session": 2
+    },
+    "PROC": {
+      "title": "process",
+      "session": 2
+    },
+    "INT": {
+      "title": "integrations",
+      "session": 3
+    },
+    "ENG": {
+      "title": "engineering",
+      "session": 4
+    },
+    "SKILL": {
+      "title": "skills",
+      "session": 4
+    },
+    "DEL": {
+      "title": "delivery",
+      "session": 5
+    },
+    "SEC": {
+      "title": "security and compliance",
+      "session": 6
+    },
+    "AI": {
+      "title": "agents and autonomy",
+      "session": 7
+    }
+  },
+  "sessions": {
+    "1": "Sponsor",
+    "2": "PM / scrum master",
+    "3": "PM and DevOps",
+    "4": "Tech lead / architect",
+    "5": "DevOps",
+    "6": "Security",
+    "7": "Tech lead with the sponsor"
+  },
+  "questions": [
+    {
+      "id": "ORG-1",
+      "area": "ORG",
+      "session": 1,
+      "ask": "Product name and its purpose in one sentence?",
+      "type": "text",
+      "hint": "text",
+      "required": true,
+      "detect": "README heading, `package.json` description",
+      "drives": "README, BRD header, project rule"
+    },
+    {
+      "id": "ORG-2",
+      "area": "ORG",
+      "session": 1,
+      "ask": "Delivery model?",
+      "type": "choice",
+      "options": ["product", "client project (fixed bid)", "client project (T&M)", "internal"],
+      "default": "product",
+      "drives": "Report audiences, client-report gate"
+    },
+    {
+      "id": "ORG-3",
+      "area": "ORG",
+      "session": 1,
+      "ask": "Who outside the team receives status reports?",
+      "type": "text",
+      "hint": "roles and emails (stored outside git)",
+      "default": "none",
+      "drives": "DSR audiences"
+    },
+    {
+      "id": "ORG-4",
+      "area": "ORG",
+      "session": 1,
+      "ask": "Which regulated data does the product hold?",
+      "type": "multi",
+      "options": ["none", "personal", "health", "payment", "other"],
+      "default": "personal",
+      "detect": "Schema fields (names, emails, phones)",
+      "drives": "NFR seeds, security docs, required scans"
+    },
+    {
+      "id": "ORG-5",
+      "area": "ORG",
+      "session": 1,
+      "ask": "Where must it run?",
+      "type": "text",
+      "hint": "cloud · on-prem · hybrid; data residency region",
+      "default": "cloud",
+      "detect": "Compose, IaC, deploy docs",
+      "drives": "Hosting ADR, infra layout, CI runner placement"
+    },
+    {
+      "id": "ORG-6",
+      "area": "ORG",
+      "session": 1,
+      "ask": "New product or existing codebase?",
+      "type": "choice",
+      "options": ["greenfield", "brownfield"],
+      "required": true,
+      "detect": "Code present in the repository",
+      "drives": "Brownfield adds the scan and baseline phases"
+    },
+    {
+      "id": "ORG-7",
+      "area": "ORG",
+      "session": 1,
+      "ask": "Where do existing requirements live, if anywhere?",
+      "type": "multi",
+      "options": ["repository docs", "wiki", "tickets", "people's heads"],
+      "detect": "`docs/`, wiki links in README",
+      "drives": "Sources for drafting the first specs and PRD"
+    },
+    {
+      "id": "TEAM-1",
+      "area": "TEAM",
+      "session": 2,
+      "ask": "Which personas does the team have?",
+      "type": "multi",
+      "options": ["PM", "scrum master", "BA", "UX", "architect", "dev", "QA", "DevOps", "security"],
+      "default": "all",
+      "drives": "Roles enabled, `docs/` folders, skills"
+    },
+    {
+      "id": "TEAM-2",
+      "area": "TEAM",
+      "session": 2,
+      "ask": "Who owns each human gate: PRD, design, merge, production?",
+      "type": "text",
+      "hint": "JSON: {\"prd\": \"@group\", \"design\": \"@group\", \"merge\": \"@group\", \"production\": \"@group\"}",
+      "required": true,
+      "detect": "`CODEOWNERS`",
+      "drives": "`CODEOWNERS` (generated), environment reviewers"
+    },
+    {
+      "id": "TEAM-3",
+      "area": "TEAM",
+      "session": 2,
+      "ask": "Where is the roster kept?",
+      "type": "choice",
+      "options": ["PM tool people", "HR system", "private file outside git"],
+      "default": "PM tool",
+      "drives": "Roster adapter"
+    },
+    {
+      "id": "TEAM-4",
+      "area": "TEAM",
+      "session": 2,
+      "ask": "Working days, hours per day, time zones, holiday calendar?",
+      "type": "text",
+      "hint": "per team or person",
+      "default": "Mon–Fri, 8 h, one zone",
+      "drives": "Capacity engine"
+    },
+    {
+      "id": "TEAM-5",
+      "area": "TEAM",
+      "session": 2,
+      "ask": "Where does leave come from?",
+      "type": "choice",
+      "options": ["HR system", "calendar", "manual"],
+      "default": "manual",
+      "drives": "Leave adapter"
+    },
+    {
+      "id": "TEAM-6",
+      "area": "TEAM",
+      "session": 2,
+      "ask": "Which personas may agents act as?",
+      "type": "multi",
+      "options": ["developer", "QA", "UX", "DevOps", "scrum master", "reviewer"],
+      "default": "developer, QA, reviewer",
+      "drives": "`agent-ok` policy, picker"
+    },
+    {
+      "id": "PROC-1",
+      "area": "PROC",
+      "session": 2,
+      "ask": "Method?",
+      "type": "choice",
+      "options": ["Scrum", "Kanban", "Scrumban"],
+      "default": "Scrum",
+      "detect": "PM tool (after INT-1)",
+      "drives": "Sprints or continuous flow"
+    },
+    {
+      "id": "PROC-2",
+      "area": "PROC",
+      "session": 2,
+      "ask": "Sprint length and start day?",
+      "type": "text",
+      "hint": "weeks, weekday",
+      "default": "2 weeks, Monday",
+      "detect": "PM tool sprints, if native",
+      "drives": "Sprint calendar, capacity window"
+    },
+    {
+      "id": "PROC-3",
+      "area": "PROC",
+      "session": 2,
+      "ask": "Which ceremonies, and when?",
+      "type": "text",
+      "hint": "planning · stand-up · grooming · review · retro, with times",
+      "default": "all",
+      "drives": "Transcript triggers, DSR schedule"
+    },
+    {
+      "id": "PROC-4",
+      "area": "PROC",
+      "session": 2,
+      "ask": "Estimation unit?",
+      "type": "choice",
+      "options": ["story points", "hours", "T-shirt", "none"],
+      "default": "story points",
+      "detect": "PM tool estimate field",
+      "drives": "Ticket fields, capacity maths"
+    },
+    {
+      "id": "PROC-5",
+      "area": "PROC",
+      "session": 2,
+      "ask": "Additions to Definition of Ready and Done?",
+      "type": "text",
+      "hint": "list",
+      "default": "the factory's",
+      "drives": "Grooming checks, close gate"
+    },
+    {
+      "id": "PROC-6",
+      "area": "PROC",
+      "session": 2,
+      "ask": "Ticket types and workflow status names?",
+      "type": "text",
+      "hint": "list, mapped to [change states](architecture.md#change-state)",
+      "default": "Backlog, Ready, In progress, In review, QA, Done, Blocked",
+      "detect": "PM tool workflow",
+      "drives": "Stage map"
+    },
+    {
+      "id": "PROC-7",
+      "area": "PROC",
+      "session": 2,
+      "ask": "Which lanes?",
+      "type": "multi",
+      "options": ["feature", "bug", "ops", "refactor", "security patch", "PoC"],
+      "default": "all",
+      "drives": "`changes/` layout, `lane` sensor"
+    },
+    {
+      "id": "PROC-8",
+      "area": "PROC",
+      "session": 2,
+      "ask": "WIP limit per person and per agent?",
+      "type": "text",
+      "hint": "numbers",
+      "default": "2 / 1",
+      "drives": "Picker"
+    },
+    {
+      "id": "PROC-9",
+      "area": "PROC",
+      "session": 2,
+      "ask": "DSR: collect time, send time, reply window, audience per role?",
+      "type": "text",
+      "hint": "times, roles",
+      "default": "09:30, 10:30, 60 min; dev and QA → lead, lead → manager",
+      "drives": "Scheduler, DSR templates"
+    },
+    {
+      "id": "PROC-10",
+      "area": "PROC",
+      "session": 2,
+      "ask": "Complexity score: signal weights and tier thresholds?",
+      "type": "text",
+      "hint": "points per signal; score bands",
+      "default": "as in [journey](journey.md#complexity-score): 0–2 small, 3–5 medium, 6+ large",
+      "drives": "`proc-triage-change`"
+    },
+    {
+      "id": "PROC-11",
+      "area": "PROC",
+      "session": 2,
+      "ask": "Files and human gates per tier?",
+      "type": "text",
+      "hint": "per tier",
+      "default": "as in [journey](journey.md#files-and-gates-per-tier)",
+      "drives": "`.factory/layout.json` tiers"
+    },
+    {
+      "id": "INT-1",
+      "area": "INT",
+      "session": 3,
+      "ask": "PM tool?",
+      "type": "choice",
+      "options": ["ProofHub", "Jira", "Linear", "Azure Boards", "ClickUp", "Asana", "GitHub Projects", "other"],
+      "required": true,
+      "drives": "PM adapter, bootstrap plan"
+    },
+    {
+      "id": "INT-1a",
+      "area": "INT",
+      "session": 3,
+      "ask": "PM tool base URL, project or board ID, auth (API key header · OAuth · token) and secret name?",
+      "type": "text",
+      "hint": "JSON: {\"baseUrl\": \"...\", \"projectId\": \"...\", \"auth\": {\"header\": \"X-API-KEY\", \"secretEnv\": \"PM_API_KEY\"}, \"headers\": {}, \"healthcheck\": \"<path for one read-only GET>\"}",
+      "drives": "Adapter endpoint config"
+    },
+    {
+      "id": "INT-1b",
+      "area": "INT",
+      "session": 3,
+      "ask": "Does it have native sprints, webhooks, custom fields, time entries? Rate limit?",
+      "type": "text",
+      "hint": "yes/no each; numbers",
+      "default": "checked by the validate step where the API allows",
+      "detect": "Probed by the validate step",
+      "drives": "Sprint convention, sync mode"
+    },
+    {
+      "id": "INT-2",
+      "area": "INT",
+      "session": 3,
+      "ask": "Meeting transcripts come from?",
+      "type": "choice",
+      "options": ["Google Meet", "Teams", "Zoom", "notes connector", "upload", "none"],
+      "default": "upload",
+      "drives": "Transcript adapter"
+    },
+    {
+      "id": "INT-3",
+      "area": "INT",
+      "session": 3,
+      "ask": "Email for DSRs?",
+      "type": "text",
+      "hint": "Gmail API · Microsoft Graph · SMTP/IMAP; service mailbox",
+      "drives": "Mail adapter"
+    },
+    {
+      "id": "INT-4",
+      "area": "INT",
+      "session": 3,
+      "ask": "Chat for approvals and blockers?",
+      "type": "choice",
+      "options": ["Slack", "Teams", "Google Chat", "none"],
+      "default": "none",
+      "drives": "Notification adapter"
+    },
+    {
+      "id": "INT-5",
+      "area": "INT",
+      "session": 3,
+      "ask": "Calendar?",
+      "type": "choice",
+      "options": ["Google", "Outlook", "none"],
+      "default": "none",
+      "drives": "Ceremony times, leave"
+    },
+    {
+      "id": "INT-6",
+      "area": "INT",
+      "session": 3,
+      "ask": "HR or leave system?",
+      "type": "choice",
+      "options": ["Zoho People", "BambooHR", "other", "none"],
+      "default": "none",
+      "drives": "Leave adapter"
+    },
+    {
+      "id": "INT-7",
+      "area": "INT",
+      "session": 3,
+      "ask": "Design tool?",
+      "type": "choice",
+      "options": ["Figma", "other", "none"],
+      "default": "none",
+      "detect": "Figma links in docs",
+      "drives": "UX links"
+    },
+    {
+      "id": "INT-8",
+      "area": "INT",
+      "session": 3,
+      "ask": "Where do BRD, PRD and ADRs live?",
+      "type": "choice",
+      "options": ["repository", "Confluence", "Notion", "Google Docs (mirrored from the repo)"],
+      "default": "repository",
+      "detect": "`docs/` present",
+      "drives": "Docs location, mirror job"
+    },
+    {
+      "id": "INT-9",
+      "area": "INT",
+      "session": 3,
+      "ask": "Time tracking?",
+      "type": "choice",
+      "options": ["PM tool", "separate tool", "none"],
+      "default": "PM tool",
+      "drives": "Actuals for capacity"
+    },
+    {
+      "id": "ENG-1",
+      "area": "ENG",
+      "session": 4,
+      "ask": "Repository host?",
+      "type": "choice",
+      "options": ["GitHub", "GitLab", "Bitbucket", "Azure Repos"],
+      "default": "GitHub",
+      "required": true,
+      "detect": "git remote URL",
+      "drives": "CI dialect, branch protection, CODEOWNERS format"
+    },
+    {
+      "id": "ENG-2",
+      "area": "ENG",
+      "session": 4,
+      "ask": "Layout?",
+      "type": "choice",
+      "options": ["monorepo with workspaces", "one repo per service"],
+      "default": "monorepo",
+      "detect": "Workspaces in `package.json`, `pnpm-workspace.yaml`, several services",
+      "drives": "Module discovery"
+    },
+    {
+      "id": "ENG-3",
+      "area": "ENG",
+      "session": 4,
+      "ask": "Stack per tier: front end, API, database, jobs, language versions?",
+      "type": "text",
+      "hint": "values",
+      "detect": "Dependencies, lockfiles, Dockerfiles",
+      "drives": "Code rules, module anatomy, stack ADRs"
+    },
+    {
+      "id": "ENG-4",
+      "area": "ENG",
+      "session": 4,
+      "ask": "Where do modules live?",
+      "type": "text",
+      "hint": "glob paths",
+      "default": "`*/src/modules/*`",
+      "detect": "Folder patterns such as `src/modules/*`",
+      "drives": "`check-trace`, `check-modules`"
+    },
+    {
+      "id": "ENG-5",
+      "area": "ENG",
+      "session": 4,
+      "ask": "Package manager and runtime version file?",
+      "type": "text",
+      "hint": "npm · pnpm · yarn · pip · maven · …; `.nvmrc` etc.",
+      "default": "from the repo",
+      "detect": "Lockfile, `.nvmrc`, `.tool-versions`",
+      "drives": "CI setup steps"
+    },
+    {
+      "id": "ENG-6",
+      "area": "ENG",
+      "session": 4,
+      "ask": "API style and contract location?",
+      "type": "text",
+      "hint": "REST + zod · OpenAPI · GraphQL · gRPC; path",
+      "default": "from the repo",
+      "detect": "zod schemas, OpenAPI files",
+      "drives": "Contract rule"
+    },
+    {
+      "id": "ENG-7",
+      "area": "ENG",
+      "session": 4,
+      "ask": "Test tools per layer: unit, integration/DB, e2e?",
+      "type": "text",
+      "hint": "e.g. Vitest · Playwright",
+      "default": "Playwright for e2e",
+      "detect": "Test configs (`vitest.config.*`, `playwright.config.*`)",
+      "drives": "Test strategy, scaffolds"
+    },
+    {
+      "id": "ENG-8",
+      "area": "ENG",
+      "session": 4,
+      "ask": "Coverage gates: which paths, which thresholds?",
+      "type": "text",
+      "hint": "paths, %",
+      "default": "core engine 100%",
+      "detect": "Coverage thresholds in test config",
+      "drives": "Test config"
+    },
+    {
+      "id": "ENG-9",
+      "area": "ENG",
+      "session": 4,
+      "ask": "Requirement ID scheme?",
+      "type": "text",
+      "hint": "default or custom prefixes",
+      "default": "BR, PR, NFR, R, ADR, F, G",
+      "detect": "ID patterns already in docs (`R12`, `REQ-3`)",
+      "drives": "`check-trace`, templates"
+    },
+    {
+      "id": "ENG-10",
+      "area": "ENG",
+      "session": 4,
+      "ask": "Traceability: strict (lint fails when a requirement has no test) or advisory (gaps reported for approval)?",
+      "type": "choice",
+      "options": ["strict", "advisory"],
+      "default": "strict",
+      "drives": "`check-trace`, `untested` sensor"
+    },
+    {
+      "id": "ENG-11",
+      "area": "ENG",
+      "session": 4,
+      "ask": "Turn gates on strict now, or ratchet from a baseline?",
+      "type": "choice",
+      "options": ["strict", "ratchet"],
+      "default": "greenfield: strict; brownfield: ratchet",
+      "drives": "Gate config: existing gaps accepted, numbers may only improve"
+    },
+    {
+      "id": "SKILL-1",
+      "area": "SKILL",
+      "session": 4,
+      "ask": "Which skill layers to enable?",
+      "type": "multi",
+      "options": ["process", "PM", "role", "domain", "recipe", "quality", "ops", "stack", "knowledge", "meta"],
+      "default": "all",
+      "drives": "Generated skills ([skills](skills.md))"
+    },
+    {
+      "id": "SKILL-2",
+      "area": "SKILL",
+      "session": 4,
+      "ask": "Which stack skills to install?",
+      "type": "text",
+      "hint": "from the kit library",
+      "default": "from ENG-3, ENG-7",
+      "detect": "From ENG-3",
+      "drives": "`stack-*` skills"
+    },
+    {
+      "id": "SKILL-3",
+      "area": "SKILL",
+      "session": 4,
+      "ask": "Split thresholds: co-change, changes per sprint, touch count, overlap?",
+      "type": "text",
+      "hint": "numbers",
+      "default": "30%, 2, 3, 30%",
+      "drives": "`meta-mine-skills`"
+    },
+    {
+      "id": "SKILL-4",
+      "area": "SKILL",
+      "session": 4,
+      "ask": "Eval pass rate a skill needs to merge?",
+      "type": "text",
+      "hint": "%",
+      "default": "80%",
+      "drives": "`meta-eval-skill` gate"
+    },
+    {
+      "id": "DEL-1",
+      "area": "DEL",
+      "session": 5,
+      "ask": "CI provider?",
+      "type": "choice",
+      "options": ["GitHub Actions", "GitLab CI", "Azure Pipelines", "Jenkins"],
+      "default": "matches ENG-1",
+      "detect": "`.github/workflows`, `.gitlab-ci.yml`, `azure-pipelines.yml`",
+      "drives": "Workflow files"
+    },
+    {
+      "id": "DEL-2",
+      "area": "DEL",
+      "session": 5,
+      "ask": "Environments and where each runs?",
+      "type": "multi",
+      "options": ["dev", "preview", "staging", "production"],
+      "default": "dev, preview, production",
+      "detect": "Env files, Compose overrides",
+      "drives": "Environments doc, pipelines"
+    },
+    {
+      "id": "DEL-3",
+      "area": "DEL",
+      "session": 5,
+      "ask": "Deploy target and runner location?",
+      "type": "text",
+      "hint": "Compose on VM · Kubernetes · serverless · PaaS; hosted or self-hosted runner",
+      "default": "from ORG-5",
+      "detect": "Dockerfile, Compose, Kubernetes manifests",
+      "drives": "`deploy` pipeline, infra layout, runner ADR"
+    },
+    {
+      "id": "DEL-4",
+      "area": "DEL",
+      "session": 5,
+      "ask": "Infrastructure as code?",
+      "type": "choice",
+      "options": ["Terraform", "Helm", "Compose", "none"],
+      "default": "Compose",
+      "detect": "`terraform/`, `helm/`, Compose",
+      "drives": "`infra/` skeleton"
+    },
+    {
+      "id": "DEL-5",
+      "area": "DEL",
+      "session": 5,
+      "ask": "Release cadence and approver?",
+      "type": "text",
+      "hint": "per sprint · continuous; person",
+      "default": "per sprint; TEAM-2 owner",
+      "drives": "Release gate"
+    },
+    {
+      "id": "DEL-6",
+      "area": "DEL",
+      "session": 5,
+      "ask": "Logs, metrics, alerts, incident channel?",
+      "type": "text",
+      "hint": "tools",
+      "detect": "Logging and metrics libraries",
+      "drives": "Ops docs, feedback stage"
+    },
+    {
+      "id": "DEL-7",
+      "area": "DEL",
+      "session": 5,
+      "ask": "Secrets manager?",
+      "type": "choice",
+      "options": ["CI secrets", "Vault", "cloud KMS"],
+      "default": "CI secrets",
+      "detect": "Secret references in CI files",
+      "drives": "Secret references"
+    },
+    {
+      "id": "SEC-1",
+      "area": "SEC",
+      "session": 6,
+      "ask": "Required scans?",
+      "type": "multi",
+      "options": ["SAST", "dependencies", "secrets", "containers"],
+      "default": "all",
+      "detect": "Scan steps in existing CI",
+      "drives": "CI steps"
+    },
+    {
+      "id": "SEC-2",
+      "area": "SEC",
+      "session": 6,
+      "ask": "Retention for transcripts, emails and drafts the PM agents process?",
+      "type": "text",
+      "hint": "days",
+      "default": "30",
+      "drives": "PM service store"
+    },
+    {
+      "id": "SEC-3",
+      "area": "SEC",
+      "session": 6,
+      "ask": "Who approves new agent or integration credentials?",
+      "type": "text",
+      "hint": "person",
+      "default": "TEAM-2 production owner",
+      "drives": "Credential runbook"
+    },
+    {
+      "id": "AI-1",
+      "area": "AI",
+      "session": 7,
+      "ask": "Which AI coding tools does the team use?",
+      "type": "multi",
+      "options": ["Claude Code", "Codex", "Cursor", "other"],
+      "default": "all",
+      "required": true,
+      "detect": "`CLAUDE.md`, `AGENTS.md`, `.cursor/`",
+      "drives": "Generator targets"
+    },
+    {
+      "id": "AI-2",
+      "area": "AI",
+      "session": 7,
+      "ask": "Which models, and what may be sent to them (code, transcripts, emails)?",
+      "type": "text",
+      "hint": "per data type",
+      "default": "code yes; transcripts and email after approval",
+      "drives": "Allowed integrations, redaction"
+    },
+    {
+      "id": "AI-3",
+      "area": "AI",
+      "session": 7,
+      "ask": "Autonomy level per stage?",
+      "type": "text",
+      "hint": "L0–L5 per stage",
+      "default": "the [feasibility](feasibility.md#per-stage) targets",
+      "drives": "Gates, approvals"
+    },
+    {
+      "id": "AI-4",
+      "area": "AI",
+      "session": 7,
+      "ask": "Where may agents create branches and push?",
+      "type": "choice",
+      "options": ["A: only inside CI", "B: `agent/*` branches from anywhere"],
+      "default": "A",
+      "required": true,
+      "drives": "Runner permissions, rules"
+    },
+    {
+      "id": "AI-5",
+      "area": "AI",
+      "session": 7,
+      "ask": "Budget per run and per change; attempts before escalation?",
+      "type": "text",
+      "hint": "spend, turns, count",
+      "default": "3 attempts",
+      "drives": "Runner limits"
+    },
+    {
+      "id": "AI-6",
+      "area": "AI",
+      "session": 7,
+      "ask": "Where does the headless runner run?",
+      "type": "choice",
+      "options": ["CI", "a server", "developer machines only"],
+      "default": "CI",
+      "drives": "`factory` pipeline"
+    },
+    {
+      "id": "AI-7",
+      "area": "AI",
+      "session": 7,
+      "ask": "How many independent tasks may run in parallel?",
+      "type": "text",
+      "hint": "number",
+      "default": "3",
+      "drives": "Runner worktree pool"
+    },
+    {
+      "id": "AI-8",
+      "area": "AI",
+      "session": 7,
+      "ask": "Which session hooks to install, in tools that support them?",
+      "type": "multi",
+      "default": "all",
+      "drives": "`.claude/settings.json` hooks (generated)",
+      "options": ["approval gates", "sensors", "role write scope"]
+    }
+  ]
+}

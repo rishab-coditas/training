@@ -58,7 +58,7 @@ Every recipe below with a "touch" reason comes from this pattern.
 | `proc-triage-change` | Complexity score, tier, rescore after design | Frequency: every ticket |
 | `proc-write-proposal` | Proposal with BR/PR and acceptance criteria | Frequency: every feature |
 | `proc-write-design` | Design, deltas, contract, ADR need | Frequency |
-| `proc-plan-tasks` | `tasks.md` with dependencies, `test-plan.md` | Frequency |
+| `proc-plan-tasks` | `dev/tasks.md` with dependencies, `qa/test.md` | Frequency |
 | `proc-implement-task` ✓ | One task, test first, all gates | Frequency: highest |
 | `proc-fix-bug` ✓ | Bug lane | Frequency |
 | `proc-refactor` | Refactor lane: no behaviour change | Lane |
@@ -192,4 +192,4 @@ This repository's history (39 commits, mostly large build commits) is too short 
 
 ## Setup
 
-Layers, stack skills, thresholds and the eval pass rate are setup questions SKILL-1 to SKILL-4 in [setup journey](setup-journey.md#skill-skills).
+Layers, stack skills, thresholds and the eval pass rate are setup questions SKILL-1 to SKILL-4 in [setup questions](setup-questions.md#skill-skills).
