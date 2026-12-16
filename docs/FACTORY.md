@@ -111,6 +111,17 @@ Lanes (feature, bug, ops, refactor, security patch, PoC) decide which stages run
 
 Every gate is a command (`npm run lint`, `npm test`, `npm run factory:sense`, …). Hooks may call those commands for early feedback and in-session approval gates, but CI or the platform always enforces the same rule again, because hooks are not portable between tools. See [controls](factory/controls.md). A new tool means a new block in `scripts/factory-gen.mjs`, not new hand-written files.
 
+## Pending
+
+Built pieces wait on these. Each row says what unblocks it.
+
+| Item | Blocked by | Unblocks when | Roadmap |
+|---|---|---|---|
+| PM layer: adapter, meeting → tickets, capacity, DSRs | No PM tool, credentials or adapter design | [ADR-009](adr/ADR-009-pm-tool-integration.md) accepted and INT-1 answered | 10 |
+| Headless runner and parallel worktrees | Branch and push policy for agents | [ADR-008](adr/ADR-008-agent-branch-and-push-policy.md) accepted (AI-4) | 8 |
+| `check-modules` (module boundaries) | No `module.json` manifests in the 16 modules | Module migration writes them | 3 |
+| End-to-end journeys | No browser test tool | [ADR-010](adr/ADR-010-playwright-e2e.md) accepted | 5 |
+
 ## Roadmap
 
 What turns this blueprint into a running factory, in order. Each step is a change through `changes/`.

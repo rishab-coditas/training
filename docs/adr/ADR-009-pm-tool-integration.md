@@ -1,0 +1,18 @@
+# ADR-009: PM-tool integration through one adapter
+
+**Status:** Proposed
+
+## Context
+The PM layer (roadmap step 10) turns meeting transcripts into tickets, syncs change states, plans capacity and sends daily status reports. It must call a PM tool, a transcript source and a mail service. Setup questions INT-1 to INT-5 choose them; none is answered. NFR-1 forbids cloud dependencies at **runtime** of the product. The PM layer is development tooling that runs on the factory runner, never inside the product, so a hosted PM tool does not break NFR-1.
+
+## Decision
+To be decided by the PM with DevOps. Proposed: one adapter interface (`listTickets`, `upsertTicket`, `setStage`, `addComment`, `logTime`) with one implementation per tool, chosen by INT-1. Endpoints and the credential's environment variable come from the setup answers (`factory:validate --probe` checks them). The adapter runs on the runner only.
+
+## Alternatives considered
+- **Calling each tool's API from the skills directly.** Faster to start; every skill then knows every tool, and changing tool means rewriting skills.
+- **An MCP server per tool.** Works only in tools that support MCP; the runner and CI would still need a second path.
+
+## Consequences
+- Needs: the PM tool, a bot user and API credential, and a test project to bootstrap against.
+- ProofHub has no sprint object and no webhooks: sprints map to task lists, and sync polls within its 25 requests per 10 seconds.
+- The PM-tool bootstrap (setup phase 7) is built on this adapter.
