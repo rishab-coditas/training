@@ -2,6 +2,23 @@
 
 The PM layer of the factory: meetings become tickets, tickets are groomed, planned into sprints within capacity, picked by the right persona (human or agent), and reported on daily. The team's **PM tool** (chosen at [setup](setup.md): ProofHub, Jira, Linear, Azure Boards, …) is the system of record for tickets; the repository is the system of record for specs and code. ProofHub is used below as the worked example.
 
+## What is built
+
+On demand, through the connectors a person has connected (the `connectors` rule sets the guardrails: read before writing, show recipients and text before sending, names and emails never in git):
+
+| Ask for | Skill | Repository command it uses |
+|---|---|---|
+| The next ticket or task (the picker below) | `proc-pick-task` | `npm run factory:next -- --role <role>`, `--start`, `--release` (WIP limit PROC-8) |
+| Update a ticket from the repository | `pm-update-ticket` | `npm run factory:status -- F-<n>` |
+| Raise or clear a blocker | `pm-raise-blocker` | `npm run factory:blocker -- F-<n> "<text>"`, `--resolve B<n>` |
+| Request a resource (person, access, licence, capacity, budget) | `pm-resource-request` | — |
+| Send my DSR | `pm-send-dsr` | `npm run factory:dsr` (draft from commits, audit events, started tasks, blockers; never sends) |
+| Collect the team's DSRs and send the roll-up | `pm-collect-dsr` | — |
+| Leave and out-of-office notice | `pm-leave` | `npm run factory:next -- --release <task>` |
+| Tickets from a meeting | `pm-meeting-to-tickets` | — |
+
+Not built: anything that runs on a schedule without a person (DSR collection at 09:30, the roll-up at 10:30, ticket sync) and the PM-tool bootstrap. They need the adapter and a service credential ([ADR-009](../adr/ADR-009-pm-tool-integration.md)) and a scheduler. Sprint planning, grooming and capacity are still blueprint. A Claude Code plugin is only another way to ship these skills; `factory:gen` can produce one later.
+
 ## Split of responsibility
 
 | Lives in | Holds | Never holds |
@@ -163,9 +180,9 @@ WIP limit default: 2 per person, 1 per agent run.
 
 | Role | Owns | Skills (to write in `.factory/`) |
 |---|---|---|
-| `scrum-master` | Ceremonies, backlog health, capacity, DSR | `meeting-to-tickets`, `groom-backlog`, `plan-sprint`, `dsr-collect`, `dsr-send`, `sprint-report` |
+| `scrum-master` | Ceremonies, backlog health, capacity, DSR | `pm-meeting-to-tickets`, `groom-backlog`, `plan-sprint`, `pm-collect-dsr`, `pm-send-dsr`, `sprint-report` |
 | `pm` (extends `product`) | Priorities, approvals, stakeholder reports | Reviews drafts; approves tickets, scope, client reports |
-| All delivery personas | Their tickets | `pick-ticket` |
+| All delivery personas | Their tickets | `proc-pick-task`, `pm-update-ticket`, `pm-raise-blocker`, `pm-resource-request`, `pm-leave` |
 
 ## Integration architecture
 

@@ -8,6 +8,15 @@
 - Domain errors map to the HTTP error contract in `docs/architecture/ARCHITECTURE.md`. Add a row there when you add an error.
 - Unit tests use fake repositories. Rules only Postgres can enforce get a `*.db.test.ts`.
 
+# Connectors
+
+- The PM tool (ProofHub, Jira, Linear, …), email, drive and chat are reached through connectors (MCP servers) the person has connected. Setup says which tool is which: `npm run factory:config -- get <ID>` for INT-1 (PM tool), INT-2 (transcripts), INT-3 (email), INT-4 (chat), INT-8 (documents), TEAM-3 (roster), TEAM-7 (leave register).
+- If the setup answer is missing, stop and name the setup session that asks it. If the connector isn't connected, name the one to connect and stop. Never invent a result.
+- Read before you write. Add rows, tickets and comments; never overwrite or delete existing ones.
+- Show the recipients and the exact text before anything is sent or posted, and wait for a yes. Without a send tool, create a draft and say so.
+- Email only people the person confirmed. Names, emails and leave reasons stay in the external tools: never write them into the repository, logs or audit events.
+- Report in two or three lines: what changed where, with links, and what waits on the person.
+
 # Context
 
 - Work one task from `dev/tasks.md` per session where you can; start a new session for the next task.
@@ -81,7 +90,23 @@ Workflows in `.claude/skills/` and `.agents/skills/`.
 
 - **new-module**: Add a new server or client module with the standard layout - spec, tests, routes, service, repository, types. Use when a change's design adds a module.
 
+- **pm-collect-dsr**: Collect the team's daily status reports and send a roll-up to each audience. Use when the PM or scrum master asks for the team's DSRs, a stand-up summary, or who hasn't reported.
+
+- **pm-leave**: Record leave and send the out-of-office notice - log it in the team's leave register, email the people who need to know, and hand back started tasks. Use when someone says they will be away, or asks to add leave, PTO, a sick day, WFH or a half day.
+
+- **pm-meeting-to-tickets**: Turn a meeting transcript or notes into PM-tool tickets - action items, decisions and blockers with owners - after the PM confirms. Use when someone shares a transcript or meeting notes and wants tickets from it.
+
+- **pm-raise-blocker**: Raise a blocker so it reaches whoever can clear it - logged on the change, flagged on the PM ticket and sent to the owner. Use when work can't go on because of another person, team, decision, access or dependency.
+
+- **pm-resource-request**: Request a resource the work needs - a person or skill, access, a licence, hardware, cloud capacity or budget - as a tracked request with an approver. Use when someone needs something they can't get themselves.
+
+- **pm-send-dsr**: Send a person's daily status report - drafted from repository records, confirmed by the person, emailed to their audience. Use when someone asks to send their DSR or stand-up update.
+
+- **pm-update-ticket**: Bring a change's PM-tool ticket up to date with the repository - stage, progress, blockers and links. Use after a change advances or a task is ticked, or when someone asks to update a ticket.
+
 - **proc-handoff**: Write a handoff so a new session can continue the work, or continue from one. Use when the Stop hook or the status line says to hand off, when a long session reaches a task boundary, or when a session starts from a handoff.
+
+- **proc-pick-task**: Find the next piece of work for a role and start it - ready tasks and due documents in the repository, and Ready tickets in the PM tool. Use when someone asks what to do next or for a new ticket, or an agent has finished a task.
 
 - **proc-triage-change**: Score a change's complexity, set its tier and create the role files that tier needs. Use after a ticket is written, and again whenever the design changes a complexity signal.
 

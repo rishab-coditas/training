@@ -120,7 +120,7 @@ Built pieces wait on these. Each row says what unblocks it.
 
 | Item | Blocked by | Unblocks when | Roadmap |
 |---|---|---|---|
-| PM layer: adapter, meeting → tickets, capacity, DSRs | No PM tool, credentials or adapter design | [ADR-009](adr/ADR-009-pm-tool-integration.md) accepted and INT-1 answered | 10 |
+| PM layer, scheduled part: DSR jobs, ticket sync, PM-tool bootstrap, capacity | No adapter, service credential or scheduler (on-demand skills work through connectors) | [ADR-009](adr/ADR-009-pm-tool-integration.md) accepted and INT-1 answered | 10 |
 | Headless runner and parallel worktrees | Branch and push policy for agents | [ADR-008](adr/ADR-008-agent-branch-and-push-policy.md) accepted (AI-4) | 8 |
 | `check-modules` (module boundaries) | No `module.json` manifests in the 16 modules | Module migration writes them | 3 |
 | End-to-end journeys | No browser test tool | [ADR-010](adr/ADR-010-playwright-e2e.md) accepted | 5 |
@@ -141,7 +141,7 @@ What turns this blueprint into a running factory, in order. Each step is a chang
 | 7 | `PRD.md` drafted from the specs; `PR` links in `check-trace` | Full BR → PR → R → test chain | Blueprint only |
 | 8 | Runner: `factory.yml` running stages headless | Orchestration without a person driving | Blueprint only |
 | 9 | Run Compose; move infra to `infra/`; self-hosted runner ADR; `deploy.yml` | Stage 9 | Blueprint only |
-| 10 | PM layer: PM-tool adapter, meeting → tickets, capacity engine, picker, DSR jobs ([plan](factory/project-management.md)) | Sprints and tickets run through the factory | Blueprint only |
+| 10 | PM layer: PM-tool adapter, meeting → tickets, capacity engine, picker, DSR jobs ([plan](factory/project-management.md)) | Sprints and tickets run through the factory | On demand built: picker, ticket update, blockers, resource requests, DSRs, leave, meeting → tickets ([what is built](factory/project-management.md#what-is-built)); scheduled jobs and capacity pending |
 | 11 | Controls: `sense` sensors, `gate.mjs` session hooks with `approve`, audit events, append-only check ([controls](factory/controls.md)) | In-session gates and a full record per change | Built ([what differs](factory/controls.md#what-is-built)); reviewer read-scope hook not built; hooks off until AI-8 is answered |
 | 12 | Skills: layered folders, generated domain skills, the 13 recipes, quality and ops skills, `meta-mine-skills` and evals ([skills](factory/skills.md)) | Agents know the codebase, not only the process | Blueprint only |
 | 13 | Journey: `proc-triage-change`, tiered and role-owned change folders in `new:change`, role write scope, updated process skills ([journey](factory/journey.md)) | Gates sized to the change | Built: `new:change --lane`, `factory:triage`, `advance`, `status`, `tasks`, `close` |

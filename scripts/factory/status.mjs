@@ -9,12 +9,14 @@ import {
   changeId,
   listChanges,
   loadLayout,
+  openBlockers,
   parseArgs,
   parseTasks,
   readEvents,
   readTicket,
   requireChange,
   requiredFiles,
+  startedTasks,
   platformText,
 } from '../lib/factory.mjs';
 
@@ -39,7 +41,7 @@ if (!positional[0]) {
     const gates = gateStatus(dir, t.tier);
     const next = gates.find((g) => !g.done)?.gate ?? '—';
     console.log(
-      `${dir.split('/').pop().padEnd(36)} ${t.lane.padEnd(14)} ${(t.tier || 'unscored').padEnd(9)} ${t.state.padEnd(13)} next gate: ${next}`,
+      `${dir.split('/').pop().padEnd(36)} ${t.lane.padEnd(14)} ${(t.tier || 'unscored').padEnd(9)} ${t.state.padEnd(13)} next gate: ${next}${openBlockers(dir).length ? `  blockers: ${openBlockers(dir).length}` : ''}`,
     );
   }
 } else {
@@ -72,6 +74,12 @@ if (!positional[0]) {
   if (existsSync(tasksPath)) {
     const tasks = parseTasks(readFileSync(tasksPath, 'utf8'));
     console.log(`\nTasks: ${tasks.filter((x) => x.done).length} of ${tasks.length} done`);
+    for (const [task, who] of startedTasks(dir, tasks)) console.log(`  in progress: ${task} (${who.name ?? who.role})`);
+  }
+  const blockers = openBlockers(dir);
+  if (blockers.length) {
+    console.log('\nOpen blockers:');
+    for (const b of blockers) console.log(`  ${b.id}${b.task ? ` ${b.task}` : ''}: ${b.text}`);
   }
   const events = readEvents(dir).slice(-8);
   if (events.length) {

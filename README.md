@@ -88,6 +88,9 @@ What each one does with a change is in [`changes/README.md`](changes/README.md);
 | `npm run factory:advance -- F-<nnn> <state>` | Move a change forward once its gates and documents allow |
 | `npm run factory:status [-- F-<nnn>]` | Changes in flight, or one change's gates, documents, tasks and events |
 | `npm run factory:tasks -- F-<nnn>` | Tasks ready now and the batches that can run in parallel |
+| `npm run factory:next -- --role <role>` | The next work for a role; `--start <task>` and `--release <task>` within the WIP limit |
+| `npm run factory:blocker -- F-<nnn> "<text>"` | Raise a blocker (`--resolve B<n>` clears it); with no arguments, every open blocker |
+| `npm run factory:dsr` | Draft your daily status report from repository records (never sends) |
 | `npm run factory:close -- F-<nnn>` | Close a released change and move it to `changes/archive/` |
 | `npm run factory:baseline` | Record untested requirements per module; with ENG-11 = ratchet, `check:trace` then fails on any increase |
 | `npm run factory:commit-check [-- --base <ref>]` | New commits and the branch name follow the git strategy ([git](docs/factory/git.md)); with squash merges, the pull request title |

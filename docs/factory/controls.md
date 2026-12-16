@@ -101,6 +101,9 @@ Two links, with different strength.
 | `escalation` | Attempts exhausted or a question for a person | what was tried, last error |
 | `human.edit` | A person changes agent output | path, size of the edit |
 | `ticket.linked`, `ticket.moved` | PM-tool sync | ticket ID, stage |
+| `task.started`, `task.released` | `factory:next -- --start`, `--release` | task |
+| `blocker.raised`, `blocker.resolved` | `factory:blocker` | ID, text, task; note |
+| `session.handoff` | An agent hands off at the context threshold | percent (no content) |
 | `pr.opened`, `pr.merged` | Repository host event | number, reviewer |
 | `deploy.started`, `deploy.finished`, `rollback` | Release pipeline | environment, image tag, result |
 | `change.closed` | `close-change` | specs updated, folder archived |

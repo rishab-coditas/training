@@ -187,6 +187,16 @@
       "drives": "`agent-ok` policy, picker"
     },
     {
+      "id": "TEAM-7",
+      "area": "TEAM",
+      "session": 2,
+      "ask": "Where are the leave register and the out-of-office recipient list kept?",
+      "type": "text",
+      "hint": "a sheet link, the HR tool or the PM tool; names and emails stay there, never in git",
+      "default": "none",
+      "drives": "`pm-leave` skill"
+    },
+    {
       "id": "PROC-1",
       "area": "PROC",
       "session": 2,

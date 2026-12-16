@@ -17,5 +17,5 @@ One file per decision that is costly to reverse: a framework, a datastore, a hos
 | [006](ADR-006-compose-on-prem-vm.md) | Docker Compose on one on-prem VM, LAN only | Accepted |
 | [007](ADR-007-signed-qr-identity.md) | Identity by signed QR invite, photo ID fallback, no SMS | Accepted |
 | [008](ADR-008-agent-branch-and-push-policy.md) | Where agents create branches and push (A: only in CI, B: `agent/*` anywhere) | Proposed |
-| [009](ADR-009-pm-tool-integration.md) | PM-tool integration through one adapter, run on the factory runner | Proposed |
+| [009](ADR-009-pm-tool-integration.md) | PM-tool integration: connector skills now, an adapter for scheduled jobs | Proposed |
 | [010](ADR-010-playwright-e2e.md) | Playwright for end-to-end journeys | Proposed |

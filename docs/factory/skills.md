@@ -72,13 +72,14 @@ Every recipe below with a "touch" reason comes from this pattern.
 
 | Skill | Covers |
 |---|---|
-| `pm-meeting-to-tickets` | Transcript → evidence-backed drafts → approved tickets |
+| `pm-meeting-to-tickets` | Transcript → evidence-backed drafts → approved tickets (built) |
 | `pm-groom-backlog` | Definition of Ready, splits, estimate suggestions |
 | `pm-estimate-ticket` | Estimate from similar done tickets (sub-skill of grooming until history exists) |
 | `pm-plan-sprint` | Capacity per persona, proposed scope |
-| `pm-pick-ticket` | Next ticket for a person or agent |
+| `proc-pick-task` | Next task or ticket for a person or agent (built) |
+| `pm-update-ticket`, `pm-raise-blocker`, `pm-resource-request`, `pm-leave` | Ticket sync, blockers, resource requests, leave and out-of-office (built) |
 | `pm-assign-ticket` | Assignment suggestion for the PM |
-| `pm-dsr-collect`, `pm-dsr-send` | Daily status drafts, confirmation, sending |
+| `pm-collect-dsr`, `pm-send-dsr` | Daily status drafts, confirmation, sending (built, on demand) |
 | `pm-sprint-review`, `pm-retro-actions` | Review report; retro actions as tickets |
 
 ### Domain (this product)

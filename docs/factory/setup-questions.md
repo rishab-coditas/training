@@ -2,7 +2,7 @@
 
 # Setup questions
 
-87 questions, asked in seven sessions by `npm run factory:init` (or answered with `npm run factory:config -- set <ID> <value>`). The journey around them is in [setup journey](setup-journey.md).
+88 questions, asked in seven sessions by `npm run factory:init` (or answered with `npm run factory:config -- set <ID> <value>`). The journey around them is in [setup journey](setup-journey.md).
 
 ## Session 1: Sponsor
 
@@ -30,6 +30,7 @@
 | TEAM-4 | Working days, hours per day, time zones, holiday calendar? | per team or person | Mon–Fri, 8 h, one zone | — | Capacity engine |
 | TEAM-5 | Where does leave come from? | HR system · calendar · manual | manual | — | Leave adapter |
 | TEAM-6 | Which personas may agents act as? | developer · QA · UX · DevOps · scrum master · reviewer (several) | developer, QA, reviewer | — | `agent-ok` policy, picker |
+| TEAM-7 | Where are the leave register and the out-of-office recipient list kept? | a sheet link, the HR tool or the PM tool; names and emails stay there, never in git | none | — | `pm-leave` skill |
 
 ### PROC: process
 

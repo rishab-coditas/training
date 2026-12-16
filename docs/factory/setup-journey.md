@@ -58,12 +58,12 @@ Re-running setup changes answers, never hand-written files: the generator compar
 
 ## Questions
 
-87 questions in seven sessions. Each session takes one person; detected answers are shown for confirmation instead of being asked. `Default` is used when the answerer has no preference.
+88 questions in seven sessions. Each session takes one person; detected answers are shown for confirmation instead of being asked. `Default` is used when the answerer has no preference.
 
 | Session | Answered by | Areas | Questions |
 |---|---|---|---|
 | 1 | Sponsor | ORG | 7 |
-| 2 | PM / scrum master | TEAM, PROC | 17 |
+| 2 | PM / scrum master | TEAM, PROC | 18 |
 | 3 | PM and DevOps | INT | 11 |
 | 4 | Tech lead / architect | ENG, SKILL, GIT | 25 |
 | 5 | DevOps | DEL | 14 |

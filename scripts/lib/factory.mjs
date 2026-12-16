@@ -358,3 +358,29 @@ export function platformText(layout, gate, policy = gitPolicy()) {
   const rule = layout.gates[gate];
   return policy.direct && rule.platformTrunk ? rule.platformTrunk : rule.platform;
 }
+
+// ---- Work in progress: started tasks and blockers, from the audit log ----
+
+/** One string per actor, so "who started this" compares people with people and agents with agents. */
+export const actorKey = (a) => (a.kind === 'agent' ? `agent:${a.role}` : `human:${a.name}`);
+
+/** Tasks started and not yet ticked: task ID → the actor who started it. */
+export function startedTasks(dir, tasks) {
+  const done = new Set(tasks.filter((t) => t.done).map((t) => t.id));
+  const started = new Map();
+  for (const e of readEvents(dir)) {
+    if (e.event === 'task.started' && !done.has(e.data.task)) started.set(e.data.task, e.actor);
+    if (e.event === 'task.released') started.delete(e.data.task);
+  }
+  return started;
+}
+
+/** Blockers raised and not resolved, oldest first. */
+export function openBlockers(dir) {
+  const open = new Map();
+  for (const e of readEvents(dir)) {
+    if (e.event === 'blocker.raised') open.set(e.data.id, { ...e.data, ts: e.ts, actor: e.actor });
+    if (e.event === 'blocker.resolved') open.delete(e.data.id);
+  }
+  return [...open.values()];
+}
