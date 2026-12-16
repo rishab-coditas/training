@@ -1,7 +1,7 @@
 // Checks the setup answers: required ones present, values valid, named secrets set.
 // With --probe, makes the one read-only GET an integration declares as `healthcheck`.
 //   npm run factory:validate [-- --probe]
-import { loadConfig, loadQuestions, normaliseAnswer, parseArgs } from '../lib/factory.mjs';
+import { gitPolicy, loadConfig, loadQuestions, normaliseAnswer, parseArgs } from '../lib/factory.mjs';
 
 const { flags } = parseArgs();
 const bank = loadQuestions();
@@ -41,6 +41,30 @@ for (const [id, a] of Object.entries(config.answers)) {
   for (const name of secrets(a.value)) {
     if (!process.env[name]) problems.push(`${id} names secret ${name}, which is not set in the environment`);
   }
+}
+
+// Answers that are valid alone but contradict each other.
+const git = gitPolicy(config);
+const value = (id) => config.answers[id]?.value;
+if (value('GIT-5') !== undefined && !/^\d+$/.test(String(value('GIT-5'))))
+  problems.push('GIT-5 must be a number of characters');
+if (git.pattern && !git.pattern.includes('F-<nnn>')) {
+  problems.push('GIT-3 must contain F-<nnn>: the session hook finds the active change from the branch name');
+}
+if (git.direct) {
+  if (value('TEAM-2')?.merge)
+    problems.push('GIT-1 commits straight to the trunk, so the TEAM-2 merge owner never reviews anything');
+  if (String(value('AI-4') ?? '').startsWith('B'))
+    problems.push('GIT-1 has no branches, but AI-4 B lets agents push `agent/*` branches');
+  if (git.pushWhen && git.pushWhen !== 'never: a person pushes')
+    problems.push('GIT-1 and GIT-9 together let agents push straight to the trunk');
+  if (git.commitWhen === 'after each passing step')
+    problems.push('GIT-1 puts every commit on the trunk, so GIT-8 step commits land there');
+  if (git.reachTrunk?.startsWith('the whole change'))
+    problems.push('GIT-1 puts every commit on the trunk, so GIT-10 cannot hold work back');
+}
+if (git.commitWhen === 'after each passing step' && ['merge commit', 'rebase'].includes(git.merge)) {
+  problems.push('GIT-8 makes a commit per step and GIT-7 keeps every commit: the steps land on the trunk');
 }
 
 if (flags.probe) {

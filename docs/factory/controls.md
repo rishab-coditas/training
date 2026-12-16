@@ -22,6 +22,7 @@ This **changes the earlier "no hooks" rule** to: hooks are allowed for early enf
 | State changes | `npm run factory:advance -- F-<n> <state>` | Checks the gates due by that state and runs the sensors on the documents due by it. Platform gates (merge, production) need `--evidence <url>` |
 | Session gate | `scripts/factory/gate.mjs` | Installed as a Claude Code `PreToolUse` hook by `factory:gen` only when AI-8 is answered; the active change comes from `FACTORY_CHANGE` or `F-<nnn>` in the branch name |
 | Sensors | `npm run factory:sense -- <path>` · `--all` (in `npm run lint`) · `--hook` | `ids` checks form only (next free number is not built). `untested` is a ratchet in `check:trace` against `.factory/baseline.json` (`npm run factory:baseline`), on only when ENG-11 is `ratchet`. `lane` does not recheck the score: `factory:triage` owns it |
+| Git strategy | `npm run factory:commit-check` (in CI) · the session hook's push rules | Commit messages and branch names are checked against GIT-*; protected branches come from GIT-1 and GIT-2 ([git strategy](git.md)) |
 | Audit log | written by every command; `npm run factory:audit-check` (in `npm run lint`) | Actor is `FACTORY_ROLE`/`FACTORY_TOOL` for agents, git `user.name` for people, never an email |
 | Not built | — | Reviewer read-scope hook; a CODEOWNERS line for `changes/*/audit/` |
 

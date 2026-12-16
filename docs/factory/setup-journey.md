@@ -58,14 +58,14 @@ Re-running setup changes answers, never hand-written files: the generator compar
 
 ## Questions
 
-68 questions in seven sessions. Each session takes one person; detected answers are shown for confirmation instead of being asked. `Default` is used when the answerer has no preference.
+78 questions in seven sessions. Each session takes one person; detected answers are shown for confirmation instead of being asked. `Default` is used when the answerer has no preference.
 
 | Session | Answered by | Areas | Questions |
 |---|---|---|---|
 | 1 | Sponsor | ORG | 7 |
 | 2 | PM / scrum master | TEAM, PROC | 17 |
 | 3 | PM and DevOps | INT | 11 |
-| 4 | Tech lead / architect | ENG, SKILL | 15 |
+| 4 | Tech lead / architect | ENG, SKILL, GIT | 25 |
 | 5 | DevOps | DEL | 7 |
 | 6 | Security | SEC | 3 |
 | 7 | Tech lead with the sponsor | AI | 8 |
@@ -102,5 +102,6 @@ Phase 7, the PM-tool bootstrap, has no command yet: it needs the PM-tool adapter
 | INT | Docs live in the repository | PM tool, transcripts, email, chat, calendar, HR |
 | ENG | GitHub; npm workspaces; Node 22 (`.nvmrc`); Express, Prisma, Next.js; module globs; zod contract; Vitest; allocation coverage 100%; `R<n>` IDs | Playwright confirmation; traceability mode; strict or ratchet |
 | DEL | GitHub Actions (`ci.yml`), Compose on a VM, pino logs | Environments beyond production, runner location, release approver |
+| GIT | Trunk `main`; commits straight to it (no merge commits in the last 46); imperative subjects of 49 characters at most; no references | Branch pattern, merge method, when agents commit and push, when work reaches `main` ([git strategy](git.md)) |
 | AI | `CLAUDE.md`, `AGENTS.md`, `.cursor/` present | Models and data policy, autonomy per stage, branch policy, budgets |
 | SEC | — | Required scans, retention, credential approver |

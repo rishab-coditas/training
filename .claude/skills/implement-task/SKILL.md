@@ -12,5 +12,5 @@ description: Implement one task from changes/F-<n>/dev/tasks.md test first, unti
 3. Write the failing test, titled with the requirement ID (`R12 …`). Run `npm run test:unit -w @vr/server -- src/modules/<m>` (or the client equivalent) and confirm it fails for the right reason.
 4. Implement. Request and response shapes go in `shared/src/api.ts`.
 5. Run `npm test`, `npm run lint`, `npm run typecheck`; `npm run test:db` if a repository or transaction changed. Fix until all pass.
-6. Tick the task. Commit as one logical change (see the git rules). Do not push or branch unless asked.
-7. Have the reviewer role, with a fresh context, review the diff against the task, the design and the delta. Use the security role too if the change touches auth, verification, audit, notifications or personal data.
+6. Have the reviewer role, with a fresh context, review the diff against the task, the design and the delta. Use the security role too if the change touches auth, verification, audit, notifications or personal data.
+7. Commit, push and tick the task when and how the git rule says: branch, message form, and whether the review comes before the commit. Run `npm run factory:commit-check` before any push.

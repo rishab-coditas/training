@@ -2,7 +2,7 @@
 
 # Setup questions
 
-68 questions, asked in seven sessions by `npm run factory:init` (or answered with `npm run factory:config -- set <ID> <value>`). The journey around them is in [setup journey](setup-journey.md).
+78 questions, asked in seven sessions by `npm run factory:init` (or answered with `npm run factory:config -- set <ID> <value>`). The journey around them is in [setup journey](setup-journey.md).
 
 ## Session 1: Sponsor
 
@@ -91,6 +91,21 @@
 | SKILL-2 | Which stack skills to install? | from the kit library | from ENG-3, ENG-7 | From ENG-3 | `stack-*` skills |
 | SKILL-3 | Split thresholds: co-change, changes per sprint, touch count, overlap? | numbers | 30%, 2, 3, 30% | — | `meta-mine-skills` |
 | SKILL-4 | Eval pass rate a skill needs to merge? | % | 80% | — | `meta-eval-skill` gate |
+
+### GIT: git strategy
+
+| ID | Question | Answer | Default | Detected from (brownfield) | Drives |
+|---|---|---|---|---|---|
+| GIT-1 | Branching model? | trunk: commit straight to the trunk · short-lived branches with pull requests · a branch per change with pull requests · GitFlow: develop and release branches | short-lived branches with pull requests | merge commits and `(#n)` suffixes on the trunk; a `develop` branch | Git rule, protected branches in the session hook, what the `merge` gate needs as evidence |
+| GIT-2 | Trunk branch name? | branch name | main | `origin/HEAD` | Protected branches, base of `factory:commit-check` and `factory:audit-check` |
+| GIT-3 | Branch name pattern? | placeholders `<type>`, `<nnn>`, `<slug>`, `<k>`; must contain `F-<nnn>` | <type>/F-<nnn>-<slug> | — | `factory:commit-check` branch check; the session hook finds the active change from `F-<nnn>` in the branch name |
+| GIT-4 | Commit subject convention? | imperative · Conventional Commits | imperative | share of the last 50 subjects in each form; a commitlint config | Git rule, `factory:commit-check` |
+| GIT-5 | Longest commit subject allowed? | characters | 50 | longest of the last 50 subjects | Git rule, `factory:commit-check` |
+| GIT-6 | How do commits reference the work? | none · Refs: F-<nnn> trailer · PM ticket key in the subject | none | share of the last 50 commits with each form | Git rule, `factory:commit-check` |
+| GIT-7 | How are pull requests merged? | squash · merge commit · rebase | squash | `Merge pull request` commits or `(#n)` suffixes on the trunk | Git rule; with squash, `factory:commit-check` checks the pull request title instead of each commit |
+| GIT-8 | When does an agent commit? | after each passing step · once per task, when every check passes · once per task, after the reviewer role passes the diff | once per task, when every check passes | — | Git rule (implement-task follows it) |
+| GIT-9 | When does an agent push? | never: a person pushes · after each commit · when the task is done | never: a person pushes | — | Git rule; "never" makes the session hook block every agent push |
+| GIT-10 | When does work reach the trunk? | each task as it passes, unfinished behaviour behind a flag · the whole change once every task is done | each task as it passes, unfinished behaviour behind a flag | — | Git rule; when a task in `dev/tasks.md` is ticked |
 
 ## Session 5: DevOps
 

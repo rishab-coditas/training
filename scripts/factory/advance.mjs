@@ -17,6 +17,7 @@ import {
   requireChange,
   setTicketField,
   stateIndex,
+  platformText,
 } from '../lib/factory.mjs';
 
 const { positional, flags } = parseArgs();
@@ -45,7 +46,7 @@ for (const gate of layout.tiers[ticket.tier].gates) {
   if (rule.platform) {
     if (recorded.has(gate)) continue;
     if (typeof flags.evidence === 'string') platformNow.push(gate);
-    else problems.push(`gate "${gate}" (${rule.platform}) needs --evidence <url>`);
+    else problems.push(`gate "${gate}" (${platformText(layout, gate)}) needs --evidence <url>`);
   } else if (!granted.has(gate)) {
     problems.push(`gate "${gate}" is not approved: npm run factory:approve -- ${changeId(dir)} ${gate}`);
   }

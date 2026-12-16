@@ -284,3 +284,77 @@ export function requiredFiles(layout, { lane, tier, ui = false, highRisk = false
   (laneRule.drop ?? []).forEach((f) => files.delete(f));
   return [...files];
 }
+
+// ---- Git strategy (setup answers GIT-1 to GIT-10) ----
+
+/** The git strategy the setup answers chose. Unanswered questions keep today's behaviour. */
+export function gitPolicy(config = loadConfig()) {
+  const a = (id) => answer(config, id);
+  const model = a('GIT-1') ?? null;
+  const trunk = a('GIT-2') ?? 'main';
+  let protectedBranches = a('GIT-2') ? [trunk] : ['main', 'master'];
+  if (model?.startsWith('GitFlow')) protectedBranches = [...protectedBranches, 'develop', 'release/*'];
+  return {
+    answered: Object.keys(config.answers).some((id) => id.startsWith('GIT-')),
+    model,
+    direct: Boolean(model?.startsWith('trunk:')),
+    trunk,
+    protectedBranches,
+    pattern: a('GIT-3') ?? null,
+    convention: a('GIT-4') ?? 'imperative',
+    maxSubject: /^\d+$/.test(String(a('GIT-5'))) ? Number(a('GIT-5')) : 50,
+    refs: a('GIT-6') ?? 'none',
+    merge: a('GIT-7') ?? null,
+    commitWhen: a('GIT-8') ?? null,
+    pushWhen: a('GIT-9') ?? null,
+    reachTrunk: a('GIT-10') ?? null,
+  };
+}
+
+export function isProtectedBranch(policy, branch) {
+  return policy.protectedBranches.some((p) => (p.endsWith('/*') ? branch.startsWith(p.slice(0, -1)) : p === branch));
+}
+
+/** GIT-3 pattern to a regular expression: `<type>/F-<nnn>-<slug>` matches `feat/F-012-kiosk-retry`. */
+export function branchRegex(pattern) {
+  const parts = pattern.split(/(<[a-z]+>)/);
+  const holes = { '<type>': '[a-z]+', '<nnn>': '\\d{3}', '<slug>': '[a-z0-9]+(?:-[a-z0-9]+)*', '<k>': '\\d+' };
+  const body = parts
+    .map((p) => holes[p] ?? (/^<[a-z]+>$/.test(p) ? '[^/]+' : p.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')))
+    .join('');
+  return new RegExp(`^${body}$`);
+}
+
+const CONVENTIONAL = /^(feat|fix|docs|style|refactor|perf|test|build|ci|chore|revert)(\([^)]+\))?!?: \S/;
+
+/** Problems with one commit message, or a pull request title (`isTitle`: no body, so no trailer to check). */
+export function commitProblems(policy, subject, body = '', isTitle = false) {
+  const problems = [];
+  if (!subject.trim()) return ['empty subject'];
+  if (subject.length > policy.maxSubject)
+    problems.push(`subject is ${subject.length} characters; the limit is ${policy.maxSubject}`);
+  if (/^(fixup|squash|amend)! /.test(subject) && policy.merge !== 'squash')
+    problems.push('fixup commit: squash it before merging');
+  else if (policy.convention === 'Conventional Commits') {
+    if (!CONVENTIONAL.test(subject)) problems.push('subject is not `type(scope): summary`');
+  } else {
+    if (!/^[A-Z]/.test(subject)) problems.push('subject does not start with a capital letter');
+    if (/\.$/.test(subject)) problems.push('subject ends with a full stop');
+  }
+  const long = body
+    .split('\n')
+    .findIndex((l) => l.length > 72 && /\s/.test(l) && !/https?:\/\//.test(l) && !/^[\w-]+: /.test(l));
+  if (long >= 0) problems.push(`body line ${long + 1} is over 72 characters`);
+  if (policy.refs === 'Refs: F-<nnn> trailer' && !isTitle && !/^Refs: F-\d{3}\b/m.test(body))
+    problems.push('no `Refs: F-<nnn>` trailer');
+  if (policy.refs === 'PM ticket key in the subject' && !/\b[A-Z][A-Z0-9]+-\d+\b/.test(subject)) {
+    problems.push('no PM ticket key in the subject');
+  }
+  return problems;
+}
+
+/** What a platform gate needs as evidence; committing straight to the trunk changes what `merge` means. */
+export function platformText(layout, gate, policy = gitPolicy()) {
+  const rule = layout.gates[gate];
+  return policy.direct && rule.platformTrunk ? rule.platformTrunk : rule.platform;
+}

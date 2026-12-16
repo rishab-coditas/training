@@ -17,6 +17,7 @@ How work goes from an idea to production in this repository, who owns each step,
 | [Delivery](factory/delivery.md) | Playwright e2e, pipelines, environments, infra, release and rollback |
 | [Journey](factory/journey.md) | One feature end to end: complexity score, tiers, role-owned change folder, files and human gates per tier, a worked example |
 | [Skills](factory/skills.md) | Skill layers, split criteria (interdependency, frequency, redundancy), full catalogue, anatomy, mining and evals |
+| [Git strategy](factory/git.md) | Branching, merge method, when agents commit and push, message rules; the recommended choices and what enforces each |
 | [Controls](factory/controls.md) | Session approval gates, sensors on every written file, the per-change audit log |
 | [Project management](factory/project-management.md) | PM-tool adapter, meeting → tickets, team and capacity, grooming, sprint planning, ticket picker, DSRs by email |
 

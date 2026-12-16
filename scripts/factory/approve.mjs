@@ -3,7 +3,17 @@
 // agent down; they don't stop a determined one. The CODEOWNERS review of the pull request is the control.
 //   npm run factory:approve -- F-<nnn> <gate> [--reject] [--note "…"]
 import { createInterface } from 'node:readline/promises';
-import { appendEvent, changeId, fail, git, loadLayout, parseArgs, readTicket, requireChange } from '../lib/factory.mjs';
+import {
+  appendEvent,
+  changeId,
+  fail,
+  git,
+  loadLayout,
+  parseArgs,
+  readTicket,
+  requireChange,
+  platformText,
+} from '../lib/factory.mjs';
 
 const { positional, flags } = parseArgs();
 const [id, gate] = positional;
@@ -20,7 +30,7 @@ if (!allowed.includes(gate))
   fail(`"${gate}" is not a gate for a ${tier || 'unscored'} change. Gates: ${allowed.join(', ')}`);
 if (layout.gates[gate]?.platform) {
   fail(
-    `"${gate}" is approved on the platform (${layout.gates[gate].platform}); record it with factory:advance -- ${id} <state> --evidence <url>.`,
+    `"${gate}" is approved on the platform (${platformText(layout, gate)}); record it with factory:advance -- ${id} <state> --evidence <url>.`,
   );
 }
 

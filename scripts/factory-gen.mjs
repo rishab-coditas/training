@@ -4,7 +4,7 @@
 //   node scripts/factory-gen.mjs --check    fail if any generated file is missing, different or stale
 import { existsSync, mkdirSync, readdirSync, readFileSync, rmSync, statSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
-import { answer, loadConfig, loadQuestions, parseFrontmatter, root } from './lib/factory.mjs';
+import { answer, gitPolicy, loadConfig, loadQuestions, parseFrontmatter, root } from './lib/factory.mjs';
 
 const src = join(root, '.factory');
 const check = process.argv.includes('--check');
@@ -21,7 +21,75 @@ const mdFiles = (dir) =>
     .sort()
     .map((f) => parseFrontmatter(join(src, dir, f)));
 
-const rules = mdFiles('rules');
+const config = loadConfig();
+const GIT_MARKER = /^<!-- factory:git-strategy[^\n]*-->$/m;
+const rules = mdFiles('rules').map((r) => ({ ...r, body: r.body.replace(GIT_MARKER, gitStrategy(gitPolicy(config))) }));
+
+/** The git rule's strategy lines. With no GIT answers they are the rule this repository has always had. */
+function gitStrategy(p) {
+  const code = (s) => `\`${s}\``;
+  const named = p.pattern ? ` named ${code(p.pattern)}` : '';
+  const lines = [];
+  if (p.direct) {
+    lines.push(
+      `Commit straight to ${code(p.trunk)}; there are no feature branches. Set ${code('FACTORY_CHANGE=F-<nnn>')} so the session hook knows the change.`,
+    );
+  } else if (p.model === 'short-lived branches with pull requests') {
+    lines.push(
+      `Work on a short-lived branch from ${code(p.trunk)}${named}. It lives a day or two and merges through a pull request.`,
+    );
+  } else if (p.model === 'a branch per change with pull requests') {
+    lines.push(`Each change gets one branch from ${code(p.trunk)}${named}, merged through a pull request.`);
+  } else if (p.model) {
+    lines.push(
+      `Branch from ${code('develop')}${named}; pull requests go into ${code('develop')}. ${code('release/*')} branches carry releases to ${code(p.trunk)}.`,
+    );
+  }
+  const never = `never push to ${p.protectedBranches.map(code).join(' or ')}`;
+  if (p.pushWhen === 'after each commit') lines.push(`Push your own branch after each commit; ${never}.`);
+  else if (p.pushWhen === 'when the task is done') lines.push(`Push your own branch when the task is done; ${never}.`);
+  else lines.push('Create, switch or delete a branch, and push, only when the person asks.');
+  if (p.commitWhen === 'after each passing step')
+    lines.push(
+      `Commit after each passing step; ${p.merge === 'squash' && !p.direct ? 'the steps are squashed when merged' : 'squash them into one commit before they reach the trunk'}.`,
+    );
+  if (p.commitWhen === 'once per task, when every check passes')
+    lines.push('Commit once per task, when every check passes.');
+  if (p.commitWhen === 'once per task, after the reviewer role passes the diff') {
+    lines.push(
+      'Commit once per task, after every check passes and the reviewer role has passed the working-tree diff.',
+    );
+  }
+  const subject =
+    p.convention === 'Conventional Commits'
+      ? `Subject in Conventional Commits form, ${code('type(scope): summary')} (feat, fix, docs, refactor, test, build, ci, perf, chore, revert), ${p.maxSubject} characters or fewer.`
+      : `Subject in the imperative, capitalised, no full stop, ${p.maxSubject} characters or fewer.`;
+  const refs = {
+    'Refs: F-<nnn> trailer': ` End with a ${code('Refs: F-<nnn>')} trailer.`,
+    'PM ticket key in the subject': ` Put the PM ticket key in the subject (${code('ABC-123')}).`,
+  };
+  lines.push(`One logical change per commit. ${subject} A body wrapped at 72 says what and why.${refs[p.refs] ?? ''}`);
+  if (!p.direct && p.merge === 'squash') {
+    lines.push(
+      `Pull requests are squash-merged: the pull request title becomes the commit on ${code(p.trunk)}, so it follows the subject rule.`,
+    );
+  } else if (!p.direct && p.merge) {
+    lines.push(
+      `Pull requests are ${p.merge === 'rebase' ? 'rebased onto' : 'merged with a merge commit into'} ${code(p.trunk)}: every commit lands, so each one must pass the checks.`,
+    );
+  }
+  if (p.reachTrunk?.startsWith('each task')) {
+    lines.push(
+      `Each task reaches ${code(p.trunk)} as soon as it passes; behaviour that isn't finished stays behind a flag. Tick a task once it is on ${code(p.trunk)}.`,
+    );
+  } else if (p.reachTrunk) {
+    lines.push(
+      `The change reaches ${code(p.trunk)} once every task is done. Tick a task when its work is committed and reviewed.`,
+    );
+  }
+  if (p.answered) lines.push(`Before pushing, run ${code('npm run factory:commit-check')}.`);
+  return lines.map((l) => `- ${l}`).join('\n');
+}
 const roles = mdFiles('roles');
 const skills = readdirSync(join(src, 'skills'))
   .sort()
@@ -105,7 +173,6 @@ const questionDoc = [
 out.set('docs/factory/setup-questions.md', questionDoc + '\n');
 
 // Files that follow from setup answers. They exist only once the answer does.
-const config = loadConfig();
 const owners = answer(config, 'TEAM-2');
 if (owners && typeof owners === 'object') {
   const path = answer(config, 'ENG-1') === 'GitHub' ? '.github/CODEOWNERS' : 'CODEOWNERS';

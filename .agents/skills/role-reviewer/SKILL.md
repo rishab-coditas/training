@@ -1,6 +1,6 @@
 ---
 name: role-reviewer
-description: Code reviewer with a fresh context. Reviews one unit (a task) against its design and plan. Use before a pull request is merged.
+description: Code reviewer with a fresh context. Reviews one unit (a task) against its design and plan. Use for each task before its work reaches the trunk.
 ---
 
 <!-- Generated from .factory/ by `npm run factory:gen`. Do not edit. -->

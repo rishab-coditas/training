@@ -24,6 +24,10 @@
       "title": "skills",
       "session": 4
     },
+    "GIT": {
+      "title": "git strategy",
+      "session": 4
+    },
     "DEL": {
       "title": "delivery",
       "session": 5
@@ -566,6 +570,124 @@
       "hint": "%",
       "default": "80%",
       "drives": "`meta-eval-skill` gate"
+    },
+    {
+      "area": "GIT",
+      "session": 4,
+      "id": "GIT-1",
+      "ask": "Branching model?",
+      "type": "choice",
+      "options": [
+        "trunk: commit straight to the trunk",
+        "short-lived branches with pull requests",
+        "a branch per change with pull requests",
+        "GitFlow: develop and release branches"
+      ],
+      "default": "short-lived branches with pull requests",
+      "detect": "merge commits and `(#n)` suffixes on the trunk; a `develop` branch",
+      "drives": "Git rule, protected branches in the session hook, what the `merge` gate needs as evidence"
+    },
+    {
+      "area": "GIT",
+      "session": 4,
+      "id": "GIT-2",
+      "ask": "Trunk branch name?",
+      "type": "text",
+      "hint": "branch name",
+      "default": "main",
+      "detect": "`origin/HEAD`",
+      "drives": "Protected branches, base of `factory:commit-check` and `factory:audit-check`"
+    },
+    {
+      "area": "GIT",
+      "session": 4,
+      "id": "GIT-3",
+      "ask": "Branch name pattern?",
+      "type": "text",
+      "hint": "placeholders `<type>`, `<nnn>`, `<slug>`, `<k>`; must contain `F-<nnn>`",
+      "default": "<type>/F-<nnn>-<slug>",
+      "drives": "`factory:commit-check` branch check; the session hook finds the active change from `F-<nnn>` in the branch name"
+    },
+    {
+      "area": "GIT",
+      "session": 4,
+      "id": "GIT-4",
+      "ask": "Commit subject convention?",
+      "type": "choice",
+      "options": ["imperative", "Conventional Commits"],
+      "default": "imperative",
+      "detect": "share of the last 50 subjects in each form; a commitlint config",
+      "drives": "Git rule, `factory:commit-check`"
+    },
+    {
+      "area": "GIT",
+      "session": 4,
+      "id": "GIT-5",
+      "ask": "Longest commit subject allowed?",
+      "type": "text",
+      "hint": "characters",
+      "default": "50",
+      "detect": "longest of the last 50 subjects",
+      "drives": "Git rule, `factory:commit-check`"
+    },
+    {
+      "area": "GIT",
+      "session": 4,
+      "id": "GIT-6",
+      "ask": "How do commits reference the work?",
+      "type": "choice",
+      "options": ["none", "Refs: F-<nnn> trailer", "PM ticket key in the subject"],
+      "default": "none",
+      "detect": "share of the last 50 commits with each form",
+      "drives": "Git rule, `factory:commit-check`"
+    },
+    {
+      "area": "GIT",
+      "session": 4,
+      "id": "GIT-7",
+      "ask": "How are pull requests merged?",
+      "type": "choice",
+      "options": ["squash", "merge commit", "rebase"],
+      "default": "squash",
+      "detect": "`Merge pull request` commits or `(#n)` suffixes on the trunk",
+      "drives": "Git rule; with squash, `factory:commit-check` checks the pull request title instead of each commit"
+    },
+    {
+      "area": "GIT",
+      "session": 4,
+      "id": "GIT-8",
+      "ask": "When does an agent commit?",
+      "type": "choice",
+      "options": [
+        "after each passing step",
+        "once per task, when every check passes",
+        "once per task, after the reviewer role passes the diff"
+      ],
+      "default": "once per task, when every check passes",
+      "drives": "Git rule (implement-task follows it)"
+    },
+    {
+      "area": "GIT",
+      "session": 4,
+      "id": "GIT-9",
+      "ask": "When does an agent push?",
+      "type": "choice",
+      "options": ["never: a person pushes", "after each commit", "when the task is done"],
+      "default": "never: a person pushes",
+      "drives": "Git rule; \"never\" makes the session hook block every agent push"
+    },
+    {
+      "area": "GIT",
+      "session": 4,
+      "id": "GIT-10",
+      "ask": "When does work reach the trunk?",
+      "type": "choice",
+      "options": [
+        "each task as it passes, unfinished behaviour behind a flag",
+        "the whole change once every task is done"
+      ],
+      "default": "each task as it passes, unfinished behaviour behind a flag",
+      "drives": "Git rule; when a task in `dev/tasks.md` is ticked"
     },
     {
       "id": "DEL-1",

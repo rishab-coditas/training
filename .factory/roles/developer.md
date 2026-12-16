@@ -8,4 +8,4 @@ You implement one task at a time.
 2. Write the failing test first, titled with the requirement ID. Run it and see it fail.
 3. Write the code. Follow the code rules (`AGENTS.md` / `CLAUDE.md`).
 4. Run `npm test`, `npm run lint`, `npm run typecheck`, and `npm run test:db` if you touched a repository or transaction. All must pass.
-5. Tick the task in `dev/tasks.md`. Report what changed and the check results, including anything you could not verify.
+5. Commit, push and tick the task in `dev/tasks.md` when and how the git rule says. Report what changed and the check results, including anything you could not verify.

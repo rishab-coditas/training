@@ -1,12 +1,12 @@
 // The per-change audit logs are append-only: every line must be valid, and a log that exists on the
 // base branch must still start with exactly the lines it had there.
-//   npm run factory:audit-check [-- --base <ref>]     (default base: origin/main)
+//   npm run factory:audit-check [-- --base <ref>]     (default base: origin/<trunk>, setup answer GIT-2)
 import { existsSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { git, listChanges, parseArgs, rel } from '../lib/factory.mjs';
+import { git, gitPolicy, listChanges, parseArgs, rel } from '../lib/factory.mjs';
 
 const { flags } = parseArgs();
-const base = typeof flags.base === 'string' ? flags.base : 'origin/main';
+const base = typeof flags.base === 'string' ? flags.base : `origin/${gitPolicy().trunk}`;
 const haveBase = Boolean(git('rev-parse', '--verify', '--quiet', `${base}^{commit}`));
 const problems = [];
 let logs = 0;

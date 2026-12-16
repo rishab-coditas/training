@@ -42,7 +42,8 @@
     "factory:tasks": "node scripts/factory/tasks.mjs",
     "factory:close": "node scripts/factory/close.mjs",
     "factory:baseline": "node scripts/factory/baseline.mjs",
-    "factory:audit-check": "node scripts/factory/audit-check.mjs"
+    "factory:audit-check": "node scripts/factory/audit-check.mjs",
+    "factory:commit-check": "node scripts/factory/commit-check.mjs"
   },
   "devDependencies": {
     "@eslint/js": "^10.0.0",

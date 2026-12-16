@@ -15,6 +15,7 @@ import {
   readTicket,
   requireChange,
   requiredFiles,
+  platformText,
 } from '../lib/factory.mjs';
 
 const { positional } = parseArgs();
@@ -49,7 +50,7 @@ if (!positional[0]) {
   for (const g of gateStatus(dir, t.tier)) {
     const rule = layout.gates[g.gate];
     console.log(
-      `  [${g.done ? 'x' : ' '}] ${g.gate.padEnd(11)} required to enter ${rule.requiredFor}${rule.platform ? ` (${rule.platform})` : ''}`,
+      `  [${g.done ? 'x' : ' '}] ${g.gate.padEnd(11)} required to enter ${rule.requiredFor}${rule.platform ? ` (${platformText(layout, g.gate)})` : ''}`,
     );
   }
   if (layout.tiers[t.tier]) {

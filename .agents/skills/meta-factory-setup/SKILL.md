@@ -12,4 +12,4 @@ description: Run or update the one-time factory setup - detect answers from the 
 3. `npm run factory:validate`. Fix every problem. Secrets are never answers: an answer names the environment variable (`secretEnv`), and the person sets it. `-- --probe` checks each integration's read-only healthcheck.
 4. `npm run factory:gen -- --preview`, show the person the list, then `npm run factory:gen`. Answering TEAM-2 generates CODEOWNERS; answering AI-8 installs the Claude Code session hooks.
 5. When ENG-11 is `ratchet`, `npm run factory:baseline` records today's untested requirements; `check:trace` then fails on any increase.
-6. Commit `.factory/factory.config.json` and the generated files as one change. Do not push unless asked.
+6. Commit `.factory/factory.config.json` and the generated files as one change; push as the git rule says.

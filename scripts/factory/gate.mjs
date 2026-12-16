@@ -2,12 +2,21 @@
 // exit 2 blocks it and tells the agent why. CODEOWNERS and CI enforce the same rules again.
 //   - Write/Edit in a change folder: the acting role must own the folder; the folder's gate must be approved.
 //   - Write/Edit to code: the active change (FACTORY_CHANGE, or F-<nnn> in the branch name) must be past its build gate.
-//   - Bash: no git push to main or master; no factory:approve (approvals are a person's); no writing the audit log.
+//   - Bash: no git push to a protected branch (GIT-1, GIT-2), or at all when GIT-9 says a person pushes; no factory:approve (approvals are a person's); no writing the audit log.
 // Every tool call through the hook is an agent's, which is what makes the Bash rules safe to apply.
 // Files outside the repository (scratch space, memory) are never blocked.
 // Arguments choose the checks (default all): approvals, roles.
 import { relative, resolve } from 'node:path';
-import { approvals, findChange, git, loadLayout, readTicket, root } from '../lib/factory.mjs';
+import {
+  approvals,
+  findChange,
+  git,
+  gitPolicy,
+  isProtectedBranch,
+  loadLayout,
+  readTicket,
+  root,
+} from '../lib/factory.mjs';
 
 let input = '';
 for await (const chunk of process.stdin) input += chunk;
@@ -36,6 +45,9 @@ function missing(dir, target) {
 if (call.tool_name === 'Bash' && enabled.has('approvals')) {
   const cmd = call.tool_input?.command ?? '';
   const push = /\bgit\s+push\b(.*)/.exec(cmd);
+  const policy = gitPolicy();
+  if (push && policy.pushWhen === 'never: a person pushes')
+    block('a person pushes (setup answer GIT-9); stop and ask.');
   if (push) {
     // `git push <remote> <refspec>…` names its target; a bare `git push` pushes the current branch.
     const refs = push[1]
@@ -45,9 +57,8 @@ if (call.tool_name === 'Bash' && enabled.has('approvals')) {
       .filter((a) => a && !a.startsWith('-'))
       .slice(1);
     const target = refs.length ? refs.map((r) => r.split(':').pop()) : [git('branch', '--show-current')];
-    if (target.some((r) => ['main', 'master', 'refs/heads/main', 'refs/heads/master'].includes(r))) {
-      block("pushing to main is a person's decision; open a pull request instead.");
-    }
+    const hit = target.map((r) => r.replace(/^refs\/heads\//, '')).find((r) => isProtectedBranch(policy, r));
+    if (hit) block(`pushing to ${hit} is a person's decision; open a pull request instead.`);
   }
   if (/factory:approve|approve\.mjs/.test(cmd)) block('approvals are made by a person at a terminal, not by an agent.');
   if (/audit\/events\.jsonl/.test(cmd) && /(>|\btee\b|\bsed\s+-i|\b(rm|mv|cp|truncate)\s)/.test(cmd)) {

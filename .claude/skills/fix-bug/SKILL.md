@@ -11,4 +11,4 @@ description: Fix a bug through the bug lane, with no change folder - a failing t
 2. If the bug is listed under **Known gaps**, the fix removes it from there.
 3. Write a test titled with that requirement ID that reproduces the bug. Run it and see it fail.
 4. Fix the code. Run `npm test`, `npm run lint`, `npm run typecheck`, and `npm run test:db` if relevant.
-5. Commit the test and fix together. Do not push or branch unless asked.
+5. Commit the test and fix together; branch and push as the git rule says.

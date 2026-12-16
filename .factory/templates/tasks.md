@@ -1,6 +1,6 @@
 # F-<nnn>: tasks
 
-Each task is one pull request. Tick it when merged.
+Each task is one reviewable unit. Tick it when the git rule says it is done.
 
 - [ ] **F<nnn>.1** <task>. Covers R<n>. Test first: `<test title>`. Depends on: none.
 - [ ] **F<nnn>.2** <task>. Covers R<n>. Test first: `<test title>`. Depends on: F<nnn>.1.

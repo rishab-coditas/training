@@ -15,6 +15,7 @@ The phases, who answers what, and the full question list (with IDs used througho
 | `.factory/rules/project.md`, `code.md` filled in | ORG-1, ENG-3, ENG-6 |
 | Enabled roles and skills; harness files per tool | TEAM-1, TEAM-6, AI-1 |
 | `docs/` folders per persona; NFR and ADR seeds | TEAM-1, ORG-4, ORG-5, ENG-3, DEL-3 |
+| Git rule: branching, commit and push timing, message form ([git strategy](git.md)) | GIT-1 to GIT-10 |
 | `CODEOWNERS`, branch protection and environment reviewers (as a checklist when the host API can't be called) | TEAM-2, ENG-1 |
 | CI workflows: checks, e2e, deploy, factory runner | DEL-1, ENG-5, ENG-7, ENG-8, SEC-1, AI-6 |
 | Integration endpoint configs (`integrations` section of the config) | INT-* |
@@ -24,7 +25,7 @@ The phases, who answers what, and the full question list (with IDs used througho
 | Module globs for checks; module and spec templates | ENG-4, ENG-9 |
 | `e2e/` and `infra/` skeletons | ENG-7, DEL-3, DEL-4 |
 
-`npm run factory:gen` generates three of these today: `docs/factory/setup-questions.md` (from the question bank), `CODEOWNERS` (TEAM-2) and the Claude Code session hooks in `.claude/settings.json` (AI-8). `check:trace` reads ENG-10. The rest is blueprint.
+`npm run factory:gen` generates four of these today: `docs/factory/setup-questions.md` (from the question bank), the git rule (GIT-*), `CODEOWNERS` (TEAM-2) and the Claude Code session hooks in `.claude/settings.json` (AI-8). `check:trace` reads ENG-10 and ENG-11; `factory:commit-check` and the session hook read GIT-*. The rest is blueprint.
 
 ## Config example
 

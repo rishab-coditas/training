@@ -143,6 +143,63 @@ const scans = [
   .map(([n]) => n);
 if (scans.length) detect('SEC-1', scans, 'scan steps in CI files');
 
+// GIT: what the trunk's history shows
+const originHead = git('symbolic-ref', '--short', 'refs/remotes/origin/HEAD').replace(/^origin\//, '');
+const trunk = originHead || (git('rev-parse', '--verify', '--quiet', 'origin/main') ? 'main' : '');
+if (trunk) detect('GIT-2', trunk, originHead ? 'origin/HEAD' : 'origin/main exists');
+const trunkRef = trunk ? `origin/${trunk}` : 'HEAD';
+const history = git('log', '--first-parent', '-n', '100', '--format=%P%x1f%s', trunkRef)
+  .split('\n')
+  .filter(Boolean)
+  .map((l) => l.split('\x1f'))
+  .map(([parents, subject]) => ({ merge: parents.split(' ').length > 1, subject }));
+const prMerges = history.filter((c) => c.merge && /^Merge (pull request|branch)/.test(c.subject)).length;
+const squashed = history.filter((c) => !c.merge && /\(#\d+\)$/.test(c.subject)).length;
+if (git('rev-parse', '--verify', '--quiet', 'origin/develop'))
+  detect('GIT-1', 'GitFlow: develop and release branches', 'origin/develop exists');
+else if (history.length >= 10 && !prMerges && !squashed) {
+  detect(
+    'GIT-1',
+    'trunk: commit straight to the trunk',
+    `no merge commits or (#n) suffixes in the last ${history.length} trunk commits`,
+  );
+}
+if (prMerges > squashed)
+  detect('GIT-7', 'merge commit', `${prMerges} merge commits in the last ${history.length} trunk commits`);
+else if (squashed) detect('GIT-7', 'squash', `${squashed} of the last ${history.length} trunk subjects end in (#n)`);
+
+const recent = git('log', '--no-merges', '-n', '50', '--format=%s%x1f%b%x1e', trunkRef)
+  .split('\x1e')
+  .map((e) => e.trim())
+  .filter(Boolean)
+  .map((e) => e.split('\x1f'));
+const share = (test) => recent.filter(test).length / (recent.length || 1);
+const commitlint = files.find((f) => /^(commitlint\.config\.|\.commitlintrc)/.test(f.split('/').pop()));
+const conventional = share(([s]) =>
+  /^(feat|fix|docs|style|refactor|perf|test|build|ci|chore|revert)(\([^)]+\))?!?: /.test(s),
+);
+if (recent.length >= 10) {
+  if (commitlint || conventional >= 0.8) {
+    detect(
+      'GIT-4',
+      'Conventional Commits',
+      commitlint ?? `${Math.round(conventional * 100)}% of the last ${recent.length} subjects`,
+    );
+  } else if (share(([s]) => /^[A-Z]/.test(s) && !/\.$/.test(s)) >= 0.8) {
+    detect('GIT-4', 'imperative', `capitalised, no full stop in at least 80% of the last ${recent.length} subjects`);
+  }
+  const longest = Math.max(...recent.map(([s]) => s.length));
+  if (longest <= 72)
+    detect('GIT-5', longest <= 50 ? '50' : '72', `longest of the last ${recent.length} subjects is ${longest}`);
+  const trailers = share(([, b]) => /^Refs: F-\d{3}\b/m.test(b ?? ''));
+  const keys = share(([s]) => /\b[A-Z][A-Z0-9]+-\d+\b/.test(s));
+  if (trailers >= 0.8)
+    detect('GIT-6', 'Refs: F-<nnn> trailer', `${Math.round(trailers * 100)}% of the last ${recent.length} commits`);
+  else if (keys >= 0.8)
+    detect('GIT-6', 'PM ticket key in the subject', `${Math.round(keys * 100)}% of the last ${recent.length} subjects`);
+  else if (!trailers && !keys) detect('GIT-6', 'none', `no references in the last ${recent.length} commits`);
+}
+
 const questions = new Map(loadQuestions().questions.map((q) => [q.id, q]));
 const config = loadConfig();
 const today = new Date().toISOString().slice(0, 10);

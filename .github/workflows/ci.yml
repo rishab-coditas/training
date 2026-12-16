@@ -44,6 +44,12 @@ jobs:
       - name: Lint, trace, factory files, sensors and audit logs
         run: npm run lint
       - run: npx prettier --check .
+      - name: Commit messages and branch name (git strategy, setup answers GIT-*)
+        run: npm run factory:commit-check -- --base "$BASE"
+        env:
+          # The pull request's base, or the commit before this push. Passed through env, never inlined.
+          BASE: ${{ github.event.pull_request.base.sha || github.event.before }}
+          PR_TITLE: ${{ github.event.pull_request.title }}
       - name: Build (also writes client/next-env.d.ts for typecheck)
         run: npm run build
       - run: npm run typecheck
