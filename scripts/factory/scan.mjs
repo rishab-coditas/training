@@ -109,13 +109,109 @@ if (thresholds.length) detect('ENG-8', thresholds.join('; '), 'coverage threshol
 // DEL
 if (has('.github/workflows')) detect('DEL-1', 'GitHub Actions', '.github/workflows');
 else if (has('.gitlab-ci.yml')) detect('DEL-1', 'GitLab CI', '.gitlab-ci.yml');
+else if (has('bitbucket-pipelines.yml')) detect('DEL-1', 'Bitbucket Pipelines', 'bitbucket-pipelines.yml');
 else if (has('azure-pipelines.yml')) detect('DEL-1', 'Azure Pipelines', 'azure-pipelines.yml');
 else if (has('Jenkinsfile')) detect('DEL-1', 'Jenkins', 'Jenkinsfile');
 const compose = files.find((f) => /(^|\/)(docker-)?compose\.ya?ml$/.test(f));
-if (files.some((f) => f.endsWith('.tf'))) detect('DEL-4', 'Terraform', '*.tf files');
-else if (files.some((f) => f.endsWith('Chart.yaml'))) detect('DEL-4', 'Helm', 'Chart.yaml');
-else if (compose) detect('DEL-4', 'Compose', compose);
-if (compose) detect('DEL-3', 'Compose', compose);
+const composeText = compose ? read(compose) : '';
+const yamlFiles = files.filter((f) => /\.ya?ml$/.test(f));
+const workflows = files
+  .filter((f) => f.startsWith('.github/workflows/'))
+  .map(read)
+  .join('\n');
+const tf = files
+  .filter((f) => f.endsWith('.tf'))
+  .map(read)
+  .join('\n');
+const cfn = yamlFiles.find((f) => /AWSTemplateFormatVersion|AWS::Serverless/.test(read(f)));
+
+// Cloud providers: only from positive evidence. No cloud files is not proof of on-prem.
+const providers = [
+  [
+    'AWS',
+    /provider\s+"aws"/.test(tf) ||
+      has('cdk.json') ||
+      Boolean(cfn) ||
+      any('aws-sdk').length ||
+      [...deps].some((d) => d.startsWith('@aws-sdk/')),
+  ],
+  [
+    'Azure',
+    /provider\s+"azurerm"/.test(tf) ||
+      files.some((f) => f.endsWith('.bicep')) ||
+      [...deps].some((d) => d.startsWith('@azure/')),
+  ],
+  [
+    'GCP',
+    /provider\s+"google"/.test(tf) || has('cloudbuild.yaml') || [...deps].some((d) => d.startsWith('@google-cloud/')),
+  ],
+]
+  .filter(([, hit]) => hit)
+  .map(([name]) => name);
+if (providers.length) detect('DEL-8', providers, 'Terraform providers, cloud IaC files or cloud SDK dependencies');
+
+if (has('serverless.yml') || /AWS::Serverless/.test(cfn ? read(cfn) : '')) {
+  detect(
+    'DEL-3',
+    'serverless functions (Lambda, Azure Functions, Cloud Functions)',
+    'serverless.yml or a SAM template',
+  );
+} else if (yamlFiles.some((f) => /^kind:\s*Deployment\b/m.test(read(f)))) {
+  detect('DEL-3', 'Kubernetes (EKS, AKS, GKE or on-prem)', 'Kubernetes Deployment manifests');
+} else if (has('apprunner.yaml') || /^runtime:/m.test(read('app.yaml'))) {
+  detect(
+    'DEL-3',
+    'PaaS (App Runner, App Service, App Engine, Elastic Beanstalk)',
+    'apprunner.yaml or App Engine app.yaml',
+  );
+}
+
+if (tf) detect('DEL-4', 'Terraform or OpenTofu', '*.tf files');
+else if (has('cdk.json') || cfn) detect('DEL-4', 'CloudFormation or AWS CDK', has('cdk.json') ? 'cdk.json' : cfn);
+else if (files.some((f) => f.endsWith('.bicep'))) detect('DEL-4', 'Bicep', '*.bicep files');
+else if (has('Pulumi.yaml')) detect('DEL-4', 'Pulumi', 'Pulumi.yaml');
+
+if (files.some((f) => f.endsWith('Chart.yaml'))) detect('DEL-11', 'Helm', 'Chart.yaml');
+else if (files.some((f) => f.endsWith('kustomization.yaml'))) detect('DEL-11', 'Kustomize', 'kustomization.yaml');
+else if (compose) detect('DEL-11', 'Compose', compose);
+
+const frontPaas = ['vercel.json', 'netlify.toml', 'amplify.yml', 'staticwebapp.config.json'].find(has);
+if (frontPaas) detect('DEL-9', 'front-end PaaS (Vercel, Netlify, Amplify, Static Web Apps)', frontPaas);
+else if (/^\s{2}(client|web|frontend):/m.test(composeText) && /nginx|traefik|caddy|haproxy/.test(composeText)) {
+  detect('DEL-9', 'behind the same proxy as the API', `front-end service and a proxy in ${compose}`);
+}
+
+const managedSdk = [
+  ['object storage', ['@aws-sdk/client-s3', '@azure/storage-blob', '@google-cloud/storage']],
+  ['queue', ['@aws-sdk/client-sqs', '@aws-sdk/client-sns', '@azure/service-bus', '@google-cloud/pubsub']],
+  ['email', ['@aws-sdk/client-ses', '@aws-sdk/client-sesv2', '@azure/communication-email']],
+]
+  .filter(([, names]) => any(...names).length)
+  .map(([service]) => service);
+if (managedSdk.length) detect('DEL-10', managedSdk, 'cloud SDK dependencies');
+
+const runsOn = [...workflows.matchAll(/runs-on:\s*\[?\s*([\w-]+)/g)].map((m) => m[1]);
+if (runsOn.length && runsOn.every((r) => /^(ubuntu|windows|macos)-/.test(r))) {
+  detect('DEL-12', 'hosted runners', `runs-on: ${[...new Set(runsOn)].join(', ')}`);
+}
+
+const images = `${composeText}\n${workflows}`;
+const registries = [
+  ['GitHub Container Registry', /ghcr\.io\//],
+  ['AWS ECR', /\.dkr\.ecr\./],
+  ['Azure ACR', /\.azurecr\.io/],
+  ['GCP Artifact Registry', /-docker\.pkg\.dev|gcr\.io\//],
+].find(([, re]) => re.test(images));
+if (registries) detect('DEL-13', registries[0], 'image names in Compose or workflows');
+else if (/^\s+build:/m.test(composeText) && !/docker\s+push|push:\s*true/.test(workflows)) {
+  detect('DEL-13', 'none: images built on the host', `${compose} builds images; no workflow pushes one`);
+}
+
+if (/role-to-assume|workload_identity_provider/.test(workflows)) {
+  detect('SEC-4', 'OIDC federation', 'cloud login step without a stored key');
+} else if (/aws-access-key-id|credentials_json|creds:/.test(workflows)) {
+  detect('SEC-4', 'long-lived keys in the CI secret store', 'cloud login step with a stored key');
+}
 const logging = any('pino', 'winston', 'bunyan', '@opentelemetry/api', 'prom-client');
 if (logging.length) detect('DEL-6', logging.join(', '), 'logging and metrics dependencies');
 

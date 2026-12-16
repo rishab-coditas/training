@@ -695,10 +695,10 @@
       "session": 5,
       "ask": "CI provider?",
       "type": "choice",
-      "options": ["GitHub Actions", "GitLab CI", "Azure Pipelines", "Jenkins"],
+      "options": ["GitHub Actions", "GitLab CI", "Bitbucket Pipelines", "Azure Pipelines", "Jenkins", "other"],
       "default": "matches ENG-1",
-      "detect": "`.github/workflows`, `.gitlab-ci.yml`, `azure-pipelines.yml`",
-      "drives": "Workflow files"
+      "detect": "`.github/workflows`, `.gitlab-ci.yml`, `bitbucket-pipelines.yml`, `azure-pipelines.yml`, `Jenkinsfile`",
+      "drives": "DevOps role; must match the repository host (ENG-1); workflow files are blueprint (roadmap 9)"
     },
     {
       "id": "DEL-2",
@@ -715,23 +715,30 @@
       "id": "DEL-3",
       "area": "DEL",
       "session": 5,
-      "ask": "Deploy target and runner location?",
-      "type": "text",
-      "hint": "Compose on VM · Kubernetes · serverless · PaaS; hosted or self-hosted runner",
+      "ask": "Where does the back end run?",
+      "type": "choice",
       "default": "from ORG-5",
-      "detect": "Dockerfile, Compose, Kubernetes manifests",
-      "drives": "`deploy` pipeline, infra layout, runner ADR"
+      "detect": "`serverless.yml`, Kubernetes manifests, `apprunner.yaml`, App Engine `app.yaml`",
+      "drives": "DevOps role; runner and release checks in `factory:validate`; deploy pipeline is blueprint (roadmap 9)",
+      "options": [
+        "on-prem VM",
+        "cloud VM",
+        "managed containers (ECS Fargate, Container Apps, Cloud Run)",
+        "Kubernetes (EKS, AKS, GKE or on-prem)",
+        "serverless functions (Lambda, Azure Functions, Cloud Functions)",
+        "PaaS (App Runner, App Service, App Engine, Elastic Beanstalk)"
+      ]
     },
     {
       "id": "DEL-4",
       "area": "DEL",
       "session": 5,
-      "ask": "Infrastructure as code?",
+      "ask": "Infrastructure as code for provisioning (servers, networks, managed services)?",
       "type": "choice",
-      "options": ["Terraform", "Helm", "Compose", "none"],
-      "default": "Compose",
-      "detect": "`terraform/`, `helm/`, Compose",
-      "drives": "`infra/` skeleton"
+      "options": ["Terraform or OpenTofu", "CloudFormation or AWS CDK", "Bicep", "Pulumi", "none"],
+      "default": "none for one on-prem VM; Terraform or OpenTofu otherwise ([when](devops.md#do-we-need-terraform))",
+      "detect": "`*.tf`, `cdk.json` or CloudFormation templates, `*.bicep`, `Pulumi.yaml`",
+      "drives": "DevOps role (infra changes only through this tool); provider checks in `factory:validate`; `infra/` skeleton is blueprint (roadmap 9)"
     },
     {
       "id": "DEL-5",
@@ -759,10 +766,99 @@
       "session": 5,
       "ask": "Secrets manager?",
       "type": "choice",
-      "options": ["CI secrets", "Vault", "cloud KMS"],
+      "options": ["CI secrets", "Vault", "cloud secrets manager"],
       "default": "CI secrets",
       "detect": "Secret references in CI files",
-      "drives": "Secret references"
+      "drives": "DevOps role; secret references"
+    },
+    {
+      "area": "DEL",
+      "session": 5,
+      "id": "DEL-8",
+      "ask": "Cloud providers?",
+      "type": "multi",
+      "options": ["none: on-prem only", "AWS", "Azure", "GCP"],
+      "default": "from ORG-5",
+      "detect": "Terraform provider blocks, `cdk.json`, `*.bicep`, `cloudbuild.yaml`, cloud SDK dependencies",
+      "drives": "DevOps role; provider checks in `factory:validate`"
+    },
+    {
+      "area": "DEL",
+      "session": 5,
+      "id": "DEL-9",
+      "ask": "Where does the front end run?",
+      "type": "choice",
+      "options": [
+        "behind the same proxy as the API",
+        "static files on a CDN (S3 + CloudFront, Blob + Front Door, Cloud Storage + Cloud CDN)",
+        "server-rendered container behind a CDN (for example ECS behind CloudFront)",
+        "front-end PaaS (Vercel, Netlify, Amplify, Static Web Apps)"
+      ],
+      "default": "behind the same proxy as the API",
+      "detect": "a front-end service and a proxy in Compose; `vercel.json`, `netlify.toml`, `amplify.yml`, `staticwebapp.config.json`",
+      "drives": "DevOps role; `factory:validate` rejects a static CDN for a server-rendered build"
+    },
+    {
+      "area": "DEL",
+      "session": 5,
+      "id": "DEL-10",
+      "ask": "Which managed cloud services does the system use?",
+      "type": "multi",
+      "options": ["none", "database", "queue", "object storage", "cache", "email", "CDN"],
+      "default": "none",
+      "detect": "cloud SDK dependencies (`@aws-sdk/client-s3`, `@azure/service-bus`, …)",
+      "drives": "DevOps role (any other needs an ADR); `factory:validate` rejects them on-prem"
+    },
+    {
+      "area": "DEL",
+      "session": 5,
+      "id": "DEL-11",
+      "ask": "How are services packaged for deploy?",
+      "type": "choice",
+      "options": ["Compose", "Helm", "Kustomize", "none"],
+      "default": "Compose",
+      "detect": "Compose file, `Chart.yaml`, `kustomization.yaml`",
+      "drives": "DevOps role; release checks in `factory:validate`"
+    },
+    {
+      "area": "DEL",
+      "session": 5,
+      "id": "DEL-12",
+      "ask": "Where do CI jobs run?",
+      "type": "choice",
+      "options": ["hosted runners", "self-hosted on-prem", "self-hosted in the cloud"],
+      "default": "hosted runners",
+      "detect": "`runs-on` in workflows",
+      "drives": "DevOps role; `factory:validate` rejects hosted runners deploying to an on-prem LAN"
+    },
+    {
+      "area": "DEL",
+      "session": 5,
+      "id": "DEL-13",
+      "ask": "Container registry?",
+      "type": "choice",
+      "options": [
+        "none: images built on the host",
+        "GitHub Container Registry",
+        "Docker Hub",
+        "AWS ECR",
+        "Azure ACR",
+        "GCP Artifact Registry",
+        "self-hosted (Harbor, Nexus)"
+      ],
+      "default": "none: images built on the host",
+      "detect": "image names in Compose and workflows; Compose `build:` with no image push",
+      "drives": "DevOps role; provider checks in `factory:validate`"
+    },
+    {
+      "area": "DEL",
+      "session": 5,
+      "id": "DEL-14",
+      "ask": "Release strategy?",
+      "type": "choice",
+      "options": ["recreate", "rolling", "blue-green", "canary"],
+      "default": "recreate",
+      "drives": "DevOps role (`devops/release.md` follows it); `factory:validate` notes blue-green or canary on one VM"
     },
     {
       "id": "SEC-1",
@@ -794,6 +890,17 @@
       "hint": "person",
       "default": "TEAM-2 production owner",
       "drives": "Credential runbook"
+    },
+    {
+      "id": "SEC-4",
+      "area": "SEC",
+      "session": 6,
+      "ask": "How does CI authenticate to the cloud?",
+      "type": "choice",
+      "options": ["OIDC federation", "long-lived keys in the CI secret store", "not needed: no cloud"],
+      "default": "OIDC federation",
+      "detect": "login steps in workflows (`role-to-assume`, `workload_identity_provider` versus `aws-access-key-id`, `credentials_json`)",
+      "drives": "DevOps role; `factory:validate` notes long-lived keys"
     },
     {
       "id": "AI-1",

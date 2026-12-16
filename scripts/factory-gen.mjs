@@ -25,6 +25,64 @@ const config = loadConfig();
 const GIT_MARKER = /^<!-- factory:git-strategy[^\n]*-->$/m;
 const rules = mdFiles('rules').map((r) => ({ ...r, body: r.body.replace(GIT_MARKER, gitStrategy(gitPolicy(config))) }));
 
+/** The DevOps role's delivery steps. With no DEL or SEC-4 answers, the step this repository has always had. */
+function delivery(cfg) {
+  const a = (id) => answer(cfg, id);
+  const ids = [
+    'DEL-1',
+    'DEL-3',
+    'DEL-4',
+    'DEL-7',
+    'DEL-8',
+    'DEL-9',
+    'DEL-10',
+    'DEL-11',
+    'DEL-12',
+    'DEL-13',
+    'DEL-14',
+    'SEC-4',
+  ];
+  if (!ids.some((id) => a(id) !== undefined)) {
+    return '4. Production runs on one on-prem VM with no cloud dependency (ADR-006). Anything else needs an ADR.';
+  }
+  const list = (v) => (Array.isArray(v) ? v.join(', ') : v);
+  const parts = (pairs) =>
+    pairs
+      .filter(([, v]) => v !== undefined)
+      .map(([label, v]) => `${label} ${list(v)}`)
+      .join('; ');
+  const steps = [];
+  const where = parts([
+    ['back end:', a('DEL-3')],
+    ['front end:', a('DEL-9')],
+    ['cloud:', a('DEL-8')],
+    ['managed services:', a('DEL-10')],
+    ['packaged with', a('DEL-11')],
+    ['images:', a('DEL-13')],
+    ['release strategy:', a('DEL-14')],
+  ]);
+  if (where)
+    steps.push(`Production: ${where}. \`devops/release.md\` follows this. Anything not named here needs an ADR.`);
+  const iac = a('DEL-4');
+  if (iac === 'none') {
+    steps.push(
+      "Infrastructure is not code (DEL-4): record every manual change in `docs/ops/` and the change's `devops/release.md`.",
+    );
+  } else if (iac) {
+    steps.push(
+      `Change infrastructure only through ${iac}: the pull request shows the plan, and applying it to production happens at the production gate. Never change resources by hand.`,
+    );
+  }
+  const ci = parts([
+    ['CI:', a('DEL-1')],
+    ['runners:', a('DEL-12')],
+    ['cloud login:', a('SEC-4')],
+    ['secrets in', a('DEL-7')],
+  ]);
+  if (ci) steps.push(`${ci[0].toUpperCase()}${ci.slice(1)}. Name secrets; never write a value into a file.`);
+  return steps.map((s, i) => `${i + 4}. ${s}`).join('\n');
+}
+
 /** The git rule's strategy lines. With no GIT answers they are the rule this repository has always had. */
 function gitStrategy(p) {
   const code = (s) => `\`${s}\``;
@@ -90,7 +148,8 @@ function gitStrategy(p) {
   if (p.answered) lines.push(`Before pushing, run ${code('npm run factory:commit-check')}.`);
   return lines.map((l) => `- ${l}`).join('\n');
 }
-const roles = mdFiles('roles');
+const DELIVERY_MARKER = /^<!-- factory:delivery[^\n]*-->$/m;
+const roles = mdFiles('roles').map((r) => ({ ...r, body: r.body.replace(DELIVERY_MARKER, delivery(config)) }));
 const skills = readdirSync(join(src, 'skills'))
   .sort()
   .map((d) => ({ dir: d, ...parseFrontmatter(join(src, 'skills', d, 'SKILL.md')) }));

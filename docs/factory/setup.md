@@ -23,9 +23,10 @@ The phases, who answers what, and the full question list (with IDs used througho
 | Scheduler entries: DSR collect and send, sync cadence | PROC-9, INT-1b |
 | Capacity settings | TEAM-4, TEAM-5, PROC-2, PROC-4 |
 | Module globs for checks; module and spec templates | ENG-4, ENG-9 |
+| DevOps role steps: hosting, IaC, CI, registry, release strategy ([DevOps setup](devops.md)) | DEL-1, DEL-3, DEL-4, DEL-7 to DEL-14, SEC-4 |
 | `e2e/` and `infra/` skeletons | ENG-7, DEL-3, DEL-4 |
 
-`npm run factory:gen` generates four of these today: `docs/factory/setup-questions.md` (from the question bank), the git rule (GIT-*), `CODEOWNERS` (TEAM-2) and the Claude Code session hooks in `.claude/settings.json` (AI-8). `check:trace` reads ENG-10 and ENG-11; `factory:commit-check` and the session hook read GIT-*. The rest is blueprint.
+`npm run factory:gen` generates five of these today: `docs/factory/setup-questions.md` (from the question bank), the git rule (GIT-*), the DevOps role's steps (DEL-*, SEC-4), `CODEOWNERS` (TEAM-2) and the Claude Code session hooks in `.claude/settings.json` (AI-8). `check:trace` reads ENG-10 and ENG-11; `factory:commit-check` and the session hook read GIT-*. The rest is blueprint.
 
 ## Config example
 

@@ -2,7 +2,7 @@
 
 # Setup questions
 
-78 questions, asked in seven sessions by `npm run factory:init` (or answered with `npm run factory:config -- set <ID> <value>`). The journey around them is in [setup journey](setup-journey.md).
+86 questions, asked in seven sessions by `npm run factory:init` (or answered with `npm run factory:config -- set <ID> <value>`). The journey around them is in [setup journey](setup-journey.md).
 
 ## Session 1: Sponsor
 
@@ -113,13 +113,20 @@
 
 | ID | Question | Answer | Default | Detected from (brownfield) | Drives |
 |---|---|---|---|---|---|
-| DEL-1 | CI provider? | GitHub Actions · GitLab CI · Azure Pipelines · Jenkins | matches ENG-1 | `.github/workflows`, `.gitlab-ci.yml`, `azure-pipelines.yml` | Workflow files |
+| DEL-1 | CI provider? | GitHub Actions · GitLab CI · Bitbucket Pipelines · Azure Pipelines · Jenkins · other | matches ENG-1 | `.github/workflows`, `.gitlab-ci.yml`, `bitbucket-pipelines.yml`, `azure-pipelines.yml`, `Jenkinsfile` | DevOps role; must match the repository host (ENG-1); workflow files are blueprint (roadmap 9) |
 | DEL-2 | Environments and where each runs? | dev · preview · staging · production (several) | dev, preview, production | Env files, Compose overrides | Environments doc, pipelines |
-| DEL-3 | Deploy target and runner location? | Compose on VM · Kubernetes · serverless · PaaS; hosted or self-hosted runner | from ORG-5 | Dockerfile, Compose, Kubernetes manifests | `deploy` pipeline, infra layout, runner ADR |
-| DEL-4 | Infrastructure as code? | Terraform · Helm · Compose · none | Compose | `terraform/`, `helm/`, Compose | `infra/` skeleton |
+| DEL-3 | Where does the back end run? | on-prem VM · cloud VM · managed containers (ECS Fargate, Container Apps, Cloud Run) · Kubernetes (EKS, AKS, GKE or on-prem) · serverless functions (Lambda, Azure Functions, Cloud Functions) · PaaS (App Runner, App Service, App Engine, Elastic Beanstalk) | from ORG-5 | `serverless.yml`, Kubernetes manifests, `apprunner.yaml`, App Engine `app.yaml` | DevOps role; runner and release checks in `factory:validate`; deploy pipeline is blueprint (roadmap 9) |
+| DEL-4 | Infrastructure as code for provisioning (servers, networks, managed services)? | Terraform or OpenTofu · CloudFormation or AWS CDK · Bicep · Pulumi · none | none for one on-prem VM; Terraform or OpenTofu otherwise ([when](devops.md#do-we-need-terraform)) | `*.tf`, `cdk.json` or CloudFormation templates, `*.bicep`, `Pulumi.yaml` | DevOps role (infra changes only through this tool); provider checks in `factory:validate`; `infra/` skeleton is blueprint (roadmap 9) |
 | DEL-5 | Release cadence and approver? | per sprint · continuous; person | per sprint; TEAM-2 owner | — | Release gate |
 | DEL-6 | Logs, metrics, alerts, incident channel? | tools | — | Logging and metrics libraries | Ops docs, feedback stage |
-| DEL-7 | Secrets manager? | CI secrets · Vault · cloud KMS | CI secrets | Secret references in CI files | Secret references |
+| DEL-7 | Secrets manager? | CI secrets · Vault · cloud secrets manager | CI secrets | Secret references in CI files | DevOps role; secret references |
+| DEL-8 | Cloud providers? | none: on-prem only · AWS · Azure · GCP (several) | from ORG-5 | Terraform provider blocks, `cdk.json`, `*.bicep`, `cloudbuild.yaml`, cloud SDK dependencies | DevOps role; provider checks in `factory:validate` |
+| DEL-9 | Where does the front end run? | behind the same proxy as the API · static files on a CDN (S3 + CloudFront, Blob + Front Door, Cloud Storage + Cloud CDN) · server-rendered container behind a CDN (for example ECS behind CloudFront) · front-end PaaS (Vercel, Netlify, Amplify, Static Web Apps) | behind the same proxy as the API | a front-end service and a proxy in Compose; `vercel.json`, `netlify.toml`, `amplify.yml`, `staticwebapp.config.json` | DevOps role; `factory:validate` rejects a static CDN for a server-rendered build |
+| DEL-10 | Which managed cloud services does the system use? | none · database · queue · object storage · cache · email · CDN (several) | none | cloud SDK dependencies (`@aws-sdk/client-s3`, `@azure/service-bus`, …) | DevOps role (any other needs an ADR); `factory:validate` rejects them on-prem |
+| DEL-11 | How are services packaged for deploy? | Compose · Helm · Kustomize · none | Compose | Compose file, `Chart.yaml`, `kustomization.yaml` | DevOps role; release checks in `factory:validate` |
+| DEL-12 | Where do CI jobs run? | hosted runners · self-hosted on-prem · self-hosted in the cloud | hosted runners | `runs-on` in workflows | DevOps role; `factory:validate` rejects hosted runners deploying to an on-prem LAN |
+| DEL-13 | Container registry? | none: images built on the host · GitHub Container Registry · Docker Hub · AWS ECR · Azure ACR · GCP Artifact Registry · self-hosted (Harbor, Nexus) | none: images built on the host | image names in Compose and workflows; Compose `build:` with no image push | DevOps role; provider checks in `factory:validate` |
+| DEL-14 | Release strategy? | recreate · rolling · blue-green · canary | recreate | — | DevOps role (`devops/release.md` follows it); `factory:validate` notes blue-green or canary on one VM |
 
 ## Session 6: Security
 
@@ -130,6 +137,7 @@
 | SEC-1 | Required scans? | SAST · dependencies · secrets · containers (several) | all | Scan steps in existing CI | CI steps |
 | SEC-2 | Retention for transcripts, emails and drafts the PM agents process? | days | 30 | — | PM service store |
 | SEC-3 | Who approves new agent or integration credentials? | person | TEAM-2 production owner | — | Credential runbook |
+| SEC-4 | How does CI authenticate to the cloud? | OIDC federation · long-lived keys in the CI secret store · not needed: no cloud | OIDC federation | login steps in workflows (`role-to-assume`, `workload_identity_provider` versus `aws-access-key-id`, `credentials_json`) | DevOps role; `factory:validate` notes long-lived keys |
 
 ## Session 7: Tech lead with the sponsor
 
